@@ -124,7 +124,7 @@ def signup(email: str, name: str, password: str, ip: str, is_local: bool, setup_
     try:
         from app.services import notification_service as notes
         if status == "pending":
-            notes.notify_owner("signup", f"{u.get('name') or u['email']} is waiting for approval", u["email"], "#/users", "info", key=f"signup-{u['_id']}")
+            notes.notify_owner("signup", f"{u.get('name') or u['email']} is waiting for approval", u["email"], "#/members", "info", key=f"signup-{u['_id']}")
         else:
             notes.notify(str(u["_id"]), "account", "Welcome to Clip Studio", "Connect your YouTube channel in Profile, then make your first video on the Create page.", "#/profile", "success")
     except Exception:

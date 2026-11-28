@@ -1,4 +1,4 @@
-"""What the platforms charge the owner, per model: the catalogue behind Settings -> Pricing & costs.
+"""What the platforms charge the owner, per model: the catalogue behind Money -> Prices.
 
 Prices are US dollars from each platform's own price page, read on CHECKED. They change: the owner can edit every number on the page, and the
 catalogue only fills the boxes. `verified` False = the price came from a summary of a long page and should be checked on the live page.

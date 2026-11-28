@@ -8,7 +8,7 @@ async function overview() {
     <div class="cols"><div><div id="approvals"></div>
       <section class="card"><div class="sechead"><h2>Latest videos</h2><a href="#/videos">View all</a></div><div id="latest"></div></section></div>
       <aside><section class="card nextup"><div class="sechead"><h2>Next up</h2><a href="#/schedule">Schedule</a></div><div id="nextup"></div></section>
-        <section class="card"><div class="sechead"><h2>Setup</h2></div><div id="setup"></div></section></aside></div>`;
+        ${ME.role === "owner" ? `<section class="card"><div class="sechead"><h2>Studio</h2><a href="#/studio">Overview</a></div><div id="setup"></div></section>` : ""}</aside></div>`;
   $("#hero_create").onclick = () => { location.hash = "#/create"; };
   const load = async () => {
     const [h, s, v, jobs, sc, yt, storyList] = await Promise.all([api("/api/health"), api("/api/stats"), api("/api/videos"), api("/api/jobs"), api("/api/schedule/overview"), api("/api/youtube/status").catch(() => null), api("/api/stories").catch(() => ({stories: []}))]);
@@ -40,11 +40,11 @@ async function overview() {
     const now = new Date(sc.now).getTime(), tz = sc.timezone;
     $("#nextup").innerHTML = sc.upcoming.length ? sc.upcoming.slice(0, 4).map(u => `<div class="it"><span class="when">${new Date(u.at).toLocaleTimeString("en-GB", {timeZone: tz, hour: "2-digit", minute: "2-digit"})}</span>
       <div style="flex:1"><b>${esc(u.game || "-")}</b><div class="muted" style="font-size:12.5px">${kindLabel(u.kind === "shorts" ? "short" : u.kind)} · in ${relTime(new Date(u.at) - now)}</div></div></div>`).join("") : `<div class="muted">Nothing scheduled.</div>`;
-    const checks = [["Database", h.mongo.ok, "MongoDB is not reachable", "#/settings"], ["Video engine (FFmpeg)", h.ffmpeg, "FFmpeg not found", "#/settings"],
-      ["Gemini (commentary)", h.keys.gemini, "Add the Gemini key", "#/settings"], ["Twitch keys", h.keys.twitch, "Needed for Twitch clips & live chat", "#/settings"],
-      ["Email alerts", h.email, "Set up SMTP to get approval emails", "#/settings"], ["YouTube downloads", !h.yt_blocked, "YouTube is refusing this server: check the proxy (Settings → YouTube access)", "#/settings"], ["Music tracks", h.music_tracks > 0, "Upload royalty-free music", "#/settings"]];
+    const checks = [["Database", h.mongo.ok, "MongoDB is not reachable", "#/studio"], ["Video engine (FFmpeg)", h.ffmpeg, "FFmpeg not found", "#/studio"],
+      ["Gemini (commentary)", h.keys.gemini, "Add the Gemini key", "#/ai"], ["Twitch keys", h.keys.twitch, "Needed for Twitch clips & live chat", "#/setup"],
+      ["Email alerts", h.email, "Set up the mail server to get approval emails", "#/setup/mail"], ["YouTube downloads", !h.yt_blocked, "YouTube is refusing this server: check the proxy (Setup, YouTube access)", "#/setup/ytx"], ["Music tracks", h.music_tracks > 0, "Upload royalty-free music", "#/setup/music"]];
     const todo = ME.role === "owner" ? checks.filter(c => !c[1]) : [];
-    $("#setup").innerHTML = todo.length ? `<div class="checklist">${todo.map(c => `<div class="it"><span class="dot warn"></span><div class="t"><b>${c[0]}</b><span>${c[2]}</span></div><a href="${c[3]}">Fix</a></div>`).join("")}</div>`
+    if ($("#setup")) $("#setup").innerHTML = todo.length ? `<div class="checklist">${todo.map(c => `<div class="it"><span class="dot warn"></span><div class="t"><b>${c[0]}</b><span>${c[2]}</span></div><a href="${c[3]}">Fix</a></div>`).join("")}</div>`
       : `<div class="allclear"><span class="ic">${svg("check")}</span><div><b style="color:var(--text)">All set</b><div>Everything needed is connected.</div></div></div>`;
     $("#latest").innerHTML = v.length ? `<div class="vgrid">${v.slice(0, 6).map(vcard).join("")}</div>` : emptyState("film", "No videos yet", "Start your first one on the Create page.");
     bindVcards($("#latest"));

@@ -77,10 +77,8 @@ def generate_seo_metadata(
             from app.engine import llm
             n_words = "35-60" if video_type == "short" else "60-100"
             from app.engine import title_style as TS
-            from app.services import lab_service as LAB
-            lab_titles = LAB.examples_for_prompt("title") + list(extra_examples or [])          # the owner's own liked titles (Learning Lab, when on)
-            lab_desc = LAB.examples_for_prompt("description", 4)
-            desc_block = ("How this channel's descriptions sound (copy the voice, never the words):" + chr(10) + chr(10).join("- " + d for d in lab_desc) + chr(10) + chr(10)) if lab_desc else ""
+            extra_titles = list(extra_examples or [])
+            desc_block = ""
             prompt = f"""You write the YouTube title and description for ONE {video_type.upper()} on a channel about {gname}. People see the title and thumbnail in a feed and decide in one second.
 
 WHAT REALLY HAPPENS (facts you may use; NEVER invent events, names, numbers or quotes):
@@ -96,7 +94,7 @@ TITLES: write 10 different ones. For each give "style" and "score" (1-10, an hon
 - Never claim anything that is not in the clip (no fake leaks, release dates or spoilers).
 - The clip belongs to another creator. Write about the player from the outside ("He...", "She...", "They...", or a question to the viewer). NEVER as the player: no "I", "my", "me", "we", "our".
 Feel of titles that work (copy the feel, never the words):
-{TS.examples_block(lab_titles)}
+{TS.examples_block(extra_titles)}
 
 {desc_block}DESCRIPTION
 - "short_hook": ONE sentence under 110 characters. It is the first thing read in search, so it must state the moment clearly on its own. Written about the player from the outside, never as "I" or "we".
@@ -110,8 +108,7 @@ Return ONLY a JSON object with the keys: titles (array of 10 objects {{"t": "...
             text = llm.generate("metadata", prompt, json_mode=True, timeout=90).strip()
             text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
             data = json.loads(text)
-            picked, rows = TS.pick_title(data.get("titles") or ([data["title"]] if data.get("title") else []), streamers, gname, bonus=LAB.title_bonus_fn())
-            LAB.log("title", {"picked": picked, "rows": [{k: r.get(k) for k in ("title", "style", "rules", "ai", "lab", "total")} for r in rows[:10]]})
+            picked, rows = TS.pick_title(data.get("titles") or ([data["title"]] if data.get("title") else []), streamers, gname)
             if picked:
                 title = picked if len(picked) <= 70 else picked[:67].rstrip() + "..."
                 print("[AI Metadata] titles: " + " | ".join(f"{r['total']} {r['title']}" for r in rows[:4]), flush=True)
@@ -121,7 +118,6 @@ Return ONLY a JSON object with the keys: titles (array of 10 objects {{"t": "...
                 first = about.replace("\n", " ").split(". ")[0].strip(". ")
                 short_hook = (first + ".")[:140]
             thumb_headline, thumb_scene = data.get("thumb_headline"), data.get("thumb_scene")
-            LAB.log("description", {"hook": short_hook, "about": about, "question": question})
         except Exception as e:
             print(f"[AI Metadata] AI call failed ({e}). Using templates.")
 

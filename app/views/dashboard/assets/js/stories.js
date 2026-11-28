@@ -125,7 +125,9 @@ async function stories() {
       <tr class="sep"><td colspan="2">Held when you started</td><td>${r.held}</td></tr><tr><td colspan="2"><b>Used</b></td><td><b>${r.used}</b></td></tr><tr><td colspan="2">Given back</td><td>${r.returned}</td></tr>${r.later ? `<tr><td colspan="2">Scenes made again (paid later)</td><td>${n(r.later)}</td></tr>` : ""}</table></div>`;
   }
   function receipt(j) {
-    const r = j.receipt; if (!r || !["done", "error", "cancelled"].includes(j.status)) return "";
+    const r = j.receipt;
+    if (!["done", "error", "cancelled"].includes(j.status)) return "";
+    if (!r) return `<div class="strcpt"><b>Receipt</b><div class="muted">This story was made before itemised receipts existed.</div><table><tr><td><b>Tokens used</b></td><td>${j.charged || 0}</td></tr></table></div>`;
     const n = x => (Math.round(x * 100) / 100).toString();
     return `<div class="strcpt"><b>Receipt</b>${r.free ? `<div class="muted">Free for the owner (the usage is still recorded).</div>` : ""}<table>${(r.lines || []).map(l => `<tr><td>${esc(l.label)}</td><td class="muted">${l.qty.toLocaleString()} ${esc(l.unit)}</td><td>${n(l.tokens)}</td></tr>`).join("")}
       ${r.discount ? `<tr><td colspan="2">Parts discount (${r.discount}%)</td><td>-${n(r.discount_tokens)}</td></tr>` : ""}
@@ -138,7 +140,13 @@ async function stories() {
   const follow = id => { stopPoll(); poll(id); pollT = setInterval(() => poll(id), 3000); timer = pollT; };
   async function drawHist() {
     const r = await api("/api/stories"); const box = $("#st_hist"); if (!box) return;
-    box.innerHTML = r.stories.length ? `<h2 style="margin-top:22px">Your story videos</h2><div class="card"><table><tr><th>Story</th><th>Status</th><th>Made</th><th></th></tr>${r.stories.map(s => `<tr><td>${esc(s.title || "")}</td><td>${esc(s.status)}</td><td class="muted">${when(s.created_at)}</td><td style="text-align:right">${s.status === "done" ? `<a href="#/projects/${s.result.project_id}">Open</a>` : ["queued", "running"].includes(s.status) ? `<a href="#" data-f="${s.id}">Watch</a>` : ""}</td></tr>`).join("")}</table></div>` : "";
+    box.innerHTML = r.stories.length ? `<h2 style="margin-top:22px">Your story videos</h2><div class="card"><table><tr><th>Story</th><th>Status</th><th>Tokens used</th><th>Made</th><th></th></tr>${r.stories.map(s => `<tr><td>${esc(s.title || "")}</td><td>${esc(s.status)}</td><td>${["done", "error", "cancelled"].includes(s.status) ? (s.status === "done" ? (s.charged || 0) : 0) : '<span class="muted">-</span>'}</td><td class="muted">${when(s.created_at)}</td><td style="text-align:right;white-space:nowrap">${["done", "error", "cancelled"].includes(s.status) ? `<a href="#" data-rc="${s.id}">Receipt</a> ` : ""}${s.status === "done" ? `<a href="#/projects/${s.result.project_id}">Open</a>` : ["queued", "running"].includes(s.status) ? `<a href="#" data-f="${s.id}">Watch</a>` : ""}</td></tr><tr id="rc_${s.id}" hidden><td colspan="5"></td></tr>`).join("")}</table></div>` : "";
+    box.querySelectorAll("[data-rc]").forEach(a => a.onclick = guard(async e => {
+      e.preventDefault(); const row = $(`#rc_${a.dataset.rc}`); if (!row) return;
+      if (!row.hidden) { row.hidden = true; return; }
+      const j = await api(`/api/stories/${a.dataset.rc}`);
+      row.firstChild.innerHTML = receipt(j) + seriesReceipt(j); row.hidden = false;
+    }));
     box.querySelectorAll("[data-f]").forEach(a => a.onclick = e => { e.preventDefault(); follow(a.dataset.f); });
   }
   const live = opt.mine.find(s => ["queued", "running"].includes(s.status));

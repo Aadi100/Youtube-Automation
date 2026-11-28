@@ -10,7 +10,7 @@ def h_report(h):
 
 
 def h_ai_usage(h):
-    h.send_json(200, report_service.ai_usage(int(h.q.get("days") or 7), str(h.q.get("user") or "")))
+    h.send_json(200, report_service.ai_usage(int(h.q.get("days") or 7), str(h.q.get("user") or ""), str(h.q.get("platform") or "")))
 
 
 def h_ai_usage_csv(h):
@@ -63,7 +63,7 @@ def h_costs_put(h):
 
 
 def h_price_overview(h):
-    """Settings -> Pricing & costs: the model catalogue, what Settings uses, the usage mix, a typical video, and the saved prices and costs."""
+    """Money -> Prices: the model catalogue, what Settings uses, the usage mix, a typical video, and the saved prices and costs."""
     h.send_json(200, price_service.overview())
 
 

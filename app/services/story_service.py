@@ -397,6 +397,11 @@ def recover_stale(mine_only: bool = False) -> int:
     return n
 
 
+def _cf_model() -> str:
+    from app.engine import thumb_best
+    return thumb_best.CF_MODEL
+
+
 def run(d: Dict) -> None:
     AiCall.set_who(str(d["user_id"]), str(d["_id"]))               # every AI call made for this story is written under this member and story
     try:
@@ -436,14 +441,14 @@ def _run_story(d: Dict) -> None:
             if not why:
                 counts["pictures"] += 1
                 events.append({"kind": "image", "provider": "flux", "task": "story", "units": 1})
-                AiCall.log("flux", "image", "story-picture", units=1, unit="images")
+                AiCall.log("flux", "image", "story-picture", units=1, unit="images", model=_cf_model())
             st["note"] = why
             save(base + 25 / n_total, f"Scene {i + 1} of {n_total}: recording the narrator…")
             mp3 = work / f"nar_{sc['n']:02d}.mp3"
             words = SM.speak(sc["narration"], voice, mp3, mood=sc.get("mood") or "calm")
             seconds = max(float(sc["seconds"]), SM.duration(mp3) + 0.5)
             events.append({"kind": "tts", "provider": getattr(words, "engine", "kokoro"), "task": "story", "units": len(sc["narration"])})
-            AiCall.log(getattr(words, "engine", "kokoro"), "voice", "story-narration", units=len(sc["narration"]), unit="characters")
+            AiCall.log(getattr(words, "engine", "kokoro"), "voice", "story-narration", units=len(sc["narration"]), unit="characters", model=voice if getattr(words, "engine", "kokoro") == "azure" else "kokoro-v1.0")
             if getattr(words, "note", ""):
                 st["note"] = ((st.get("note") or "") + " " + words.note).strip()
             clip = work / f"clip_{sc['n']:02d}.mp4"
@@ -562,11 +567,11 @@ def redo_scene(uid, sid: str, n: int) -> Dict:
     if pic is None or why:
         new.unlink(missing_ok=True)
         raise ValueError(f"The picture could not be made again. {why or ''} Nothing was charged.".replace("  ", " "))
-    AiCall.log("flux", "image", "story-picture", units=1, unit="images", user_id=str(uid), ref=sid)
+    AiCall.log("flux", "image", "story-picture", units=1, unit="images", user_id=str(uid), ref=sid, model=_cf_model())
     mp3, clip, tmp = work / f"nar_{n:02d}.mp3", work / f"clip_{n:02d}.mp4", work / f"scene_{n:02d}_new.mp4"
     try:
         words = SM.speak(sc["narration"], d.get("voice") or SM.voice_for(d["script"].get("genre")), mp3, mood=sc.get("mood") or "calm")
-        AiCall.log(getattr(words, "engine", "kokoro"), "voice", "story-narration", units=len(sc["narration"]), unit="characters", user_id=str(uid), ref=sid)
+        AiCall.log(getattr(words, "engine", "kokoro"), "voice", "story-narration", units=len(sc["narration"]), unit="characters", user_id=str(uid), ref=sid, model="azure-neural" if getattr(words, "engine", "kokoro") == "azure" else "kokoro-v1.0")
         seconds = max(float(st.get("seconds") or sc["seconds"]), SM.duration(mp3) + 0.5)
         if video:
             ok, vwhy = SM.veo_animate(new, f"{sc['visual']}. Camera: {sc['camera']}. Smooth, natural movement of the characters. No text, no logos, no speech.", seconds, clip, wait=420)

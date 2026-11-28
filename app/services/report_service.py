@@ -264,62 +264,128 @@ AI_NAMES = {("text", "deepseek"): "DeepSeek (text)", ("text", "gemini"): "Gemini
             ("image", "flux"): "FLUX pictures (Cloudflare)", ("image", "gemini"): "Gemini pictures", ("image", "free"): "Free picture service",
             ("voice", "azure"): "Azure voice (with feelings)", ("voice", "kokoro"): "Kokoro voice (free, on the server)", ("voice", "edge-tts"): "Microsoft read-aloud voice (Shorts only)",
             ("captions", "whisper"): "Whisper captions (on the server)", ("video", "veo"): "Veo AI video", ("search", "claude"): "Claude web search", ("safety", "nudenet"): "Local safety check (on the server)"}
-AI_GROUPS = [("Text AI", "text"), ("Pictures", "image"), ("Voice", "voice"), ("AI video", "video"), ("Captions", "captions"), ("Web search", "search"), ("Safety check", "safety")]
+# every AI service belongs to one platform: the company (or your own server) you get it from
+PLATFORMS = [
+    {"id": "deepseek", "name": "DeepSeek", "about": "Text AI through your DeepSeek key.", "services": [("text", "deepseek")]},
+    {"id": "gemini", "name": "Gemini (Google)", "about": "Everything that goes through your Gemini key: text, picture review, Gemini pictures and Veo AI video.", "services": [("text", "gemini"), ("image", "gemini"), ("video", "veo")]},
+    {"id": "claude", "name": "Claude (Anthropic)", "about": "Text AI and web search through your Anthropic key.", "services": [("text", "claude"), ("search", "claude")]},
+    {"id": "cloudflare", "name": "Cloudflare (FLUX)", "about": "FLUX pictures drawn by Cloudflare Workers AI: Best thumbnails and story pictures.", "services": [("image", "flux")]},
+    {"id": "azure", "name": "Azure Speech", "about": "The narrator with feelings in story videos.", "services": [("voice", "azure")]},
+    {"id": "microsoft", "name": "Microsoft read-aloud", "about": "The fallback narrator for Shorts commentary.", "services": [("voice", "edge-tts")]},
+    {"id": "freeimage", "name": "Free picture service", "about": "The free background pictures for the Better thumbnail level.", "services": [("image", "free")]},
+    {"id": "server", "name": "Your server", "about": "Runs on your own computer: nothing is charged per call, but it uses your server. The Kokoro voice, Whisper captions and the local safety check.", "services": [("voice", "kokoro"), ("captions", "whisper"), ("safety", "nudenet")]},
+]
+_PLATFORM_OF = {sv: p["id"] for p in PLATFORMS for sv in p["services"]}
+_UNIT_LINES = {"image": ("Pictures made", 1), "voice": ("Characters spoken", 1), "video": ("AI video seconds", 1), "captions": ("Minutes of speech", 1 / 60.0), "search": ("Web searches", 1), "safety": ("Clips checked", 1)}
 
 
-def ai_usage(days: int = 7, user_id: str = "", recent: int = 60) -> Dict:
-    """What the AI services really did for the studio, in each service's own numbers (tokens in and out, pictures, characters, seconds): not studio tokens, not dollars."""
+def _usage_match(since, user_id: str = "", platform: str = "") -> Dict:
+    m: Dict = {"t": {"$gte": since}}
+    if user_id:
+        m["user_id"] = str(user_id)
+    if platform:
+        p = next((x for x in PLATFORMS if x["id"] == platform), None)
+        if p:
+            m["$or"] = [{"kind": k, "service": s} for k, s in p["services"]]
+        else:                                                       # "other": a service no platform claims
+            known = [{"kind": k, "service": s} for k, s in _PLATFORM_OF]
+            m["$nor"] = known
+    return m
+
+
+def ai_usage(days: int = 7, user_id: str = "", platform: str = "", recent: int = 60) -> Dict:
+    """What the AI services really did for the studio, platform by platform, in each platform's own numbers (tokens in and out, pictures, characters, seconds): not studio tokens, not dollars."""
     days = min(400, max(1, int(days)))
     since = now() - timedelta(days=days)
-    q = {"t__gte": since}
-    if user_id:
-        q["user_id"] = str(user_id)
-    cond = lambda f: {"$cond": ["$ok", f, 0]}
-    totals: Dict[tuple, Dict] = {}
-    for r in AiCall.objects(**q).aggregate([{"$group": {"_id": {"k": "$kind", "s": "$service"}, "calls": {"$sum": 1}, "failed": {"$sum": {"$cond": ["$ok", 0, 1]}}, "estimated": {"$sum": {"$cond": ["$estimated", 1, 0]}},
-                                                       "tin": {"$sum": "$tokens_in"}, "tout": {"$sum": "$tokens_out"}, "units": {"$sum": cond("$units")}, "failed_units": {"$sum": {"$cond": ["$ok", 0, "$units"]}}}}]):
-        g = r["_id"]
-        totals[(g["k"], g["s"])] = {"kind": g["k"], "service": g["s"], "name": AI_NAMES.get((g["k"], g["s"]), f"{g['s']} ({g['k']})"), "calls": r["calls"], "failed": r["failed"], "estimated": r["estimated"],
-                                     "tokens_in": r["tin"], "tokens_out": r["tout"], "units": round(r["units"], 1), "failed_units": round(r["failed_units"], 1)}
-    for v in totals.values():
-        ok = max(1, v["calls"] - v["failed"])
-        v["avg_in"], v["avg_out"] = round(v["tokens_in"] / ok), round(v["tokens_out"] / ok)
-    per_day: Dict[str, Dict[str, Dict]] = {}
-    for r in AiCall.objects(**q).aggregate([{"$group": {"_id": {"d": {"$dateToString": {"format": "%Y-%m-%d", "date": "$t"}}, "k": "$kind", "s": "$service"}, "calls": {"$sum": 1},
-                                                       "tin": {"$sum": "$tokens_in"}, "tout": {"$sum": "$tokens_out"}, "units": {"$sum": cond("$units")}}}]):
-        g = r["_id"]
-        per_day.setdefault(f"{g['k']}:{g['s']}", {})[g["d"]] = {"calls": r["calls"], "tokens_in": r["tin"], "tokens_out": r["tout"], "units": round(r["units"], 1)}
-    by_task = [{"kind": r["_id"]["k"], "service": r["_id"]["s"], "task": r["_id"]["t"] or "(not named)", "calls": r["calls"], "failed": r["failed"], "tokens_in": r["tin"], "tokens_out": r["tout"], "units": round(r["units"], 1)}
-               for r in AiCall.objects(**q).aggregate([{"$group": {"_id": {"k": "$kind", "s": "$service", "t": "$task"}, "calls": {"$sum": 1}, "failed": {"$sum": {"$cond": ["$ok", 0, 1]}},
-                                                                   "tin": {"$sum": "$tokens_in"}, "tout": {"$sum": "$tokens_out"}, "units": {"$sum": cond("$units")}}}, {"$sort": {"calls": -1}}, {"$limit": 80}])]
-    mem: Dict[str, Dict] = {}
-    for r in AiCall.objects(**q).aggregate([{"$group": {"_id": {"u": "$user_id", "k": "$kind"}, "calls": {"$sum": 1}, "tin": {"$sum": "$tokens_in"}, "tout": {"$sum": "$tokens_out"}, "units": {"$sum": cond("$units")}}}]):
-        g = r["_id"]
-        m = mem.setdefault(g["u"] or "", {"calls": 0, "tokens_in": 0, "tokens_out": 0, "images": 0, "voice_characters": 0, "video_seconds": 0, "caption_seconds": 0, "searches": 0})
-        m["calls"] += r["calls"]; m["tokens_in"] += r["tin"]; m["tokens_out"] += r["tout"]
-        if g["k"] == "image": m["images"] += int(r["units"])
-        elif g["k"] == "voice": m["voice_characters"] += int(r["units"])
-        elif g["k"] == "video": m["video_seconds"] += int(r["units"])
-        elif g["k"] == "captions": m["caption_seconds"] += int(r["units"])
-        elif g["k"] == "search": m["searches"] += int(r["units"])
-    last = list(AiCall.objects(**q).order_by("-t").limit(max(1, min(200, int(recent)))))
-    users = {str(u["_id"]): u for u in User.find_all(id__in=[oid(x) for x in {*mem, *[c.user_id for c in last]} if x])}
-    return {"days": days, "since": since.isoformat(), "groups": [{"title": t, "kind": k, "rows": sorted([v for (kk, _s), v in totals.items() if kk == k], key=lambda x: -x["calls"])} for t, k in AI_GROUPS],
-            "per_day": per_day, "by_task": by_task,
-            "by_member": sorted([{**_name(users, u), "user_id": u, **v} for u, v in mem.items()], key=lambda x: -x["calls"]),
-            "recent": [{"t": c.t.isoformat(), "kind": c.kind, "service": c.service, "name": AI_NAMES.get((c.kind, c.service), c.service), "task": c.task or "", "tokens_in": c.tokens_in, "tokens_out": c.tokens_out,
-                        "estimated": bool(c.estimated), "units": c.units, "unit": c.unit or "", "ok": bool(c.ok), "error": c.error or "", "member": _name(users, c.user_id or "")["name"], "ref": c.ref or ""} for c in last],
-            "users": sorted([{"id": k, "name": v.get("name") or v.get("email", "")} for k, v in users.items()], key=lambda x: x["name"].lower())}
+    col = AiCall._get_collection()
+    ok_sum = lambda f: {"$sum": {"$cond": ["$ok", f, 0]}}
+
+    def agg(match, group_id, extra=None, sort=None, limit=None):
+        grp = {"_id": group_id, "calls": {"$sum": 1}, "failed": {"$sum": {"$cond": ["$ok", 0, 1]}}, "estimated": {"$sum": {"$cond": ["$estimated", 1, 0]}},
+               "tin": {"$sum": "$tokens_in"}, "tout": {"$sum": "$tokens_out"}, "units": ok_sum("$units"), "failed_units": {"$sum": {"$cond": ["$ok", 0, "$units"]}}}
+        pipe = [{"$match": match}, {"$group": grp}]
+        if sort:
+            pipe.append({"$sort": sort})
+        if limit:
+            pipe.append({"$limit": limit})
+        return list(col.aggregate(pipe))
+
+    def row(r, **extra):
+        ok = max(1, r["calls"] - r["failed"])
+        return {**extra, "calls": r["calls"], "failed": r["failed"], "estimated": r["estimated"], "tokens_in": r["tin"], "tokens_out": r["tout"], "units": round(r["units"], 1), "failed_units": round(r["failed_units"], 1),
+                "avg_in": round(r["tin"] / ok), "avg_out": round(r["tout"] / ok)}
+
+    # ---- every platform in one line (the overview cards)
+    totals = {(r["_id"]["k"], r["_id"]["s"]): row(r, kind=r["_id"]["k"], service=r["_id"]["s"], name=AI_NAMES.get((r["_id"]["k"], r["_id"]["s"]), f"{r['_id']['s']} ({r['_id']['k']})"))
+              for r in agg(_usage_match(since, user_id), {"k": "$kind", "s": "$service"})}
+
+    def card(pid, name, about, services):
+        rows = [totals[sv] for sv in services if sv in totals]
+        lines = []
+        for r in rows:
+            if r["kind"] == "text":
+                lines += [{"label": "Input tokens", "value": r["tokens_in"]}, {"label": "Output tokens", "value": r["tokens_out"]}]
+            else:
+                lab, mul = _UNIT_LINES.get(r["kind"], ("Units", 1))
+                lines.append({"label": lab, "value": round(r["units"] * mul, 1) if mul != 1 else int(r["units"])})
+        return {"id": pid, "name": name, "about": about, "calls": sum(r["calls"] for r in rows), "failed": sum(r["failed"] for r in rows), "has_data": bool(rows), "lines": lines}
+    cards = [card(p["id"], p["name"], p["about"], p["services"]) for p in PLATFORMS]
+    stray = [sv for sv in totals if sv not in _PLATFORM_OF]
+    if stray:
+        cards.append(card("other", "Other services", "AI services this page does not know by name.", stray))
+    detail = None
+    match = _usage_match(since, user_id, platform)
+    if platform:
+        p = next((x for x in PLATFORMS if x["id"] == platform), {"id": "other", "name": "Other services", "about": "", "services": stray})
+        services = p["services"]
+        rows = sorted([totals[sv] for sv in services if sv in totals], key=lambda x: -x["calls"])
+        models = sorted([row(r, kind=r["_id"]["k"], service=r["_id"]["s"], name=AI_NAMES.get((r["_id"]["k"], r["_id"]["s"]), r["_id"]["s"]), model=r["_id"].get("m") or "(not recorded)")
+                         for r in agg(match, {"k": "$kind", "s": "$service", "m": "$model"})], key=lambda x: -x["calls"])
+        per_day: Dict[str, Dict] = {}
+        for r in agg(match, {"d": {"$dateToString": {"format": "%Y-%m-%d", "date": "$t"}}, "k": "$kind", "s": "$service"}):
+            g = r["_id"]
+            per_day.setdefault(f"{g['k']}:{g['s']}", {})[g["d"]] = {"calls": r["calls"], "tokens_in": r["tin"], "tokens_out": r["tout"], "units": round(r["units"], 1)}
+        by_task = [row(r, kind=r["_id"]["k"], service=r["_id"]["s"], task=r["_id"].get("t") or "(not named)") for r in agg(match, {"k": "$kind", "s": "$service", "t": "$task"}, sort={"calls": -1}, limit=60)]
+        mem: Dict[str, Dict] = {}
+        for r in agg(match, {"u": "$user_id", "k": "$kind"}):
+            m = mem.setdefault(r["_id"].get("u") or "", {"calls": 0, "failed": 0, "tokens_in": 0, "tokens_out": 0, "units": 0.0})
+            m["calls"] += r["calls"]; m["failed"] += r["failed"]; m["tokens_in"] += r["tin"]; m["tokens_out"] += r["tout"]; m["units"] += r["units"]
+        fails = list(col.find({**match, "ok": False}).sort("t", -1).limit(40))
+        detail = {"platform": {"id": p["id"], "name": p["name"], "about": p["about"]}, "rows": rows, "models": models, "per_day": per_day, "by_task": by_task, "mem": mem, "fails": fails,
+                  "kinds": sorted({k for k, _s in services})}
+    last = list(col.find(match).sort("t", -1).limit(max(1, min(200, int(recent)))))
+    uids = {c.get("user_id") for c in last}
+    if detail:
+        uids |= set(detail["mem"]) | {c.get("user_id") for c in detail["fails"]}
+    all_uids = {x for x in uids if x}
+    users = {str(u["_id"]): u for u in User.find_all(id__in=[oid(x) for x in all_uids])}
+
+    def call(c):
+        return {"t": c["t"].isoformat(), "kind": c.get("kind"), "service": c.get("service"), "name": AI_NAMES.get((c.get("kind"), c.get("service")), c.get("service")), "model": c.get("model") or "", "task": c.get("task") or "",
+                "tokens_in": c.get("tokens_in", 0), "tokens_out": c.get("tokens_out", 0), "estimated": bool(c.get("estimated")), "units": c.get("units", 0), "unit": c.get("unit") or "", "ok": bool(c.get("ok", True)),
+                "error": c.get("error") or "", "member": _name(users, c.get("user_id") or "")["name"], "ref": c.get("ref") or ""}
+    if detail:
+        detail["by_member"] = sorted([{**_name(users, u), "user_id": u, **v, "units": round(v["units"], 1)} for u, v in detail.pop("mem").items()], key=lambda x: -x["calls"])
+        detail["failures"] = [call(c) for c in detail.pop("fails")]
+    allusers = {str(u["_id"]): u for u in User.find_all(id__in=[oid(x) for x in {c["user_id"] for c in col.find({"t": {"$gte": since}, "user_id": {"$ne": None}}, {"user_id": 1}).limit(5000)} if x])}
+    return {"days": days, "since": since.isoformat(), "platforms": cards, "platform": platform, "detail": detail, "recent": [call(c) for c in last],
+            "users": sorted([{"id": k, "name": v.get("name") or v.get("email", "")} for k, v in allusers.items()], key=lambda x: x["name"].lower())}
 
 
 def ai_usage_csv(days: int = 30, user_id: str = "") -> str:
-    d = ai_usage(days, user_id, 1)
+    days = min(400, max(1, int(days)))
+    since = now() - timedelta(days=days)
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["Service", "Calls", "Failed", "Input tokens", "Output tokens", "Counted by size (not reported)", "Units (pictures / characters / seconds / searches / clips)"])
-    for g in d["groups"]:
-        for r in g["rows"]:
-            w.writerow([r["name"], r["calls"], r["failed"], r["tokens_in"], r["tokens_out"], r["estimated"], r["units"]])
+    w.writerow(["Platform", "Service", "Model", "Calls", "Failed", "Input tokens", "Output tokens", "Counted by size (not reported)", "Units (pictures / characters / seconds / searches / clips)"])
+    col = AiCall._get_collection()
+    rows = col.aggregate([{"$match": _usage_match(since, user_id)}, {"$group": {"_id": {"k": "$kind", "s": "$service", "m": "$model"}, "calls": {"$sum": 1}, "failed": {"$sum": {"$cond": ["$ok", 0, 1]}},
+                                                                             "est": {"$sum": {"$cond": ["$estimated", 1, 0]}}, "tin": {"$sum": "$tokens_in"}, "tout": {"$sum": "$tokens_out"}, "units": {"$sum": {"$cond": ["$ok", "$units", 0]}}}}])
+    for r in sorted(rows, key=lambda x: (_PLATFORM_OF.get((x["_id"]["k"], x["_id"]["s"]), "zz"), x["_id"]["s"])):
+        g = r["_id"]
+        pid = _PLATFORM_OF.get((g["k"], g["s"]))
+        pname = next((p["name"] for p in PLATFORMS if p["id"] == pid), "Other services")
+        w.writerow([pname, AI_NAMES.get((g["k"], g["s"]), g["s"]), g.get("m") or "", r["calls"], r["failed"], r["tin"], r["tout"], r["est"], round(r["units"], 1)])
     return out.getvalue()
 
 

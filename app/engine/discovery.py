@@ -103,7 +103,7 @@ def _ytdlp(*args: str, capture: bool = False, timeout: Optional[int] = 180) -> s
     from app.engine import yt_access
     from app.utils.proc_util import NEW_GROUP, kill_tree
     import contextlib
-    # YouTube often refuses a cloud server ("Sign in to confirm you're not a bot"): the owner's proxy (Settings -> YouTube access) is used for YouTube only
+    # YouTube often refuses a cloud server ("Sign in to confirm you're not a bot"): the owner's proxy (Setup -> YouTube access) is used for YouTube only
     with (yt_access.ytdlp_args() if yt_access.uses_youtube(args) else contextlib.nullcontext([])) as extra:
         cmd[3:3] = extra
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **NEW_GROUP)
@@ -513,28 +513,6 @@ def download_candidate(c: Dict, out_dir: Path = INPUT_DIR, game_name: str = "", 
                 raise
             except Exception as e:
                 print(f"[Moments] AI pick skipped: {e}")
-        # Learning Lab (beta): what kind of moment each window is (written down for later learning) and, only when the owner switched
-        # 'clipping' on and the lab has learned something, a small nudge (at most 10 points) to its score
-        base_origin = "heat" if info.get("heatmap") else "words"
-        sound_raw = list(sound_wins)
-
-        def _lab_of(w, origin):
-            agree = origin != "sound" and any(min(w[1], s_[1]) - max(w[0], s_[0]) > 0.35 * (w[1] - w[0]) for s_ in sound_raw)
-            return {"src": "youtube", "origin": origin, "sound_agree": agree, "len": round(w[1] - w[0], 1), "score": int(w[2]), "views": c.get("views", 0),
-                    "hook": bool(w[3]) and w[3] != "Loud, exciting moment"}
-
-        def _lab_final(w):
-            if w is None:
-                return {"src": "youtube", "origin": "whole", "len": round(dur, 1), "score": 0, "views": c.get("views", 0), "hook": False}
-            return _lab_of(w, "sound" if w[3] == "Loud, exciting moment" else base_origin)
-        try:
-            from app.services import lab_service
-            lab_bonus = lab_service.clip_bonus_fn()
-        except Exception:
-            lab_bonus = None
-        if lab_bonus and wins and wins[0] is not None:
-            wins = [(w[0], w[1], w[2] + lab_bonus(_lab_of(w, base_origin)), w[3]) for w in wins]
-            sound_wins = [(s_[0], s_[1], s_[2] + lab_bonus(_lab_of((s_[0], s_[1], s_[2], ""), "sound"))) for s_ in sound_wins]
         if sound_wins:                      # sound and words / replays agree: more score; a loud moment nobody else found: added
             from app.engine import sound_peaks
             merged = sound_peaks.merge_windows(wins, sound_wins, per)
@@ -566,7 +544,6 @@ def download_candidate(c: Dict, out_dir: Path = INPUT_DIR, game_name: str = "", 
         first = wins[0]
         from app.engine import clip_context
         c["context"] = clip_context.build_context(info, segs, first[0] if first else 0.0)
-        c["lab"] = _lab_final(first)
         _fetch(c["url"], c["clip_id"], None if first is None else (first[0], first[1]), dur, out)
         extra = 0
         for w in wins[1:]:
@@ -574,14 +551,13 @@ def download_candidate(c: Dict, out_dir: Path = INPUT_DIR, game_name: str = "", 
                 Clip.bank({"clip_id": f"{c['clip_id']}_w{int(w[0])}", "source": "youtube", "streamer": c["streamer"], "title": c["title"],
                                 "views": c.get("views", 0), "duration": int(w[1] - w[0]), "url": c["url"], "channel_url": c.get("channel_url"),
                                 "game_id": game_id, "window": [w[0], w[1]], "src_duration": dur, "score": w[2], "hook": w[3], "path": None,
-                                "context": clip_context.build_context(info, segs, w[0]), "lab": _lab_final(w)})
+                                "context": clip_context.build_context(info, segs, w[0])})
                 extra += 1
             except Exception:
                 pass
         if extra:
             print(f"[Bank] kept {extra} more moment(s) from this video for later videos", flush=True)
     else:
-        c["lab"] = {"src": "twitch", "views": c.get("views", 0), "len": c.get("duration", 0), "hook": False}
         _ytdlp("-f", "best[ext=mp4]/best", "--merge-output-format", "mp4", "--no-playlist", "--force-overwrites", "-o", str(out), c["url"], timeout=300)
         if not out.exists():
             raise RuntimeError(f"yt-dlp finished but {out} is missing")
@@ -634,7 +610,7 @@ def _from_bank(game: Dict, count: int) -> List[Dict]:
         Clip.update_where(id=cid, fields={"status": "downloaded", "path": str(path)})
         found.append({"clip_id": cid, "source": doc.get("source", "youtube"), "streamer": doc["streamer"], "title": doc["title"], "views": doc.get("views", 0),
                       "duration": doc.get("duration") or 0, "url": doc.get("url"), "channel_url": doc.get("channel_url"), "path": str(path),
-                      "game_id": doc.get("game_id"), "hook": doc.get("hook", ""), "context": doc.get("context", ""), "lab": doc.get("lab")})
+                      "game_id": doc.get("game_id"), "hook": doc.get("hook", ""), "context": doc.get("context", "")})
     return found
 
 
@@ -740,7 +716,7 @@ def discover_and_download(count: int = 6, hours: int = 24, source: str = "both",
             errors.append(f"{s}: {e}")
             print(f"[Discovery] {s} unavailable - {e}")
     if trend and ranked:
-        ranked = trending.prepare(game, ranked)           # fastest growing first; an AI theme (Settings -> AI models) can boost what is hot
+        ranked = trending.prepare(game, ranked)           # fastest growing first; an AI theme (AI -> AI models) can boost what is hot
     if creator:
         try:
             cands = creator_candidates(creator["platform"], creator["name"], hours, min_views, min_seconds, max_seconds)
@@ -758,7 +734,6 @@ def discover_and_download(count: int = 6, hours: int = 24, source: str = "both",
         try:
             from app.engine import live_scanner
             for item in live_scanner.scan_live(game, live_n, LIVE_WATCH_MINUTES, LIVE_STREAMS, platforms=allowed):
-                item.setdefault("lab", {"src": "live", "len": item.get("duration", 0), "views": 0, "hook": False})
                 Clip.save_downloaded(item)
                 results.append(item)
         except Exception as e:

@@ -16,7 +16,7 @@ RULES = {
 
 
 def price() -> float:
-    """Tokens a member pays for one rewrite: the owner's price (Settings -> Pricing). A fraction is collected on the account and taken once it adds up to a whole token."""
+    """Tokens a member pays for one rewrite: the owner's price (Money -> Prices). A fraction is collected on the account and taken once it adds up to a whole token."""
     return float(tokens.pricing().get("social_caption") or 0)
 
 

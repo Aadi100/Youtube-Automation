@@ -4,7 +4,7 @@
 async function storyReport() {
   let days = 30;
   const usd = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(n !== 0 && Math.abs(n) < 1 ? 3 : 2), num = n => Number(n).toLocaleString();
-  $("#main").innerHTML = `<h1>Tokens and usage</h1>${usageTabs("stories")}<div class="toolbar"><label style="margin:0">Period</label>
+  $("#main").innerHTML = `<h1>Money</h1>${studioTabs("money", "stories")}<div class="toolbar"><label style="margin:0">Period</label>
       <select id="sdays">${[[7, "Last 7 days"], [30, "Last 30 days"], [90, "Last 90 days"]].map(([v, l]) => `<option value="${v}" ${v === days ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="kpis" id="skpi"></div>
     <section class="card" style="margin-bottom:18px"><div class="sechead"><h2>Per day</h2><span class="muted">Stories made that day (UTC). Tokens charged against what the services cost you.</span></div><div id="sday"></div></section>
@@ -31,7 +31,7 @@ async function storyReport() {
 async function reports() {
   if (location.hash.split("/")[2] === "stories") return storyReport();
   let days = 7;
-  $("#main").innerHTML = `<h1>Tokens and usage</h1>${usageTabs("reports")}<div class="toolbar"><label style="margin:0">Period</label>
+  $("#main").innerHTML = `<h1>Money</h1>${studioTabs("money", "profit")}<div class="toolbar"><label style="margin:0">Period</label>
       <select id="rdays">${[[1, "Last 24 hours"], [7, "Last 7 days"], [30, "Last 30 days"], [90, "Last 90 days"]].map(([v, l]) => `<option value="${v}" ${v === days ? "selected" : ""}>${l}</option>`).join("")}</select>
       <span class="grow"></span><a class="btn" id="rcsv" href="#">Download CSV</a></div>
     <div class="kpis" id="rkpi"></div>
@@ -87,7 +87,7 @@ async function reports() {
     $("#rrates").innerHTML = `<div class="fields">${[["token_usd", "One token is worth, $"], ["gemini_in_per_1m", "Gemini input, $ per 1M tokens"], ["gemini_out_per_1m", "Gemini output, $ per 1M tokens"], ["claude_search_usd", "Claude web search, $ per search"], ["claude_in_per_1m", "Claude input, $ per 1M tokens"], ["claude_out_per_1m", "Claude output, $ per 1M tokens"], ["deepseek_in_per_1m", "DeepSeek input, $ per 1M tokens"],
         ["deepseek_out_per_1m", "DeepSeek output, $ per 1M tokens"], ["image_gemini_usd", "Gemini image, $ each"], ["image_flux_usd", "Best thumbnail (FLUX), $ each"], ["image_free_usd", "Free image, $ each"], ["story_video_usd", "Story: one AI video scene, $ each"], ["azure_tts_usd_per_1k", "Story narrator with feelings (Azure), $ per 1,000 characters"]].map(([k, l]) =>
         `<div><label>${l}</label><input type="number" min="0" step="0.0001" data-rc="${k}" value="${rt[k]}"></div>`).join("")}</div>
-      <div class="row" style="margin-top:12px"><button class="pri" id="rc_save">Save</button><span class="muted">Free-tier keys cost $0. Change the token prices in Settings → Pricing &amp; costs.</span></div>`;
+      <div class="row" style="margin-top:12px"><button class="pri" id="rc_save">Save</button><span class="muted">Free-tier keys cost $0. Change the token prices on the Prices tab.</span></div>`;
     $("#rc_save").onclick = guard(async () => { const body = {}; document.querySelectorAll("[data-rc]").forEach(i => body[i.dataset.rc] = i.value); await api("/api/admin/costs", {method: "PUT", body}); toast("Saved"); load(); });
   });
   $("#rdays").onchange = load;

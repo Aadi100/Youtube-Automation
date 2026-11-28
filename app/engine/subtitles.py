@@ -115,7 +115,7 @@ def transcribe_audio_to_words(video_path: Path, temp_dir: Path):
             else:
                 words.append({"word": seg.text, "start": seg.start, "end": seg.end})
         from app.models import UsageEvent
-        UsageEvent.record("whisper", provider="whisper", task="captions", units=float(getattr(info, "duration", 0) or 0))
+        UsageEvent.record("whisper", provider="whisper", task="captions", units=float(getattr(info, "duration", 0) or 0), model="whisper-base")
         return words
     except ImportError:
         pass

@@ -144,7 +144,7 @@ def veo_animate(image: Path, prompt: str, seconds: float, out: Path, model: Opti
     ok, why = _veo_animate(image, prompt, seconds, out, model, key, wait)
     if (key or veo_key()) and (model or veo_model()):
         from app.models import AiCall
-        AiCall.log("veo", "video", "story-scene", units=veo_seconds(seconds), unit="seconds", ok=ok, error="" if ok else why)
+        AiCall.log("veo", "video", "story-scene", units=veo_seconds(seconds), unit="seconds", ok=ok, error="" if ok else why, model=model or veo_model() or "")
     return ok, why
 
 
@@ -249,7 +249,7 @@ class Words(list):
 def _voice_failed(service: str, why: str) -> None:
     try:
         from app.models import AiCall
-        AiCall.log(service, "voice", "story-narration", ok=False, error=why)
+        AiCall.log(service, "voice", "story-narration", ok=False, error=why, model="azure-neural" if service == "azure" else "")
     except Exception:
         pass
 

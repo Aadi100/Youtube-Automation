@@ -4,7 +4,7 @@ YouTube refuses many cloud / datacenter addresses with "Sign in to confirm you'r
 
   * it recognises the refusal (YouTubeBlocked) and stops the run at once with a clear message (it never quietly switches to another
     source, and does not waste minutes on clips that cannot download); the refusal is remembered in the database so Settings can show it,
-  * the owner sets a PROXY in Settings -> YouTube access: an HTTP proxy with a home-type address (an "ISP" / residential proxy). YouTube
+  * the owner sets a PROXY in Setup -> YouTube access: an HTTP proxy with a home-type address (an "ISP" / residential proxy). YouTube
     trusts such an address, so nothing has to be signed in and nothing expires,
   * a Test button shows whether it works now, and the owner is told (dashboard + email, at most every 6 hours) when it stops working.
 
@@ -26,7 +26,7 @@ class YouTubeBlocked(RuntimeError):
     """YouTube refused this server's download request (not a problem with one particular video)."""
 
 
-OWNER_MESSAGE = ("YouTube is blocking this server (it asks to sign in to prove it is not a bot). Open Settings -> YouTube access and add or check "
+OWNER_MESSAGE = ("YouTube is blocking this server (it asks to sign in to prove it is not a bot). Open Setup -> YouTube access and add or check "
                  "the proxy (an http:// residential / ISP proxy).")
 MEMBER_MESSAGE = "We could not get a clip from YouTube right now. Nothing was charged. Please try again later."
 
@@ -100,12 +100,12 @@ def _ask_owner() -> None:
         if proxy():
             title, text = ("YouTube is refusing the server",
                            "YouTube refused the server even through the proxy. The proxy may have expired, run out of data, or been blocked. "
-                           "Open Settings -> YouTube access, check it with the Test button and renew or replace it. "
+                           "Open Setup -> YouTube access, check it with the Test button and renew or replace it. "
                            "Videos that need YouTube clips fail until then.")
         else:
             title, text = ("YouTube is refusing the server",
                            "YouTube is asking this server to sign in (a bot check), so videos that need YouTube clips fail. "
-                           "Open Settings -> YouTube access, add a proxy (an http:// residential / ISP proxy) and press Test.")
+                           "Open Setup -> YouTube access, add a proxy (an http:// residential / ISP proxy) and press Test.")
         from app.services import notification_service as notes
         notes.notify_owner("system", title, text, "#/settings", "warn", key="sys-ytaccess")
         from app.services import notify_service as notify

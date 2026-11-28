@@ -150,7 +150,7 @@ def _gemini_json(parts: List[Dict], task: str, timeout: int = 90) -> Dict:
             tin, tout = gemini_util.usage_of(data)
             try:
                 from app.models import UsageEvent
-                UsageEvent.record("llm", provider="gemini", task=task, tokens_in=tin, tokens_out=tout)
+                UsageEvent.record("llm", provider="gemini", task=task, tokens_in=tin, tokens_out=tout, model=m)
             except Exception:
                 pass
             text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
@@ -353,7 +353,7 @@ def _failed(why: str) -> None:
     """A FLUX call that did not give a picture (a refusal, a busy service ...). The ones that did are written by whoever used the picture."""
     try:
         from app.models import AiCall
-        AiCall.log("flux", "image", "picture", units=1, unit="images", ok=False, error=why)
+        AiCall.log("flux", "image", "picture", units=1, unit="images", ok=False, error=why, model=CF_MODEL)
     except Exception:
         pass
 
@@ -451,7 +451,7 @@ def draw(prompt: str, out: Path, mode: str) -> Optional[Path]:
     _note(True)
     try:
         from app.models import UsageEvent
-        UsageEvent.record("image", provider="flux", task="thumbnail", units=1)
+        UsageEvent.record("image", provider="flux", task="thumbnail", units=1, model=CF_MODEL)
     except Exception:
         pass
     return out

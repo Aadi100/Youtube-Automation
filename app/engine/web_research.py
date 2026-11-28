@@ -65,7 +65,7 @@ def _resolve(uri: str) -> str:
 def gemini_search(system: str, user_text: str, model_id: str = "", max_tokens: int = 16000, timeout: int = 300) -> Tuple[str, List[str], int, int, int]:
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key:
-        raise RuntimeError("Research with Gemini needs the Gemini key (Settings -> Accounts & keys).")
+        raise RuntimeError("Research with Gemini needs the Gemini key (AI -> AI keys).")
     model = (model_id or gemini_models()[0]).strip()
     body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": user_text}]}],
             "tools": [{"google_search": {}}], "generationConfig": {"maxOutputTokens": int(max_tokens)}}
@@ -131,11 +131,11 @@ def search_web(query: str, n: int = 6) -> List[str]:
             r = requests.get("https://api.search.brave.com/res/v1/web/search", params={"q": query, "count": n}, headers={"X-Subscription-Token": brave, "Accept": "application/json"}, timeout=30)
             name, pick = "Brave Search", lambda d: [x.get("url") for x in (d.get("web") or {}).get("results") or []]
         else:
-            raise RuntimeError("DeepSeek cannot browse. Add a free search key (Tavily or Brave Search) in Settings -> Accounts & keys.")
+            raise RuntimeError("DeepSeek cannot browse. Add a free search key (Tavily or Brave Search) in AI -> AI keys.")
     except requests.RequestException as e:
         raise RuntimeError(f"The search service could not be reached ({type(e).__name__})")
     if r.status_code in (401, 403):
-        raise RuntimeError(f"{name} refused the key. Check it in Settings -> Accounts & keys.")
+        raise RuntimeError(f"{name} refused the key. Check it in AI -> AI keys.")
     if r.status_code == 429 or r.status_code == 432:
         raise RuntimeError(f"{name}: the search limit of your plan is used up.")
     if r.status_code != 200:
@@ -170,9 +170,9 @@ def deepseek_research(system: str, find_text: str, answer_text: str, searches: i
     find_text: what to look for. answer_text: the question plus the JSON shape. No other AI key is needed."""
     from app.engine import llm
     if not llm.deepseek_ready():
-        raise RuntimeError("Research with DeepSeek needs the DeepSeek key (Settings -> Accounts & keys).")
+        raise RuntimeError("Research with DeepSeek needs the DeepSeek key (AI -> AI keys).")
     if not search_ready():
-        raise RuntimeError("DeepSeek cannot browse the web. Add a free search key (Tavily or Brave Search) in Settings -> Accounts & keys; no Gemini needed.")
+        raise RuntimeError("DeepSeek cannot browse the web. Add a free search key (Tavily or Brave Search) in AI -> AI keys; no Gemini needed.")
     queries, p_in, p_out = plan_queries(find_text, min(searches, 10), model_id)
     if not queries:
         raise RuntimeError("DeepSeek did not write any search queries. Try again.")

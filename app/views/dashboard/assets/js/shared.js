@@ -27,7 +27,7 @@ function resultsBox(v) {
     <div><b>${(r.views || 0).toLocaleString()}</b><span>views</span></div><div><b>${r.avp === null || r.avp === undefined ? "-" : Math.round(r.avp) + "%"}</b><span>of the video watched on average</span></div>
     <div><b>${r.stayed === null || r.stayed === undefined ? "-" : Math.round(r.stayed * 100) + "%"}</b><span>stayed to watch</span></div><div><b>${secs(r.avd)}</b><span>average watch time</span></div>
     <div><b>${r.likes || 0}</b><span>likes</span></div><div><b>${r.shares || 0}</b><span>shares</span></div></div>
-    <p class="muted" style="margin:8px 0 0">"Stayed to watch" is the share of views that went past the first moments. The studio learns from these numbers (Learning Lab).</p></div>`;
+    <p class="muted" style="margin:8px 0 0">"Stayed to watch" is the share of views that went past the first moments.</p></div>`;
 }
 function riskBox(v) {
   const r = v.risk; if (!r) return "";

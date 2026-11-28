@@ -1,4 +1,4 @@
-"""Settings -> Pricing & costs: one place for what the platforms charge the owner, what one studio token is worth, and what members pay.
+"""Money -> Prices: one place for what the platforms charge the owner, what one studio token is worth, and what members pay.
 
 It reads and writes the same data as the price list on the Users page and the real costs on the Reports page (token_service); nothing new is stored.
 The page needs three things from here: the model catalogue with what Settings uses today, the owner's real usage mix (how much of the AI tokens

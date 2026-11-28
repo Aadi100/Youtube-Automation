@@ -103,14 +103,14 @@ b,strong,.pk b,.choice b,.kart+*{font-weight:650}
 .gicon{border-radius:12px!important;width:48px!important;height:48px!important;font-size:19px!important}
 .gcard:hover,.fcard.on,.edtile.on,.crt-kind .choice.on,.pk.on,.pkc.on,.pkchip.on,.fnd{box-shadow:none!important}
 .crt-kind .choice.on,.pk.on,.edtile.on{background:var(--accent-soft)!important;background-image:none!important;border-color:var(--accent)!important}
-.pk,.choice,.pkc,.edtile,.edcol,.edbig,.fcard,.pxv,.pxhelper,.rxnote,.edlive,.npanel{border-radius:10px!important;background-image:none!important;box-shadow:none!important}
+.pk,.choice,.pkc,.edtile,.edcol,.edbig,.fcard,.pxv,.pxhelper,.edlive,.npanel{border-radius:10px!important;background-image:none!important;box-shadow:none!important}
 .edbig{background:var(--panel2)!important}
 .edlive{background:var(--panel2)!important}
 .edsearch,.edask{border-radius:10px!important;box-shadow:none!important}
 .edm{background-image:none!important}
 .npanel{background:var(--panel)!important;border:1px solid var(--line)!important}
 .pkt{border-radius:8px!important}
-.pgx-bar i,.insbar i,.rxprog i,.rxs u,.rxw u,.insscore i{background:var(--accent)!important;background-image:none!important}
+.pgx-bar i,.insbar i,.insscore i{background:var(--accent)!important;background-image:none!important}
 .pgx-bar i::after{display:none!important}
 .fnd{border-color:var(--line)!important}
 .betatag{border-radius:5px!important;font-weight:700!important}

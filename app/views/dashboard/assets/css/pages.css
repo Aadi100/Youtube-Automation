@@ -46,7 +46,7 @@ a.kpi:hover{transform:translateY(-2px);border-color:var(--panel3);text-decoratio
 .chip.live{background:var(--info-soft);color:var(--accent2)}.chip.acc{background:var(--accent-soft);color:var(--accent)}
 .stp h2{display:flex;align-items:center;gap:10px}.stp h2 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--onaccent);font-size:13px}.stp{margin-bottom:16px}
 .stparts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.strcpt{margin-top:12px;max-width:380px;border:1px dashed var(--line,#8886);border-radius:8px;padding:10px 14px}.strcpt table{width:100%;margin-top:6px}.strcpt td:last-child{text-align:right}.strcpt tr.sep td{border-top:1px dashed var(--line,#8886);padding-top:6px}
+.strcpt td.muted{white-space:nowrap}.strcpt{margin-top:12px;max-width:460px;border:1px dashed var(--line,#8886);border-radius:8px;padding:10px 14px}.strcpt table{width:100%;margin-top:6px}.strcpt td:last-child{text-align:right}.strcpt tr.sep td{border-top:1px dashed var(--line,#8886);padding-top:6px}
 .stth{position:relative}.stredo{position:absolute;right:4px;top:4px;padding:0 6px;line-height:20px;min-width:0}
 .seg a.btn{border:0;background:transparent;padding:6px 14px;box-shadow:none}.seg a.btn.on{background:var(--accent);color:var(--onaccent,#fff)}
 .tr-ov{position:fixed;inset:0;z-index:9990;background:transparent;cursor:default}
@@ -75,6 +75,21 @@ body.tr-on{overflow:hidden}
 .pfc{display:inline-flex;align-items:center;gap:8px;margin:0 16px 0 0}.pfc input[type=color]{width:48px;height:38px;padding:2px;border-radius:10px;cursor:pointer}
 .pflogo{height:44px;background:#8886;border-radius:8px;padding:4px}
 .pfsave button{white-space:nowrap}.pfsave{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 4px 10px;background:linear-gradient(to top,var(--panel) 75%,transparent)}
+.aitabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:4px 0 8px;scrollbar-width:thin}
+.aitabs a{flex:none;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);white-space:nowrap;text-decoration:none}
+.aitabs a i{font-style:normal;font-size:12px;background:var(--accent-soft);color:var(--accent2);border-radius:99px;padding:1px 8px}
+.aitabs a.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}.aitabs a.on i{background:rgba(0,0,0,.2);color:inherit}.aitabs a.idle:not(.on){color:var(--muted)}
+.aicards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:6px 0 4px}
+.aipl{display:block;text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}.aipl:hover{border-color:var(--accent);transform:translateY(-1px);text-decoration:none}
+.aiplh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:12px}.aiplh b{font-size:16px}
+.aiplv{display:flex;flex-wrap:wrap;gap:14px 26px}.aiplv .n{font-size:24px;font-weight:700}.aiplv .l{font-size:12px;color:var(--muted)}
+.aiplabout{margin-top:12px;font-size:12.5px}
+.aihead{margin-bottom:16px}
+.sobanner{display:flex;gap:14px;align-items:center;margin-bottom:16px;padding:16px 18px}.sobanner.ok{border-color:var(--ok)}.sobanner.warn{border-color:var(--warn)}.sobanner b{font-size:17px}
+.sodot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--muted)}.sobanner.ok .sodot,.soitem.ok .sodot{background:var(--ok)}.sobanner.warn .sodot,.soitem.warn .sodot{background:var(--warn)}.soitem.bad .sodot{background:var(--bad)}.soitem.note .sodot{background:var(--muted)}
+.soitem{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.soitem:first-of-type{border-top:0}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:18px;align-items:start}
+.settings.solo{display:block}
 .stgenres{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .stg,.stidea{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2);color:var(--text);height:auto}
 .stg span,.stidea span{font-size:12.5px;font-weight:400}.stg.on,.stidea.on{border-color:var(--accent);background:var(--accent-soft)}

@@ -1,8 +1,8 @@
-"""Which AI does which job, chosen by the owner (Settings -> AI models).
+"""Which AI does which job, chosen by the owner (AI -> AI models).
 
 Every job that uses an AI has a PRIMARY (provider + model) and an optional FALLBACK (provider + model): for example titles on DeepSeek chat with Gemini flash lite as
 the backup. A job that was never set here keeps the built-in order (see llm.py), so nothing changes until the owner chooses. A model left empty means that
-provider's default model from Settings -> Accounts & keys.
+provider's default model from AI -> AI keys.
 
 Text jobs go through llm.generate and can use any of the three providers. The jobs that look at pictures (the safety review, the Best thumbnail plan and its check) are
 Gemini only, because DeepSeek and the text side of Claude do not look at frames here: for those the owner picks the Gemini model and a backup Gemini model.

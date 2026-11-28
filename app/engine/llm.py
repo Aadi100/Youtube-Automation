@@ -4,7 +4,7 @@ Which one goes first depends on the task (LLM_SPLIT=balanced, the default):
     commentary  -> DeepSeek, then Gemini      (creative writing: DeepSeek is cheap and good at it)
     moments     -> DeepSeek, then Gemini      (reading long transcripts: lots of text, so it saves Gemini's daily quota)
     metadata    -> Claude, then Gemini, then DeepSeek   (titles / descriptions: TITLE_AI=auto uses the strongest model you have a key for;
-                                                       choose claude / gemini / deepseek in Settings -> Accounts & keys to force one)
+                                                       choose claude / gemini / deepseek in AI -> AI keys to force one)
     scoring     -> Gemini,   then DeepSeek    (quick clip scores)
 LLM_SPLIT=deepseek / gemini puts that one first for every task. Without a DeepSeek key everything simply uses Gemini
 (which itself tries several models). Images (the safety review) are Gemini-only: DeepSeek cannot look at pictures.
@@ -58,6 +58,7 @@ def _deepseek(prompt: str, timeout: int, json_mode: bool, max_tokens: int = 0, m
         if r.status_code == 200:
             u = r.json().get("usage") or {}
             _deepseek_usage.usage = (int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0))
+            _deepseek_usage.model = model
             text = (r.json()["choices"][0]["message"]["content"] or "").strip()
             if not text:
                 last = "empty answer"
@@ -86,9 +87,9 @@ def order_for(task: str) -> List[str]:
     return [p for p in base if (p != "deepseek" or deepseek_ready()) and (p != "claude" or claude_util.ready())]
 
 
-def _record(kind: str, provider: str, task: str, tin: int, tout: int, estimated: bool = False) -> None:
+def _record(kind: str, provider: str, task: str, tin: int, tout: int, estimated: bool = False, model: str = "") -> None:
     from app.models import UsageEvent
-    UsageEvent.record(kind, provider=provider, task=task, tokens_in=tin, tokens_out=tout, estimated=estimated)
+    UsageEvent.record(kind, provider=provider, task=task, tokens_in=tin, tokens_out=tout, estimated=estimated, model=model)
     ai_saver.spend(tin + tout)
 
 
@@ -101,7 +102,7 @@ def generate(task: str, prompt: str, json_mode: bool = False, timeout: int = 60)
         raise RuntimeError("the AI token budget for this video is used up")
     errors = []
     from app.engine import ai_routes
-    chain = ai_routes.text_chain(task)                  # what the owner chose for this job (Settings -> AI models), else the built-in order
+    chain = ai_routes.text_chain(task)                  # what the owner chose for this job (AI -> AI models), else the built-in order
     if chain is None:
         chain = [{"provider": p, "model": ""} for p in order_for(task)]
     for step in chain:
@@ -129,13 +130,13 @@ def generate(task: str, prompt: str, json_mode: bool = False, timeout: int = 60)
             guessed = not (tin or tout)
             if guessed:               # the service did not say: estimate from the size of the text (about 4 characters per token)
                 tin, tout = len(prompt) // 4, len(text) // 4
-            _record("llm", p, task, tin, tout, guessed)
+            _record("llm", p, task, tin, tout, guessed, chosen or (getattr(_deepseek_usage, "model", "") if p == "deepseek" else gemini_util.last_model()))
             _log(f"{task}: answered by {p}")
             return text
         except Exception as e:
             try:
                 from app.models import AiCall
-                AiCall.log(p, "text", task, ok=False, error=str(e)[:120])
+                AiCall.log(p, "text", task, ok=False, error=str(e)[:120], model=chosen)
             except Exception:
                 pass
             errors.append(f"{p}{' ' + chosen if chosen else ''}: {str(e)[:90]}")

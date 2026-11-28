@@ -92,7 +92,7 @@ def trends(force: bool = False, key: Optional[str] = None, search=None) -> Dict:
     key = key if key is not None else _key()
     out = {"live": False, "message": "", "genres": [{"id": g[0], "name": g[1], "about": g[3], "score": 0.0, "videos": 0, "titles": []} for g in GENRES], "at": time.time()}
     if not key:
-        out["message"] = "No YouTube Data API key is saved, so the trend numbers are not available. Add the key in Settings -> Accounts & keys. You can still choose a genre yourself."
+        out["message"] = "No YouTube Data API key is saved, so the trend numbers are not available. Add the key in Setup, under Clips and sign-in. You can still choose a genre yourself."
         return out
     search = search or _search
     from app.services import youtube_service as yt

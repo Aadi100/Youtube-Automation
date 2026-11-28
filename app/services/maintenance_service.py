@@ -25,7 +25,7 @@ def _alert(key: str, subject: str, text: str) -> None:
     System.set_fields("alerts", {f"sent.{key}": time.time()}, upsert=True)
     print(f"[studio] ALERT {key}: {text}")
     from app.services import notification_service as notes
-    notes.notify_owner("system", f"Problem: {subject}", text, "#/users", "warn", key=f"sys-{key}")
+    notes.notify_owner("system", f"Problem: {subject}", text, "#/members", "warn", key=f"sys-{key}")
     owner = User.find_one(role="owner")
     if owner and notify.configured():
         cfg = notify.get_cfg()
@@ -50,10 +50,10 @@ def _check_alerts() -> None:
 def reap_stale_scans(hours: int = 3) -> int:
     """A clip-finder scan, reaction scan or research that has said 'running' for hours lost its process (a restart, a crash): mark it as stopped,
     so it does not block the next one forever ('A scan is already running')."""
-    from app.models import ResearchRun, RxScan, Scan
+    from app.models import ResearchRun, Scan
     cutoff = now() - timedelta(hours=hours)
     n = 0
-    for M in (Scan, RxScan, ResearchRun):
+    for M in (Scan, ResearchRun):
         n += M.objects(status="running", created_at__lt=cutoff).update(set__status="error", set__message="Stopped: the server restarted or this took too long. Start it again.")
     return n
 

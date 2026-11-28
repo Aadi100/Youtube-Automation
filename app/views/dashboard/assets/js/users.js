@@ -1,24 +1,31 @@
-/* Users (owner). */
+/* Members (owner): who is in, what they may do, and their limits. */
 "use strict";
-/* ------------------------------------------------------------ users (owner) */
+/* ------------------------------------------------------------ members (owner) */
+async function storyRules(rb) {
+  const st = await api("/api/stories/settings"); rb.className = "";
+  rb.innerHTML = `<div class="audnote">AI video (the characters really move) costs real money for every second of video, so it is off for members until you switch it on. The story video prices are in Money, under Prices (the rows that start with "Story video").</div>
+        <div class="row" style="gap:14px;align-items:flex-start;margin:12px 0"><label class="switch"><input type="checkbox" id="sr_vid" ${st.members_video ? "checked" : ""}><span></span></label><div><b>Let members use AI video</b><div class="muted">You can always use it yourself.</div></div></div>
+        <div class="pmgrid"><div><label>Story videos a member may make a day</label><input type="number" id="sr_day" min="0" max="50" value="${st.daily_limit}"></div><div><label>AI video scenes a member may make a day</label><input type="number" id="sr_vpd" min="0" max="200" value="${st.video_per_day}"></div>
+          <div><label>Most AI video scenes in one story</label><input type="number" id="sr_max" min="0" max="12" value="${st.max_video_scenes}"></div>
+          <div><label>Parts discount (% off each part when a story has 2 or more parts)</label><input type="number" id="sr_disc" min="0" max="90" value="${st.parts_discount}"></div>
+          <div><label>Most tokens a member may spend on story videos a day (0 = no limit)</label><input type="number" id="sr_tpd" min="0" max="100000" value="${st.tokens_per_day}"></div>
+          <div><label>Times a member may make a picture again, for one story</label><input type="number" id="sr_redo" min="0" max="50" value="${st.redo_per_story}"></div></div>
+        <div class="row" style="gap:12px;align-items:center;margin-top:10px"><button class="pri" id="sr_save">Save the rules</button><span class="muted" id="sr_msg"></span></div>`;
+  $("#sr_save").onclick = guard(async () => { await api("/api/stories/settings", {method: "PUT", body: {members_video: $("#sr_vid").checked, daily_limit: +$("#sr_day").value, video_per_day: +$("#sr_vpd").value, max_video_scenes: +$("#sr_max").value, parts_discount: +$("#sr_disc").value, tokens_per_day: +$("#sr_tpd").value, redo_per_story: +$("#sr_redo").value}}); toast("Saved"); $("#sr_msg").textContent = "Saved"; });
+}
+
 async function users() {
-  $("#main").innerHTML = `<h1>Users</h1><div class="kpis" id="usys"></div>
+  $("#main").innerHTML = `<h1>Members</h1><div id="u_wait"></div>
     <div class="toolbar"><input type="search" id="usearch" placeholder="Search name or email" style="max-width:280px"><span class="grow"></span><label style="margin:0">New sign-ups</label><select id="smode"><option value="approval">Need my approval</option><option value="open">Open: active at once</option><option value="closed">Closed: nobody can sign up</option></select></div>
-    <section class="card" id="uprice" style="margin-bottom:18px"></section>
-    <section class="card" id="udiy" style="margin-bottom:18px"></section>
+    <div class="cols2" style="margin-bottom:18px"><section class="card" id="udiy"></section><section class="card"><div class="sechead"><h2>Story video limits</h2></div><div id="storyrules" class="muted">Loading…</div></section></div>
     <div class="card" id="ulist"></div><div class="row" id="upager" style="margin-top:14px;justify-content:center"></div>`;
+  storyRules($("#storyrules")).catch(e => { $("#storyrules").textContent = e.message; });
   let page = 1;
   const load = guard(async () => {
     const q = $("#usearch") ? $("#usearch").value.trim() : "";
-    const [d, sys] = await Promise.all([api(`/api/admin/users?page=${page}&q=${encodeURIComponent(q)}`), api("/api/admin/system")]);
+    const d = await api(`/api/admin/users?page=${page}&q=${encodeURIComponent(q)}`);
     $("#smode").value = d.signup;
-    const k = (n, l, tone) => `<div class="card kpi"><span class="ic ${tone}">${svg("users")}</span><div><div class="n">${n}</div><div class="l">${l}</div></div></div>`;
-    const yq = sys.yt_quota, quotaPct = yq.uploads_total ? Math.round(100 * yq.uploads_used / yq.uploads_total) : 0;
-    $("#usys").innerHTML = k(d.accounts, "Accounts", "info") + k(d.pending, "Waiting for approval", d.pending ? "warn" : "ok") +
-      k(`${sys.running}/${sys.max_jobs}`, `Jobs running · ${sys.workers.length} worker(s)`, sys.workers.length ? "ok" : "bad") + k(sys.queued, "Jobs waiting in the queue", sys.queued ? "warn" : "ok") +
-      k(sys.failed_24h, `Failed in 24 h (${sys.done_24h} made)`, sys.failed_24h > 5 ? "bad" : "ok") + k(`${sys.disk.free_gb} GB`, `Disk free (${sys.disk.free_pct}%)`, sys.disk.free_pct < 15 ? "bad" : "ok") +
-      k(`${quotaPct}%`, `YouTube uploads today: ${yq.uploads_used} of ${yq.uploads_total}${sys.uploads_waiting ? " · " + sys.uploads_waiting + " waiting" : ""}`, quotaPct > 90 ? "warn" : "ok");
-    $("#uprice").innerHTML = `<div class="sechead"><h2>Token prices</h2><a class="btn" href="#/settings/pricing">Open the prices</a></div><p class="muted" style="margin:0">Prices are set in one place only: Settings → Pricing &amp; costs. Members pay for what each video really used. A failed step or a failed video is never charged. Your own videos are free but are recorded.</p>`;
+    $("#u_wait").innerHTML = d.pending ? `<div class="card sobanner warn"><span class="sodot"></span><div><b>${d.pending} ${d.pending === 1 ? "person is" : "people are"} waiting for your approval</b><div class="muted">Press Approve next to their name.</div></div></div>` : "";
     const dd = await api("/api/admin/diy");
     $("#udiy").innerHTML = `<div class="sechead"><h2>What members may do themselves</h2><span class="muted">Each thing a member does by hand is something the AI is not charged for. The content-safety check can never be skipped.</span></div>
       ${Object.entries(dd.labels).map(([k, l]) => `<label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" data-df="${k}" ${dd.flags[k] ? "checked" : ""}> ${esc(l)}</label>`).join("")}`;

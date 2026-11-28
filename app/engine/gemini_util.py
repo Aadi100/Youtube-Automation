@@ -17,11 +17,15 @@ def last_usage():
     return getattr(_last, "usage", (0, 0))
 
 
+def last_model() -> str:
+    return getattr(_last, "model", "")
+
+
 BACKUPS = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"]
 
 
 def models(task: str = "") -> List[str]:
-    """The Gemini models to try for a job: the ones the owner chose in Settings -> AI models (primary, then backup), else the built-in list."""
+    """The Gemini models to try for a job: the ones the owner chose in AI -> AI models (primary, then backup), else the built-in list."""
     if task:
         try:
             from app.engine import ai_routes
@@ -51,7 +55,7 @@ def generate(prompt: str, timeout: int = 45, json_mode: bool = False, model: str
     if (os.environ.get("AI_GEMINI_THINKING") or "off").strip().lower() in ("off", "0", "no"):    # thinking tokens are billed but not needed to write a title
         body.setdefault("generationConfig", {})["thinkingConfig"] = {"thinkingBudget": 0}
     last = ""
-    for m in ([model] if model else models()):          # a model the owner chose for this job is the only one tried (the backup is the next provider or model in Settings -> AI models)
+    for m in ([model] if model else models()):          # a model the owner chose for this job is the only one tried (the backup is the next provider or model in AI -> AI models)
         for attempt in range(2):
             try:
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
@@ -65,6 +69,7 @@ def generate(prompt: str, timeout: int = 45, json_mode: bool = False, model: str
                     text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
                     if text:
                         _last.usage = usage_of(data)
+                        _last.model = m
                         return text
                 except (KeyError, IndexError, ValueError):
                     pass

@@ -55,7 +55,7 @@ def _email(uid: str, title: str, body: str, link: str, kind: str = "") -> None:
             return
         url = cfg["base_url"] + "/app" + (link if link.startswith("#") else "")
         from app.services import email_template_service as templates
-        subject, text, page = templates.render(kind, title, body, user.get("name") or "", url)      # the owner's template (Settings -> Email templates)
+        subject, text, page = templates.render(kind, title, body, user.get("name") or "", url)      # the owner's template (Setup -> Email templates)
         ok, _msg = mail.send_mail(subject, text, page, None, cfg)
         if ok:                                         # an email that really went out is paid for by the member (never the owner)
             from app.services import token_service as tokens

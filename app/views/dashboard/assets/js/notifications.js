@@ -112,7 +112,7 @@ async function profile() {
     T.innerHTML = `<section class="card"><h2>What should I be told about?</h2><p class="muted" style="margin-top:0">Messages appear in the bell. You can also get an email for the ones you choose.</p>
       <table class="ntable"><tr><th>When…</th><th>In the app</th><th>By email</th></tr>${p.prefs.map(x => `<tr><td>${esc(x.label)}</td><td>${sw(x.kind, "app", x.app)}</td><td>${sw(x.kind, "email", x.email)}</td></tr>`).join("")}</table>
       <div class="fields" style="margin-top:14px"><div><label>Send emails to</label><input id="n_to" type="email" value="${esc(p.notify_to)}" placeholder="${esc(p.account_email)}"><div class="help">Leave empty to use your account email (${esc(p.account_email)}).</div></div></div>
-      ${p.email_ready ? "" : `<div class="authmsg bad" style="margin:12px 0 0">Email is not set up on this server yet, so email choices have no effect until the owner finishes it (Settings → Email).</div>`}
+      ${p.email_ready ? "" : `<div class="authmsg bad" style="margin:12px 0 0">Email is not set up on this server yet, so email choices have no effect until the owner finishes it (Setup, Email alerts).</div>`}
       <div class="row" style="margin-top:14px"><button class="pri" id="n_save">Save email address</button></div></section>`;
     T.querySelectorAll("input[type=checkbox]").forEach(c => c.onchange = guard(async () => { await api("/api/notifications/prefs", {method: "PUT", body: {prefs: {[c.dataset.k]: {[c.dataset.f]: c.checked}}}}); toast("Saved"); }));
     $("#n_save").onclick = guard(async () => { await api("/api/notifications/prefs", {method: "PUT", body: {notify_to: $("#n_to").value}}); toast("Saved"); });

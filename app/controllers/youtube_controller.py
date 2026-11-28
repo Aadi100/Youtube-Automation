@@ -28,7 +28,7 @@ def h_yt_status(h):
 
 def h_yt_connect(h):
     if not youtube_api.configured():
-        raise ValueError("The owner has not set up Google sign-in yet (Settings -> Accounts & keys -> Google client ID / secret).")
+        raise ValueError("The owner has not set up Google sign-in yet (Setup -> Clips and sign-in -> Google client ID / secret).")
     state = pysecrets.token_urlsafe(24)
     OAuthState(id=state, user_id=h.uid, t=now()).save(force_insert=True)
     h.send_json(200, {"url": youtube_api.auth_url(_redirect_uri(h), state)})
@@ -37,7 +37,7 @@ def h_yt_connect(h):
 def h_yt_connect_analytics(h):
     """Ask the member for the ONE extra permission (read-only Analytics). The upload permission they already gave is kept."""
     if not youtube_api.configured():
-        raise ValueError("The owner has not set up Google sign-in yet (Settings -> Accounts & keys -> Google client ID / secret).")
+        raise ValueError("The owner has not set up Google sign-in yet (Setup -> Clips and sign-in -> Google client ID / secret).")
     if not youtube_api.get_account(h.uid):
         raise ValueError("Connect your YouTube channel first (Settings -> YouTube), then allow Analytics.")
     state = pysecrets.token_urlsafe(24)

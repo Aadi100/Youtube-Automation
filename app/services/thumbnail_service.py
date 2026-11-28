@@ -59,7 +59,7 @@ def tier_options(is_owner: bool) -> List[Dict]:
     allowed = is_owner or fl["tier_high"]
     # the owner is told which key is missing; a member only reads what the level does and whether it is available (no service or model names)
     if is_owner:
-        why = "Needs the Gemini key (or the DeepSeek key)." if not gem else "Needs the Cloudflare account ID and API token (Settings -> Accounts & keys)." if not cf else ""
+        why = "Needs the Gemini key (or the DeepSeek key)." if not gem else "Needs the Cloudflare account ID and API token (AI -> AI keys)." if not cf else ""
     else:
         why = off if not fl["tier_high"] else ("" if gem and cf else "Not available right now.")
     rows = [("better", "Better", "A free AI picture behind the real frame. The best frame is found by code, the picture prompt is written for your video, and the headline is added by the studio.", p["image_free"] + writer, True, ""),

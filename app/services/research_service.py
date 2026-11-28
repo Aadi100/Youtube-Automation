@@ -238,7 +238,7 @@ def start(uid, scope: str, query: str, platforms: List[str], language: str, dept
     provider = provider if provider in PROVIDERS else default_provider()
     info = next(p for p in provider_info() if p["id"] == provider)
     if not info["ready"]:
-        raise ValueError(f"Research with {info['name']}: {info['why']} Add it in Settings -> Accounts & keys, or choose another AI.")
+        raise ValueError(f"Research with {info['name']}: {info['why']} Add it in AI -> AI keys, or choose another AI.")
     if ResearchRun.total(user_id=str(uid), status="running"):
         raise ValueError("A research is already running. Wait for it to finish.")
     from app.services import token_service as tokens

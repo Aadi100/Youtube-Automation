@@ -76,7 +76,7 @@ def h_claude_models(h):
     h.send_json(200, {"models": claude_util.list_models(force=h.q.get("refresh") == "1"), "default": claude_util.DEFAULT_MODEL})
 
 
-# ---- YouTube access: what lets this server download from YouTube (Settings -> YouTube access)
+# ---- YouTube access: what lets this server download from YouTube (Setup -> YouTube access)
 def h_ytaccess(h):
     from app.engine import yt_access
     h.send_json(200, yt_access.status())
@@ -93,7 +93,7 @@ def h_ytaccess_test(h):
     h.send_json(200, {**yt_access.test(), "status": yt_access.status()})
 
 
-# ---- Email templates: how the emails members receive look and read (Settings -> Email templates)
+# ---- Email templates: how the emails members receive look and read (Setup -> Email templates)
 def h_tpl(h):
     from app.services import email_template_service as T
     h.send_json(200, T.overview())
@@ -135,7 +135,7 @@ def h_tpl_test(h):
     h.send_json(200 if ok else 400, {"ok": ok, "message": msg} if ok else {"error": msg})
 
 
-# ---- Best thumbnails: is Cloudflare (FLUX) + Gemini working? (Settings -> Accounts & keys -> Best thumbnails)
+# ---- Best thumbnails: is Cloudflare (FLUX) + Gemini working? (AI -> AI keys -> Best thumbnails)
 def h_thumbbest(h):
     from app.engine import thumb_best
     h.send_json(200, thumb_best.status())
@@ -146,7 +146,7 @@ def h_thumbbest_test(h):
     h.send_json(200, {**thumb_best.test(), "status": thumb_best.status()})
 
 
-# ---- AI models: which AI does which job, and its backup (Settings -> AI models)
+# ---- AI models: which AI does which job, and its backup (AI -> AI models)
 def h_airoutes(h):
     from app.engine import ai_routes
     h.send_json(200, ai_routes.overview())

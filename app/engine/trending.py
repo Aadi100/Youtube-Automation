@@ -4,12 +4,12 @@ For a video made in Trending mode the studio
   1. looks further back (two days instead of one) so that growth can be measured,
   2. ranks every candidate from Twitch and YouTube by how fast it is growing - views per hour since it was published, not just its total views - so a clip that is
      taking off beats an old clip that simply collected views,
-  3. optionally asks an AI (Settings -> AI models -> "Trending theme") what is hot for this game right now, from the titles of the fastest risers, and gives
+  3. optionally asks an AI (AI -> AI models -> "Trending theme") what is hot for this game right now, from the titles of the fastest risers, and gives
      candidates about that theme a boost,
   4. takes the best live stream too (the live scan already watches the biggest streams of the game).
 Everything after that is the normal pipeline: the safety check, moment picking, credits, captions, the thumbnail.
 
-It costs the member a small fee per video (TREND prices in Settings -> Pricing: 2 tokens for a Short, 8 for a compilation), charged only when the video is made.
+It costs the member a small fee per video (TREND prices in Money -> Prices: 2 tokens for a Short, 8 for a compilation), charged only when the video is made.
 The fee is recorded as usage by pipeline.py only when this module really ranked something (see used()).
 """
 import json
@@ -92,7 +92,7 @@ def rank(cands: List[Dict], keywords: Optional[List[str]] = None, now: Optional[
 
 def theme(game_name: str, top: List[Dict]) -> Optional[Dict]:
     """What is hot for this game right now, from the titles of the fastest risers: {"theme": one sentence, "keywords": [..]} or None (no AI, or it failed).
-    Which AI does this is chosen in Settings -> AI models (job: Trending theme)."""
+    Which AI does this is chosen in AI -> AI models (job: Trending theme)."""
     if not top:
         return None
     titles = "\n".join(f"- {str(c.get('title') or '')[:110]} ({int(c.get('views') or 0)} views, {c.get('trend', {}).get('vph', 0)} per hour)" for c in top[:12])

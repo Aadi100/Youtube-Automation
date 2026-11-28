@@ -134,7 +134,7 @@ GROWTH = {   # name -> (kind, default, label, help)          the small per-accou
     "risk_hold": ("bool", True, "Hold risky videos for my review", "A video that looks like reused content is not put on YouTube by itself. You see why and decide."),
     "narration_style": ("choice", "default", "Commentary style", "How the AI commentary on your Shorts sounds."),
     "context_card": ("bool", False, "Add a short context card", "A line at the start of a Short that says who and what you are seeing. It is more of your own work in the video."),
-    "analytics_on": ("bool", True, "Learn from my YouTube results", "Reads each video's views, watch time and how many stayed to watch from YouTube and uses them in the Learning Lab."),
+    "analytics_on": ("bool", True, "Read my YouTube results", "Reads each video's views, watch time and how many stayed to watch from YouTube and shows them next to the video."),
     "spike_mode": ("choice", "off", "Spike alerts", "Watches Twitch for a clip that suddenly takes off for your games."),
     "spike_auto_per_day": ("int", 2, "Most Shorts made by themselves per day", "A limit so spike alerts can never use up your tokens."),
     "spike_min_views": ("int", 300, "A clip must have at least this many views", "Ignore small clips, however fast they grow."),

@@ -1,7 +1,7 @@
 """Claude (Anthropic) for the "High" thumbnail level: it LOOKS at frames and plans the thumbnail. Claude cannot draw pictures,
 so it acts as the art director; the picture itself is still drawn by Gemini (or the video's own frame is used).
 
-The key is ANTHROPIC_API_KEY (Settings -> Accounts & keys). Every call writes a usage record with the tokens Anthropic reports,
+The key is ANTHROPIC_API_KEY (AI -> AI keys). Every call writes a usage record with the tokens Anthropic reports,
 so the bill follows real usage like every other AI call. A failed call is recorded as failed and is never billed.
 """
 import base64
@@ -113,7 +113,7 @@ def ask(task: str, system: str, content: List[Dict], max_tokens: int = 700, time
             try:
                 from app.engine import ai_saver
                 from app.models import UsageEvent
-                UsageEvent.record("llm", provider="claude", task=task, tokens_in=tin, tokens_out=tout)
+                UsageEvent.record("llm", provider="claude", task=task, tokens_in=tin, tokens_out=tout, model=body.get("model", ""))
                 ai_saver.spend(tin + tout)
             except Exception:
                 pass
@@ -198,9 +198,9 @@ def ask_with_search(task: str, system: str, user_text: str, max_searches: int = 
         if searches:
             UsageEvent(user_id=os.environ.get("CLIPSTUDIO_USER_ID") or None, video_id="research", kind="web_search", provider="claude", task=task, units=float(searches), ok=True).save()
         from app.models import AiCall
-        AiCall.log("claude", "text", task, tin, tout)
+        AiCall.log("claude", "text", task, tin, tout, model=body.get("model", ""))
         if searches:
-            AiCall.log("claude", "search", task, units=float(searches), unit="searches")
+            AiCall.log("claude", "search", task, units=float(searches), unit="searches", model=body.get("model", ""))
     except Exception:
         pass
     text = chr(10).join(t for t in texts if t).strip()

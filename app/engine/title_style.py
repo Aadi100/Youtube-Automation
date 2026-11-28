@@ -104,10 +104,9 @@ def score_title(title: str, names: Optional[List[str]] = None, game: str = "") -
     return max(0, min(100, score)), why
 
 
-def pick_title(cands: List[Dict], names: Optional[List[str]] = None, game: str = "", bonus=None) -> Tuple[str, List[Dict]]:
+def pick_title(cands: List[Dict], names: Optional[List[str]] = None, game: str = "") -> Tuple[str, List[Dict]]:
     """cands: [{"t": title, "style": str, "score": 1-10 from the AI}] (plain strings are fine too).
-    Returns (the best title, all candidates with their scores, best first). The AI's own opinion counts 40%, the rules 60%.
-    `bonus` (optional): a function title -> points from the Learning Lab (a small nudge learned from the owner's own results)."""
+    Returns (the best title, all candidates with their scores, best first). The AI's own opinion counts 40%, the rules 60%."""
     rows = []
     seen = set()
     for c in cands or []:
@@ -123,13 +122,6 @@ def pick_title(cands: List[Dict], names: Optional[List[str]] = None, game: str =
         except (TypeError, ValueError):
             ai = rules
         rows.append({"title": t, "style": str(c.get("style") or "")[:20], "rules": rules, "ai": round(ai), "total": round(0.6 * rules + 0.4 * ai), "why": why})
-    if bonus:
-        for r in rows:
-            try:
-                r["lab"] = float(bonus(r["title"]))
-            except Exception:
-                r["lab"] = 0.0
-            r["total"] = round(r["total"] + r["lab"])
     rows.sort(key=lambda r: -r["total"])
     return (rows[0]["title"] if rows else ""), rows
 
@@ -154,7 +146,7 @@ def clean_hook(text: str) -> str:
 
 
 def examples_block(extra: Optional[List[str]] = None, limit: int = 10) -> str:
-    """The style examples shown to the AI: the owner's own liked titles first (later, from the Title Lab), then the built-in ones."""
+    """The style examples shown to the AI: the examples passed in first, then the built-in ones."""
     seen, out = set(), []
     for t in list(extra or []) + DEFAULT_EXAMPLES:
         t = clean_title(t)

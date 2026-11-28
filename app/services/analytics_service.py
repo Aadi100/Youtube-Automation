@@ -2,7 +2,7 @@
 
 For every uploaded video: views, average view duration, average percentage watched, likes, comments, shares, and "stayed to watch" = views that went past the first
 moments divided by all views (YouTube Studio calls the opposite "swiped away"; the Analytics API does not give the swipe-away number itself, so this is the closest
-thing it does give). The Learning Lab uses them, so it learns from how long people really watched and not only from how many views a video got.
+thing it does give). They are shown next to the video, so you see how long people really watched and not only how many views it got.
 
 Needs the member's OK for ONE extra permission (read-only Analytics), asked for separately from the upload permission. Every member's numbers are read with
 that member's own login and kept on that member's own videos.
@@ -158,14 +158,3 @@ def results_for(user_id, limit: int = 15) -> Dict:
     return {"granted": granted(user_id), "connected": bool(yt.get_account(user_id)), "videos": rows[:limit], "count": n,
             "average": {"views": avg("views"), "avp": avg("avp"), "stayed": round(float(avg("stayed") or 0) * 100, 1) if any(r.get("stayed") is not None for r in rows) else None} if rows else None}
 
-
-def perf(v: Dict, age_days: float) -> float:
-    """One number for 'how well did this video do', used by the Learning Lab: the log of views per day, moved up by how long people watched and how many stayed.
-    Without Analytics it is just the log of views per day (so a mix of videos with and without results still compares)."""
-    base = math.log1p(float(v.get("lab_views") or (v.get("analytics") or {}).get("views") or 0) / max(age_days, 2.0))
-    a = v.get("analytics") or {}
-    if a and not a.get("empty") and a.get("avp") is not None:
-        base += 1.2 * (min(1.2, float(a["avp"]) / 100.0) - 0.5)
-        if a.get("stayed") is not None:
-            base += 0.8 * (float(a["stayed"]) - 0.5)
-    return base
