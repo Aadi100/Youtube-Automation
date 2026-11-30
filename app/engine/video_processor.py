@@ -172,10 +172,10 @@ def make_short_split(
     cam_x, cam_y, cam_w, cam_h = cam_crop.split(":")
 
     filtergraph = [
-        f"[0:v]split=2[cam_in][game_in];",
+        "[0:v]split=2[cam_in][game_in];",
         f"[cam_in]crop={cam_w}:{cam_h}:{cam_x}:{cam_y},scale={SHORTS_WIDTH}:720[top_cam];",
         f"[game_in]crop=in_w:in_h:0:0,scale={SHORTS_WIDTH}:1200:force_original_aspect_ratio=increase,crop={SHORTS_WIDTH}:1200[bot_game];",
-        f"[top_cam][bot_game]vstack=inputs=2[base]"
+        "[top_cam][bot_game]vstack=inputs=2[base]"
     ]
 
     if ass_path and ass_path.exists():

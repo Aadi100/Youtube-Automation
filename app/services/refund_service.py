@@ -9,7 +9,6 @@ The flow
 Rules: only your own item, only something that was charged, within the owner's number of days, one request per item, and a limit of requests waiting
 at the same time. The owner is never charged, so the owner cannot ask. A story that failed is refunded by itself, so only finished stories can be asked about.
 """
-import math
 from datetime import timedelta
 from typing import Dict, List, Optional
 

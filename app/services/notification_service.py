@@ -5,7 +5,6 @@
 Every member chooses, per kind of message, whether it shows in the app and whether it is also emailed. Nothing here ever raises:
 a notification must never break the thing that caused it.
 """
-import html
 import threading
 from datetime import timedelta
 from typing import Dict, List, Optional
@@ -31,7 +30,6 @@ KINDS: Dict[str, tuple] = {
     "system": ("Server problems (disk, repeated failures, workers)", True, True, "owner"),
 }
 LEVELS = ("info", "success", "warn", "error")
-KEEP_DAYS = 60
 
 
 def kinds_for(role: str) -> List[str]:

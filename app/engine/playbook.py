@@ -13,9 +13,7 @@ look, then your own brand kit (if you set one) still wins.
 import json
 import statistics
 import sys
-import tempfile
 from collections import Counter
-from pathlib import Path
 from typing import Dict, List, Optional
 
 import requests
@@ -135,7 +133,6 @@ def aggregate(rows: List[Dict], typ: str) -> Dict:
     pos = _mode(pos_vals) or "top"
     faces = [r for r in rows if r["face"] > 0.012]
     accents = Counter(r["accent"] for r in rows if r["accent"]).most_common(4)
-    tcol = _mode([r["text_color"] for r in rows])
     styles = STYLE_BY_POS[pos]
     sat = statistics.median(r["sat"] for r in rows)
     out = {**base, "type": typ, "source": f"measured from {len(rows)} thumbnails", "n": len(rows), "text_pos": pos, "styles": styles,

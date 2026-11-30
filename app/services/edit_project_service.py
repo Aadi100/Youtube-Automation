@@ -16,7 +16,7 @@ import subprocess
 import threading
 import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from app.config import FFMPEG_BIN, OUTPUT_DIR, TEMP_DIR
 from app.engine import edit_project as ep
@@ -281,7 +281,7 @@ def recover_stale(mine_only: bool = False) -> int:
 
 
 def run_render(doc: Dict) -> None:
-    rid, uid, pid = str(doc["_id"]), str(doc["user_id"]), str(doc["project_id"])
+    rid, uid = str(doc["_id"]), str(doc["user_id"])
     last = {"t": 0.0, "m": ""}
 
     def report(pct: float, msg: str = "") -> None:

@@ -12,8 +12,6 @@ It costs nothing extra. The licence is the creator's permission to reuse the vid
 import os
 from typing import Tuple
 
-LICENSE_NAME = "Creative Commons Attribution (CC BY)"
-LICENSE_URL = "https://creativecommons.org/licenses/by/3.0/"
 CODE = "cc-by"
 
 

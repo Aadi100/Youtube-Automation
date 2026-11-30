@@ -9,7 +9,7 @@ Everything here is plain code: no AI call, no download. It works on caption segm
 the windows are returned as they are (the caller then only starts a little earlier, see discovery._peak_windows).
 """
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 PAUSE = 0.55          # a gap this long between two caption lines is where one sentence ended and the next began
 MAX_LEAD = 11.0       # how far before the peak the setup may begin

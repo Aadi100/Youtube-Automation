@@ -41,7 +41,6 @@ def twitch_pack(d: dict) -> dict:
 SOCIAL = ("tiktok", "instagram", "facebook")
 SOCIAL_NAMES = {"tiktok": "TikTok", "instagram": "Instagram Reels", "facebook": "Facebook Reels"}
 SOCIAL_HOSTS = {"tiktok": ("tiktok.com",), "instagram": ("instagram.com",), "facebook": ("facebook.com", "fb.watch", "fb.com")}
-SOCIAL_OPEN = {"tiktok": "https://www.tiktok.com/upload", "instagram": "https://www.instagram.com/", "facebook": "https://www.facebook.com/reels/create"}
 SOCIAL_STATUSES = {"pending", "posted", "skipped"}
 
 

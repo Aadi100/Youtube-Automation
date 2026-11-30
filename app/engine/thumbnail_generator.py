@@ -4,7 +4,7 @@ import subprocess
 import threading
 from pathlib import Path
 from typing import Optional, Tuple
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from app.config import FFMPEG_BIN, OUTPUT_DIR
 
 def pictures_wanted(brand: dict) -> int:
@@ -363,7 +363,6 @@ def generate_thumbnail(
         thumb_styles.LOOK.clear()
     LAST["style"] = style
     LAST["recipe"] = content_type if recipe else None
-    from app.engine import ai_art as _art
     used = "best" if (tier == "best" and art is not None) else "better"
     if used == "better" and requested_tier == "best":
         print("[Thumbnail] the Best level could not be used this time (the picture came from the free service); it is recorded and billed as Better")

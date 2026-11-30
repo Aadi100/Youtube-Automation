@@ -1,14 +1,13 @@
-"""One place to call Gemini for text, with backup models.
+"""One place to call Gemini for text, with backup models. The call itself is done by the llm-router package (github.com/Aadi100/llm-router).
 
 Free-tier quotas are per model and per day, so when the main model says 429 (quota) or 503 (busy) we simply try the next
 model in the list. Raises RuntimeError only when every model failed - callers then use their built-in fallback.
 """
 import os
 import threading
-import time
 from typing import List
 
-import requests
+from llm_router import Gemini
 
 _last = threading.local()   # AI tokens (in, out) of the call this thread just made, as reported by Gemini
 
@@ -46,40 +45,9 @@ def usage_of(data: dict):
 
 
 def generate(prompt: str, timeout: int = 45, json_mode: bool = False, model: str = "") -> str:
-    key = os.environ.get("GEMINI_API_KEY", "")
-    if not key:
-        raise RuntimeError("no Gemini key")
-    body = {"contents": [{"parts": [{"text": prompt}]}]}
-    if json_mode:
-        body["generationConfig"] = {"responseMimeType": "application/json"}
-    if (os.environ.get("AI_GEMINI_THINKING") or "off").strip().lower() in ("off", "0", "no"):    # thinking tokens are billed but not needed to write a title
-        body.setdefault("generationConfig", {})["thinkingConfig"] = {"thinkingBudget": 0}
-    last = ""
-    for m in ([model] if model else models()):          # a model the owner chose for this job is the only one tried (the backup is the next provider or model in AI -> AI models)
-        for attempt in range(2):
-            try:
-                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-                                  headers={"x-goog-api-key": key}, json=body, timeout=timeout)
-            except requests.RequestException as e:
-                last = f"{m}: {type(e).__name__}"
-                break
-            if r.status_code == 200:
-                try:
-                    data = r.json()
-                    text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    if text:
-                        _last.usage = usage_of(data)
-                        _last.model = m
-                        return text
-                except (KeyError, IndexError, ValueError):
-                    pass
-                last = f"{m}: empty answer"
-                break
-            last = f"{m}: HTTP {r.status_code}"
-            if r.status_code == 400 and "thinkingConfig" in (body.get("generationConfig") or {}):          # the newest models answer "invalid argument" to thinking budget 0
-                body["generationConfig"].pop("thinkingConfig", None)     # this model cannot switch thinking off: ask the normal way
-                continue
-            if r.status_code == 429 or r.status_code == 404:   # quota used up / model gone: next model right away
-                break
-            time.sleep(2)
-    raise RuntimeError(f"all Gemini models failed ({last})")
+    thinking = (os.environ.get("AI_GEMINI_THINKING") or "off").strip().lower() not in ("off", "0", "no")    # thinking tokens are billed but not needed to write a title
+    # a model the owner chose for this job is the only one tried (the backup is the next provider or model in AI -> AI models)
+    reply = Gemini([model] if model else models(), thinking=thinking).complete(prompt, json=json_mode, timeout=timeout)
+    _last.usage = (reply.tokens_in, reply.tokens_out)
+    _last.model = reply.model
+    return reply.text

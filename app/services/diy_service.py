@@ -4,7 +4,7 @@ or choose which AI does the writing. Whatever the AI does not do costs no tokens
 The owner can switch each option on or off. The one thing no option can skip is the content-safety review.
 """
 import re
-from typing import Dict, Optional
+from typing import Dict
 
 from mongoengine import Q
 

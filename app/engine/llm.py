@@ -9,12 +9,11 @@ Which one goes first depends on the task (LLM_SPLIT=balanced, the default):
 LLM_SPLIT=deepseek / gemini puts that one first for every task. Without a DeepSeek key everything simply uses Gemini
 (which itself tries several models). Images (the safety review) are Gemini-only: DeepSeek cannot look at pictures.
 """
-import json
 import os
 import threading
 from typing import List
 
-import requests
+import llm_router
 
 from app.engine import ai_saver, gemini_util
 
@@ -34,43 +33,14 @@ def deepseek_ready() -> bool:
 
 
 def _deepseek(prompt: str, timeout: int, json_mode: bool, max_tokens: int = 0, model_id: str = "") -> str:
-    key = os.environ.get("DEEPSEEK_API_KEY", "")
-    if not key:
+    """One DeepSeek call, made by the llm-router package (github.com/Aadi100/llm-router). Wraps and unwraps JSON lists for us."""
+    if not os.environ.get("DEEPSEEK_API_KEY"):
         raise RuntimeError("no DeepSeek key")
-    base = (os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com").rstrip("/")
-    model = model_id or os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat"
-    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7, "stream": False}
-    if max_tokens:
-        body["max_tokens"] = int(max_tokens)
-    if json_mode:
-        # DeepSeek's JSON mode returns an object, so lists are wrapped and unwrapped again below
-        body["messages"] = [{"role": "user", "content": prompt + '\n\nReturn your answer as a JSON object of the form {"result": <the JSON you were asked for>}.'}]
-        body["response_format"] = {"type": "json_object"}
-        body["temperature"] = 0.2
-    last = ""
-    for attempt in range(2):
-        try:
-            r = requests.post(f"{base}/chat/completions", headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-                              json=body, timeout=timeout)
-        except requests.RequestException as e:
-            last = type(e).__name__
-            continue
-        if r.status_code == 200:
-            u = r.json().get("usage") or {}
-            _deepseek_usage.usage = (int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0))
-            _deepseek_usage.model = model
-            text = (r.json()["choices"][0]["message"]["content"] or "").strip()
-            if not text:
-                last = "empty answer"
-                continue
-            if json_mode:
-                data = json.loads(text)
-                return json.dumps(data["result"] if isinstance(data, dict) and "result" in data else data)
-            return text
-        last = f"HTTP {r.status_code}"
-        if r.status_code in (401, 402, 403):   # bad key / no balance: retrying will not help
-            break
-    raise RuntimeError(f"DeepSeek failed ({last})")
+    reply = llm_router.deepseek(model_id).complete(prompt, json=json_mode, max_tokens=max_tokens or None,
+                                                  temperature=0.2 if json_mode else 0.7, timeout=timeout)
+    _deepseek_usage.usage = (reply.tokens_in, reply.tokens_out)
+    _deepseek_usage.model = reply.model
+    return reply.text
 
 
 def order_for(task: str) -> List[str]:

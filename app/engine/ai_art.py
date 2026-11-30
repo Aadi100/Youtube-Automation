@@ -42,15 +42,6 @@ def build_prompt(game_name: str, mood: Optional[str] = None, scene: str = "") ->
             "no text, no letters, no logo, no watermark, no real people")
 
 
-def build_redraw_prompt(game_name: str, scene: str = "") -> str:
-    game = re.sub(r"[^\w\s\-:&'.]", "", game_name or "video game")[:60]
-    scene = re.sub(r"[^\w\s,.\-']", "", scene or "")[:200].strip()
-    return (f"Redraw this video frame from the game {game} as a dramatic, eye-catching YouTube thumbnail background. Keep the same scene, characters and action so it still matches the video. "
-            + (f"Mood and details: {scene}. " if scene else "")
-            + "Exaggerate the colours and lighting: bold teal-and-orange grade with neon accents, strong depth and contrast, glowing rim light, high detail. "
-              "Leave the middle and one side calm enough for a big headline. No text, no letters, no logo, no watermark.")
-
-
 def _from_gemini(prompt: str, mode: str, out: Path, ref: Optional[Path] = None) -> Optional[Path]:
     global _gemini_blocked
     key = os.environ.get("GEMINI_API_KEY", "")

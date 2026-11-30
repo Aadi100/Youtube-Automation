@@ -199,5 +199,5 @@ def download_preview(url: str, start: float, end: float, out: Path) -> Path:
 
 
 def thumbnail(video: Path, out: Path) -> Optional[Path]:
-    r = subprocess.run([FFMPEG_BIN, "-hide_banner", "-loglevel", "error", "-y", "-ss", "8", "-i", str(video), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4", str(out)], capture_output=True, timeout=60)
+    subprocess.run([FFMPEG_BIN, "-hide_banner", "-loglevel", "error", "-y", "-ss", "8", "-i", str(video), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4", str(out)], capture_output=True, timeout=60)
     return out if out.is_file() else None

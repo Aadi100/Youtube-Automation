@@ -147,7 +147,7 @@ def build_audio(video: Path, mode: str, stem: str, transcript: str = "",
     from app.engine import clean_cuts
     _f = clean_cuts.fade_filter(dur)
     FADE = ("," + _f) if _f else ""                 # a 30 ms fade at both ends: no click at the cut
-    voice_path, words, vol = None, [], 0.25
+    voice_path, words = None, []
     if mode == "replace":
         text = write_commentary(transcript, streamer, title, max_words=max(8, int(dur * 2.4)), game_name=game_name, context=context)
         if text:

@@ -259,7 +259,6 @@ def style_minimal(c: Dict) -> Image.Image:
     img = Image.composite(img, Image.alpha_composite(img, dark), vig)
     d = ImageDraw.Draw(img)
     font, lines = _lines(d, c, int(W * 0.8), 90 if mode == "9:16" else 80, 2, 36)
-    line = "  ".join(lines) if len(lines) == 1 else "\n".join(lines)
     tw = max(int(d.textlength(l, font=font)) for l in lines)
     ph = int(len(lines) * font.size * 1.15) + 40
     x0, y0 = (W - tw - 70) // 2, H - ph - int(H * 0.07)

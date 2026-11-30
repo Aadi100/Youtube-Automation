@@ -4,14 +4,10 @@ so it acts as the art director; the picture itself is still drawn by Gemini (or 
 The key is ANTHROPIC_API_KEY (AI -> AI keys). Every call writes a usage record with the tokens Anthropic reports,
 so the bill follows real usage like every other AI call. A failed call is recorded as failed and is never billed.
 """
-import base64
-import io
-import json
 import os
 import threading
 import time
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 import requests
 
@@ -82,16 +78,6 @@ def last_usage() -> Tuple[int, int]:
     return getattr(_last, "usage", (0, 0))
 
 
-def image_block(path: Path, longest: int = 512) -> Dict:
-    """A picture for Claude, shrunk first (picture tokens grow with size)."""
-    from PIL import Image
-    im = Image.open(path).convert("RGB")
-    im.thumbnail((longest, longest))
-    buf = io.BytesIO()
-    im.save(buf, "JPEG", quality=82)
-    return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}}
-
-
 def ask(task: str, system: str, content: List[Dict], max_tokens: int = 700, timeout: int = 60, model_id: str = "", temperature: float = 0.4) -> str:
     """One Claude call. Returns the answer text; raises RuntimeError with a plain message. Records the real token usage."""
     key = os.environ.get("ANTHROPIC_API_KEY", "")
@@ -130,15 +116,6 @@ def ask(task: str, system: str, content: List[Dict], max_tokens: int = 700, time
             break
         time.sleep(3)
     raise RuntimeError(f"Claude failed ({last})")
-
-
-def ask_json(task: str, system: str, content: List[Dict], max_tokens: int = 700) -> Dict:
-    text = ask(task, system + " Reply with one JSON object and nothing else.", content, max_tokens)
-    text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-    a, b = text.find("{"), text.rfind("}")
-    if a < 0 or b < a:
-        raise RuntimeError("Claude did not answer in the expected format")
-    return json.loads(text[a:b + 1])
 
 
 SEARCH_TOOL = "web_search_20250305"

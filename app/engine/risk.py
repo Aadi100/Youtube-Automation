@@ -8,7 +8,7 @@ What raises the risk:   the original sound is kept untouched, there is no commen
 What lowers it:         your own commentary, captions, text, music, zoom, speed changes, pictures on top, several different clips, and a Creative Commons
                         (CC BY) licence on the source video.
 """
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 LOW, MEDIUM = 30, 60                      # below LOW: low risk, below MEDIUM: medium, otherwise high
 POPULAR, VERY_POPULAR = 100_000, 500_000  # views of the source clip

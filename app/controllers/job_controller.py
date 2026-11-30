@@ -9,7 +9,7 @@ from app.config import OUTPUT_DIR
 from app.services import creator_service, diy_service
 from app.views.progress import public_job
 from app.http import register
-from app.models import Game, Job, UserPrefs, clean, oid
+from app.models import Game, Job, UserPrefs, oid
 from app.runtime import AUDIO, MODES
 from app.services.queue_service import cancel_job, enqueue, queue_position
 from app.utils.envfile import read_env

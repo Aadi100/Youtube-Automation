@@ -53,11 +53,9 @@ def generate_ass_from_words(words_list, output_file: Path, words_per_chunk: int 
         if not chunk:
             continue
             
-        start_time = chunk[0]['start']
-        end_time = chunk[-1]['end']
         
         # Micro-animations: highlight current word in accent color while others are white
-        for w_idx, active_word in enumerate(chunk):
+        for active_word in chunk:
             w_start = active_word['start']
             w_end = active_word['end']
             

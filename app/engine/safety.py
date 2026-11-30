@@ -9,18 +9,14 @@ Layer 3 has two parts: an offline nudity detector (NudeNet, runs on this PC) and
 A clip is blocked if ANY layer flags it. If both reviews cannot run, the clip is blocked. If only Gemini is down,
 the clip continues marked "partial" and stays Unlisted until you approve it.
 """
-import base64
 import hashlib
 import json
 import os
 import re
 import subprocess
 import tempfile
-import time
 from pathlib import Path
 from typing import Optional, Tuple
-
-import requests
 
 from app.config import FFMPEG_BIN, FFPROBE_BIN
 
@@ -134,42 +130,34 @@ def review_with_gemini(video: Path, transcript: str = "") -> Tuple[Optional[bool
         ckey = None
     with tempfile.TemporaryDirectory() as td:
         files = _frame_files(Path(video), Path(td), _int_env("SAFETY_AI_FRAMES", 6, 3, 12), _int_env("SAFETY_AI_WIDTH", 384, 256, 768))
-        frames = [base64.b64encode(f.read_bytes()).decode() for f in files]
+        frames = [(f.read_bytes(), "image/jpeg") for f in files]
     if not frames:
         return None, "could not read frames"
     tr = f" and its transcript: \"{transcript[:1200]}\"" if transcript.strip() else ""
-    parts = [{"text": PROMPT.format(n=len(frames), tr=tr)}] + [{"inline_data": {"mime_type": "image/jpeg", "data": f}} for f in frames]
-    body = {"contents": [{"parts": parts}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
-    if ai_saver.media_resolution():                   # the same answer for about a quarter of the tokens (measured: 6,628 -> 1,612 for 6 frames)
-        body["generationConfig"]["mediaResolution"] = ai_saver.media_resolution()
-    last = ""
-    for model in dict.fromkeys(models):
-        for attempt in range(2):
-            try:
-                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                  headers={"x-goog-api-key": key}, json=body, timeout=30)
-                if r.status_code == 200:
-                    from app.engine import gemini_util
-                    from app.models import UsageEvent
-                    tin, tout = gemini_util.usage_of(r.json())
-                    UsageEvent.record("llm", provider="gemini", task="safety", tokens_in=tin, tokens_out=tout)
-                    ai_saver.spend(tin + tout)
-                    if "mediaResolution" in body["generationConfig"]:
-                        ai_saver.saved("safety", "lowres", int(tin * ai_saver.LOW_RES_RATIO))
-                    cand = r.json()["candidates"][0]
-                    if cand.get("finishReason") == "SAFETY":   # the reviewer itself refused to look: treat as unsafe
-                        return False, "blocked by the reviewer's own safety filter"
-                    data = json.loads(cand["content"]["parts"][0]["text"])
-                    bad = [k for k in ("nudity", "sexual_content", "suggestive", "sexual_language") if data.get(k)]
-                    verdict = (False, f"{', '.join(bad)}: {str(data.get('reason', ''))[:80]}") if bad else (True, "clear")
-                    if ckey:
-                        ai_saver.cache_put("safety", ckey, list(verdict), tin + tout)
-                    return verdict
-                last = f"HTTP {r.status_code}"
-            except Exception as e:
-                last = type(e).__name__
-            time.sleep(2)
-    return None, f"Gemini unavailable ({last})"
+    lowres = ai_saver.media_resolution()                 # the same answer for about a quarter of the tokens (measured: 6,628 -> 1,612 for 6 frames)
+    from llm_router import Blocked, Gemini
+    try:                                                 # the call itself is made by the llm-router package (backup models, retries, token counts)
+        reply = Gemini(list(dict.fromkeys(models)), media_resolution=lowres or "").complete(PROMPT.format(n=len(frames), tr=tr), images=frames,
+                                                                                         json=True, temperature=0, timeout=30)
+    except Blocked:                                      # the reviewer itself refused to look: treat as unsafe
+        return False, "blocked by the reviewer's own safety filter"
+    except Exception as e:
+        return None, f"Gemini unavailable ({str(e)[:60]})"
+    from app.models import UsageEvent
+    tin, tout = reply.tokens_in, reply.tokens_out
+    UsageEvent.record("llm", provider="gemini", task="safety", tokens_in=tin, tokens_out=tout)
+    ai_saver.spend(tin + tout)
+    if lowres:
+        ai_saver.saved("safety", "lowres", int(tin * ai_saver.LOW_RES_RATIO))
+    try:
+        data = json.loads(reply.text)
+    except ValueError:
+        return None, "Gemini unavailable (unreadable answer)"
+    bad = [k for k in ("nudity", "sexual_content", "suggestive", "sexual_language") if data.get(k)]
+    verdict = (False, f"{', '.join(bad)}: {str(data.get('reason', ''))[:80]}") if bad else (True, "clear")
+    if ckey:
+        ai_saver.cache_put("safety", ckey, list(verdict), tin + tout)
+    return verdict
 
 
 def check_clip(video: Path, title: str = "", channel: str = "", transcript: str = "", age_limit: int = 0,

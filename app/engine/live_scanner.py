@@ -31,7 +31,6 @@ from app.config import FFMPEG_BIN, INPUT_DIR, TEMP_DIR
 
 LAUGH = re.compile(r"\b(lul|lulw|kekw|omegalul|lmao|lmfao|haha+|pog+|poggers|pogchamp|wtf|omg|holy|clip(?: ?it)?|"
                    r"no ?way|insane|crazy|dead|dying|wow|w+)\b|[😂🤣😭🔥💀]", re.I)
-CLIP_BEFORE, CLIP_AFTER = 28, 10      # seconds kept before / after the detected peak
 CHAT_LAG = 4                          # chat reacts a few seconds after the moment happens
 MIN_CHAT_EVENTS = 30                  # fewer chat messages than this = ignore chat, use audio only
 
@@ -298,7 +297,7 @@ def scan_live(game: Dict, want: int = 1, watch_minutes: float = 8, max_streams: 
                 except Exception:
                     pass
                 if not s.get("channel_url") or not D._region_ok(s["name"], s["title"]) or s["name"].lower() in D.OFFICIAL_CHANNELS:
-                    _log(f"skipping a YouTube stream: could not identify its channel to credit")
+                    _log("skipping a YouTube stream: could not identify its channel to credit")
                     continue
             before, after = clipcfg.span()
             try:   # a moment of a live stream can go to one member only

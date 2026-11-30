@@ -5,7 +5,7 @@ Whatever comes back from an AI is checked and cleaned here, so a strange answer 
 """
 import json
 import re
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 ART_STYLES = [   # id, name, what is added to every picture so that all scenes look like the same film
     ("cartoon3d", "3D cartoon", "stylised 3D animated movie still, soft lighting, expressive characters, rich colours, cinematic framing"),

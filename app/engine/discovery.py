@@ -29,7 +29,6 @@ from app.config import (
 )
 
 HELIX = "https://api.twitch.tv/helix"
-CLIP_SECONDS = 45          # length cut from long YouTube videos
 YT_MAX_SOURCE = 14400      # long videos / past streams up to 4 h (only used when YouTube has "most replayed" data)
 YT_NO_HEATMAP_MAX = 1800   # without replay data, longer videos are skipped (the first 45 s would be a boring intro)
 # twitch/youtube/both = existing clips and videos | live = watch live streams now | all = both of the above
@@ -434,21 +433,6 @@ def creator_candidates(platform: str, text: str, hours: int, min_views: int, min
         raise RuntimeError(f"Could not read the YouTube channel {ident}: {str(last_err)[-150:]}")
     print(f"[Creator] YouTube {ident} ({hours} h): {len(rows)} usable video(s)", flush=True)
     return rows
-
-
-def _best_window(info: Dict, length: int) -> Optional[tuple]:
-    """Start/end (s) of the most-replayed `length` seconds, or the first `length` seconds."""
-    dur = float(info.get("duration") or 0)
-    if dur <= length + 15:
-        return None  # short enough: take it all
-    heat = info.get("heatmap") or []
-    if heat:
-        peak = max(heat, key=lambda h: h.get("value", 0))
-        centre = (peak["start_time"] + peak["end_time"]) / 2
-        start = min(max(0.0, centre - length / 2), dur - length)
-    else:
-        start = 0.0
-    return round(start, 1), round(start + length, 1)
 
 
 # ---------------------------------------------------------------- download

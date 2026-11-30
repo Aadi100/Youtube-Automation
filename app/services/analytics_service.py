@@ -7,9 +7,8 @@ thing it does give). They are shown next to the video, so you see how long peopl
 Needs the member's OK for ONE extra permission (read-only Analytics), asked for separately from the upload permission. Every member's numbers are read with
 that member's own login and kept on that member's own videos.
 """
-import math
 import time
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 from typing import Dict, List, Optional
 
 import requests

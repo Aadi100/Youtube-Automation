@@ -28,8 +28,6 @@ class YouTubeBlocked(RuntimeError):
 
 OWNER_MESSAGE = ("YouTube is blocking this server (it asks to sign in to prove it is not a bot). Open Setup -> YouTube access and add or check "
                  "the proxy (an http:// residential / ISP proxy).")
-MEMBER_MESSAGE = "We could not get a clip from YouTube right now. Nothing was charged. Please try again later."
-
 
 def looks_blocked(stderr: str) -> bool:
     return "[youtube" in (stderr or "").lower() and bool(_BLOCK.search(stderr or ""))

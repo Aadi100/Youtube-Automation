@@ -1,7 +1,7 @@
 """Post on TikTok, Instagram and Facebook: the 'Rewrite with AI' button. The first captions are built by rules (free); this asks an AI to write a fresh one for one platform.
 It is paid for like the headline ideas: a member pays at least 1 token for a caption that was written, nothing if the AI failed. The owner is never charged."""
 import re
-from typing import Dict, Optional
+from typing import Dict
 
 from app.models import Video, oid
 from app.services import token_service as tokens

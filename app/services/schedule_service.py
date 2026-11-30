@@ -113,7 +113,6 @@ def _offset(uid: str) -> int:
 
 def schedule_params(uid: str, kind: str, user: dict) -> dict:
     """The settings of one scheduled video. Trending mode is used when the account chose it as its default (Settings -> Trending mode) and the owner allows it."""
-    mode = "auto-short" if kind == "shorts" else "auto-compilation"
     params = {"audio_mode": default_audio(uid), "source": "all", "game_id": "auto"}
     if kind == "compilation":
         params.update(count=14, target_minutes=8)

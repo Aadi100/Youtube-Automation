@@ -7,7 +7,6 @@ import json
 import os
 import re
 import secrets
-import shutil
 import threading
 import time
 from pathlib import Path

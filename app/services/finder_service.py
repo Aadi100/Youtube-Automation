@@ -3,11 +3,9 @@
 A scan finds up to 10 candidates per pass. For long sources a pass covers 45 minutes; "scan more" moves on to the next 45.
 Nothing here costs tokens (see app/engine/finder.py). The expensive steps (commentary, voice, thumbnail) only run for picked clips.
 """
-import re
 import secrets
 import shutil
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -16,7 +14,7 @@ from app.config import BASE_DIR, OUTPUT_DIR
 from app.engine import clipcfg
 from app.engine import discovery as D
 from app.engine import finder as F
-from app.models import EditSource, Scan, now, oid
+from app.models import Scan, now, oid
 from app.services import editor_service as ed
 from app.services import notification_service as notes
 
@@ -171,7 +169,6 @@ def _scan(uid: str, sid: str, url: str, a: Optional[float], b: Optional[float], 
         _set(sid, message="Listening for the best moments…", pct=45, duration=secs, window=[0, secs], more=False, note="Live stream: only the part the platform still keeps could be read.")
         found = F.sound_moments(rec, MAX_CANDIDATES + 4)
         media = rec
-        base = 0.0
     else:
         dur = info["duration"] or 0
         if not dur:
@@ -188,12 +185,11 @@ def _scan(uid: str, sid: str, url: str, a: Optional[float], b: Optional[float], 
             _set(sid, message="Listening for the best moments…", pct=45)
             found += F.sound_moments(audio, MAX_CANDIDATES + 4, offset=a)
             audio.unlink(missing_ok=True)
-        media, base = None, a
+        media = None
         _set(sid, more=end_ < dur - 120, next_start=end_)
         if (b is not None) or end_ >= dur - 120:
             _set(sid, more=False)
     old = [c for c in (doc.get("candidates") or [])] if more else []
-    taken = {c["id"] for c in old}
     n0 = len(old)
     cands = []
     for i, c in enumerate(F.merge(found, MAX_CANDIDATES)):

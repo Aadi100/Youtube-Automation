@@ -1,11 +1,8 @@
 """Controller (the C of MVC): clip endpoints."""
-from pathlib import Path
 
 from flask import Blueprint
 
-from app.config import BASE_DIR
 from app.http import register
-from app.models import Clip, clean
 from app.views.serializers import _clipping_payload
 
 
@@ -63,7 +60,6 @@ def _trending_payload(h) -> dict:
 
 
 def h_trending(h):
-    from app.engine import clipcfg
     h.send_json(200, _trending_payload(h))
 
 

@@ -4,8 +4,9 @@ Twitch clips -> AI commentary + royalty-free music -> 9:16 Short or 8-10 min com
 
 ## Dashboard
 `python worker.py` then open **http://localhost:8765** (needs MongoDB running; data lives in database `clipstudio`).
-Overview (health + stats) | Create (start/cancel jobs, live log) | Videos (preview, edit title/description/tags/status, delete) |
-Clips (downloaded Twitch clips) | Settings (API keys saved to `.env`, upload royalty-free music).
+Menu: **Home** | **Create** (tabs: From clips, A story) | **My videos** | **Schedule** | **Editor** (tabs: Quick cut, Projects) | **Find ideas** | **Other platforms**.
+Your name at the bottom opens the account menu: My profile, Settings, Tokens and usage, Log out. The owner also has a **Studio** group: Overview, Members, Money, AI, Setup.
+Settings has three tabs (Videos, Look and voice, Account). "How to search" on Create and in Settings lets you switch **Trending** and **Creative Commons** on, separately or together (none on = Normal search).
 Every account connects its own YouTube channel (Settings -> YouTube); the studio uploads to it and the records show "uploaded".
 
 ## Games (works for any game)
@@ -109,7 +110,7 @@ app/
   models/        (M)       MongoEngine documents + data access: accounts.py, content.py (games, clips, videos, jobs, claims),
                            system.py, billing.py, youtube.py, base.py (connection, base class)
   views/         (V)       dashboard/index.html (the page shell) with assets/css/ (base.css ... calm.css: the LAST file is the look of the whole dashboard) and assets/js/ (core.js, shell.js, then one file per page, routes.js last), templates/ (Jinja pages, e.g. the email approval page), serializers.py (JSON)
-  controllers/   (C)       Flask blueprints, one per area: auth, admin, video, job, game, clip, schedule, settings, youtube, approve, system
+  controllers/   (C)       Flask blueprints, one per area: auth, admin, video, job, game, clip, schedule, settings, youtube, approve, refund, system
   services/                business logic: queue_service, upload_service, schedule_service, maintenance_service, auth_service,
                            token_service, youtube_service, notify_service, storage_service, backup_service
   engine/                  the video pipeline: pipeline, discovery, live_scanner, moment_ai, llm, audio_shield, video_processor, subtitles,
@@ -133,3 +134,24 @@ Settings -> Creators & languages: every account (owner and members) chooses whic
 The owner starts with All; a member starts with the studio's list (Setup -> Studio defaults, "New accounts start with"). The choice is stored with the account's "What to clip"
 settings and used by the clip search of that account's own runs (`app/engine/audience.py`, read by `discovery.py`, `live_scanner.py` and `region.py` through CLIPSTUDIO_USER_ID).
 Members see plain wording only: receipts, usage and thumbnail levels name what was done, never which AI service or model did it.
+
+## Refund requests
+
+A member can ask for tokens back on a video or a story that was not made correctly: **My videos -> open the video -> Ask for a refund** (the story receipt is shown there too). They choose what is wrong, write it in their own words and say how many tokens they want back (at most what was paid).
+The request goes to the owner under **Studio -> Members -> Refund requests** (the number waiting is shown, and on the Overview to-do list). The owner can approve all of it, approve part of it, or decline with a reason.
+Approved tokens go back to the member with a line in their token history, and the member is told in the bell. Rules (the owner sets them on the refund page): the item must be the member's own and paid, asked within N days (default 14), once per item,
+at most N requests waiting at a time (default 3). Failed stories are still refunded automatically. Code: `app/services/refund_service.py`, `app/controllers/refund_controller.py`, model `RefundRequest` in `models/billing.py`, endpoints `/api/refunds*` and `/api/admin/refunds*`.
+
+## Packages from GitHub (requirements.txt)
+
+Some of the AI work is done by small separate packages, each in its own repository and installed by `pip install -r requirements.txt` (the server needs `git`):
+
+| Package | Used for |
+|---|---|
+| [llm-router](https://github.com/Aadi100/llm-router) | every Gemini and DeepSeek call (backup models, retries, token counts, low-resolution pictures, Gemini safety refusals) |
+| [video-title-writer](https://github.com/Aadi100/video-title-writer) | titles, descriptions, tags and thumbnail words (`app/engine/ai_metadata.py`) |
+| [clip-moment-finder](https://github.com/Aadi100/clip-moment-finder) | picking the best moments of a long video (`app/engine/moment_ai.py`) |
+
+The AI calls still go through `app/engine/llm.py`, so the owner's AI choices, the token budget and the receipts work as before.
+Three more packages exist for other projects and are not used here: [video-safety-check](https://github.com/Aadi100/video-safety-check), [story-script-writer](https://github.com/Aadi100/story-script-writer) and [thumbnail-design](https://github.com/Aadi100/thumbnail-design).
+Each repository is also a Claude Code plugin (skills and agents). After a package changes on GitHub, run `git pull`, `sudo bash deploy/update.sh` and `sudo systemctl restart clipstudio-worker` to pick up the new version.

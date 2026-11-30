@@ -25,10 +25,6 @@ SEARCH_COST = 100                       # YouTube quota units of one search
 LIST_COST = 1
 
 
-def genre_ids() -> List[str]:
-    return [g[0] for g in GENRES]
-
-
 def genre(gid: str) -> Optional[tuple]:
     return next((g for g in GENRES if g[0] == gid), None)
 

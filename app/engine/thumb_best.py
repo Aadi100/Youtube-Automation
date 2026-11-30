@@ -108,57 +108,25 @@ def check(plan: Dict, frames: int) -> Dict:
 
 
 def _gemini_json(parts: List[Dict], task: str, timeout: int = 90) -> Dict:
-    """One Gemini call with pictures that must answer with JSON. Tries the backup models like the text calls do. Records the AI tokens it used."""
+    """One Gemini call with pictures that must answer with JSON. The call is made by the llm-router package (backup models, retries, token counts);
+    this function turns the text and picture parts into its form and records the AI tokens that were used."""
     import json
-    key = os.environ.get("GEMINI_API_KEY", "")
-    if not key:
-        raise RuntimeError("no Gemini key")
-    body = {"contents": [{"parts": parts}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}}
-    switch_off = (os.environ.get("AI_GEMINI_THINKING") or "off").strip().lower() in ("off", "0", "no")
-    last = "no model answered"
-    for m in gemini_util.models(task):
-        r = None
-        # the newest models refuse "thinking budget 0" (HTTP 400, invalid argument): they are asked again the normal way. A busy model (503) gets one more try.
-        for attempt in ((True, False) if switch_off else (False,)):
-            b = {**body, "generationConfig": {**body["generationConfig"], **({"thinkingConfig": {"thinkingBudget": 0}} if attempt else {})}}
-            for retry in range(2):
-                try:
-                    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", headers={"x-goog-api-key": key}, json=b, timeout=timeout)
-                except requests.RequestException as e:
-                    last, r = f"{m}: {type(e).__name__}", None
-                    break
-                if r.status_code == 503 and retry == 0:
-                    import time as _time
-                    _time.sleep(3)
-                    continue
-                break
-            if r is not None and r.status_code == 400 and attempt:
-                continue
-            break
-        if r is None:
-            continue
-        if r.status_code != 200:
-            try:
-                why = (r.json().get("error") or {}).get("message", "")[:80]
-            except Exception:
-                why = ""
-            last = f"{m}: HTTP {r.status_code}" + (f" ({why})" if why else "")
-            continue
-        try:
-            data = r.json()
-            text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-            tin, tout = gemini_util.usage_of(data)
-            try:
-                from app.models import UsageEvent
-                UsageEvent.record("llm", provider="gemini", task=task, tokens_in=tin, tokens_out=tout, model=m)
-            except Exception:
-                pass
-            text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-            a, b = text.find("{"), text.rfind("}")
-            return json.loads(text[a:b + 1])
-        except Exception as e:
-            last = f"{m}: unreadable answer ({type(e).__name__})"
-    raise RuntimeError(last)
+    from llm_router import Gemini
+    text = chr(10).join(p["text"] for p in parts if "text" in p)
+    images = [(base64.b64decode(p["inline_data"]["data"]), p["inline_data"].get("mime_type", "image/jpeg")) for p in parts if "inline_data" in p]
+    thinking = (os.environ.get("AI_GEMINI_THINKING") or "off").strip().lower() not in ("off", "0", "no")
+    reply = Gemini(gemini_util.models(task), thinking=thinking).complete(text, images=images, json=True, temperature=0.7, timeout=timeout)
+    try:
+        from app.models import UsageEvent
+        UsageEvent.record("llm", provider="gemini", task=task, tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, model=reply.model)
+    except Exception:
+        pass
+    raw = reply.text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    a, b = raw.find("{"), raw.rfind("}")
+    try:
+        return json.loads(raw[a:b + 1])
+    except ValueError:
+        raise RuntimeError(f"{reply.model}: unreadable answer (JSONDecodeError)")
 
 
 def _image_part(path: Path) -> Dict:

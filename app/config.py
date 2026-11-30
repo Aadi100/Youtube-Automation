@@ -90,7 +90,6 @@ COMPILATION_HEIGHT = 1080
 
 # Audio Settings
 YOUTUBE_LUFS_TARGET = -14.0
-AUDIO_SAMPLE_RATE = 48000
 
 # Subtitle Styling (Shorts - TikTok/Reels/Shorts High-CTR Style)
 SUBTITLE_FONT_NAME = "Arial"

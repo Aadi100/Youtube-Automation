@@ -175,7 +175,7 @@ def save_growth(uid, data: Dict) -> Dict:
     for k, v in (data or {}).items():
         if k not in GROWTH:
             continue
-        kind, default = GROWTH[k][0], GROWTH[k][1]
+        kind = GROWTH[k][0]
         if kind == "bool":
             v = bool(v)
         elif kind == "int":

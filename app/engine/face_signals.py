@@ -13,7 +13,6 @@ What it is and is not: expressions are a clue, not a fact. Streamers wear headph
 single frame is often wrong. Callers use the share of frames over a clip, together with the sound, never one frame alone.
 """
 import hashlib
-import os
 import threading
 import time
 from pathlib import Path
@@ -148,72 +147,6 @@ def expression(frame, face: Dict) -> Optional[Dict[str, float]]:
     e = np.exp(logits - logits.max())
     p = e / e.sum()
     return {k: float(v) for k, v in zip(EXPRESSIONS, p)}
-
-
-def clip_signals(video: Path, fps: float = 3.0, max_frames: int = 160) -> Optional[Dict]:
-    """What the faces in a short clip show: {face, smile, surprise, jolt, action, read}.
-      face      share of frames with a face (0..1)
-      smile     share of face frames where the expression is 'happy' (0..1, scaled so half the frames smiling is 1.0)
-      surprise  share where it is 'surprised' or 'fearful' (scaled so 40% of the frames is 1.0)
-      jolt      how much the face jumps in size or position between frames (a lean-in or a recoil), 0..1
-      action    the biggest sudden change of the whole picture, 0..1
-      read      how many frames had a face big enough for the expression to be read
-    None when the face finder is not available (the caller uses its old method)."""
-    import cv2
-    if not _load():
-        return None
-    cap = cv2.VideoCapture(str(video))
-    if not cap.isOpened():
-        return {"face": 0.0, "smile": None, "surprise": None, "jolt": None, "action": 0.0, "read": 0}
-    src = cap.get(cv2.CAP_PROP_FPS) or 25.0
-    step = max(1, int(round(src / fps)))
-    frames = faces = read = smiles = surprised = 0
-    jolt, action = 0.0, 0.0
-    prev_gray, prev_face = None, None
-    k = -1
-    while frames < max_frames:
-        ok, fr = cap.read()
-        if not ok:
-            break
-        k += 1
-        if k % step:
-            continue
-        frames += 1
-        small = cv2.resize(fr, (160, max(2, int(fr.shape[0] * 160 / fr.shape[1])))) if fr.shape[1] > 160 else fr
-        gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.int16)
-        if prev_gray is not None and prev_gray.shape == gray.shape:
-            action = max(action, float(np.abs(gray - prev_gray).mean()) / 40.0)
-        prev_gray = gray
-        found = detect(fr)
-        if not found:
-            prev_face = None
-            continue
-        faces += 1
-        f = found[0]
-        if prev_face is not None:                          # follow the SAME person (two people on camera: the biggest face flips between them)
-            px, py, ps = prev_face
-            near = min(found, key=lambda g: float(np.hypot(g["x"] + g["w"] / 2 - px, g["y"] + g["h"] / 2 - py)))
-            if float(np.hypot(near["x"] + near["w"] / 2 - px, near["y"] + near["h"] / 2 - py)) < 1.5 * ps:
-                f = near
-        cx, cy, size = f["x"] + f["w"] / 2, f["y"] + f["h"] / 2, float(f["w"])
-        if prev_face is not None:
-            px, py, ps = prev_face
-            jolt = max(jolt, abs(size - ps) / ps + float(np.hypot(cx - px, cy - py)) / ps * 0.5)
-        prev_face = (cx, cy, size)
-        reads = [ex for ex in (expression(fr, g) for g in found[:2]) if ex]     # anyone on camera reacting counts
-        if reads:
-            read += 1
-            smiles += 1 if any(max(e, key=e.get) == "happy" and e["happy"] > 0.5 for e in reads) else 0
-            surprised += 1 if any(max(e, key=e.get) in ("surprised", "fearful") and max(e.values()) > 0.45 for e in reads) else 0
-    cap.release()
-    face_frac = faces / frames if frames else 0.0
-    clip01 = lambda v: float(max(0.0, min(1.0, v)))
-    if face_frac < 0.2 or faces < 4:                              # no face camera in this clip
-        return {"face": face_frac, "smile": None, "surprise": None, "jolt": None, "action": clip01(action), "read": read}
-    sm = clip01(smiles / read / 0.5) if read >= 3 else None
-    su = clip01(surprised / read / 0.4) if read >= 3 else None
-    j = clip01(jolt / 0.6)
-    return {"face": face_frac, "smile": sm, "surprise": su, "jolt": max(j, su or 0.0) if su is not None else j, "action": clip01(action), "read": read}
 
 
 def find_face_box(video: Path, duration: float, samples: int = 8) -> Optional[Dict]:

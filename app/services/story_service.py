@@ -10,7 +10,6 @@ The finished video is marked as AI-made, and as 'realistic' when its art style i
 """
 import math
 import os
-import re
 import secrets
 import shutil
 import threading
