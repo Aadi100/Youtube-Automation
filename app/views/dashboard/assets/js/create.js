@@ -15,7 +15,7 @@ async function create() {
         <div class="seg crt-seg" id="srcmode" style="margin-left:auto"><button class="on" data-m="game" type="button">By game</button><button data-m="creator" type="button">One creator</button></div></div>
       <div id="pn_game"><label class="crt-l" id="l_source">Look for clips on</label><div class="pkgrid" id="pk_source"></div>
         <div id="mode_box"><label class="crt-l">How to search</label>
-          <div class="pkbar" id="pk_mode" role="radiogroup"><button type="button" class="pkc on" data-mode="normal" role="radio">Normal</button><button type="button" class="pkc" data-mode="trending" id="mode_trend" role="radio">Trending</button><button type="button" class="pkc" data-mode="cc" role="radio">Creative Commons</button></div>
+          <div class="pkbar" id="pk_mode" role="group"><button type="button" class="pkc on" data-mode="normal" role="radio">Normal</button><button type="button" class="pkc" data-mode="trending" id="mode_trend" role="radio">Trending</button><button type="button" class="pkc" data-mode="cc" role="radio">Creative Commons</button></div>
           <div class="help keep" id="mode_help" style="margin-top:6px"></div>
           <div hidden><div id="trend_box" hidden><input type="checkbox" id="d_trend"><span id="trend_price"></span></div><input type="checkbox" id="d_cc"></div></div></div>
       <div id="pn_creator" hidden><div id="creatorbox"><label class="crt-l" style="margin-top:0">Creator</label>
@@ -33,7 +33,7 @@ async function create() {
         <div class="help" id="want_help" style="margin-top:8px"></div></div>
     </section>
     <section class="crt-sub"><div class="crt-h"><div><h2>Voice and sound</h2><p>Who talks, and what happens to the creator's own audio.</p></div></div>
-      <label class="crt-l" style="margin-top:0">Narrator</label><div class="row"><div style="flex:1;min-width:220px"><select id="voice"><option value="default">Use my default (Settings)</option><option value="random">Random for this video</option></select></div><button type="button" id="v_listen">${edIcon("speaker")}<span>Listen</span></button></div>
+      <label class="crt-l" style="margin-top:0">Narrator</label><div class="row"><div style="flex:1;min-width:220px"><select id="voice" class="nopk"><option value="default">Use my default (Settings)</option><option value="random">Random for this video</option></select></div><button type="button" id="v_listen">${edIcon("speaker")}<span>Listen</span></button></div>
       <label class="crt-l">Original audio</label><div class="pkgrid" id="pk_audio"></div></section>
     <section class="crt-sub"><div class="crt-h"><div><h2>After it is made</h2><p>Upload it by itself, or check it first.</p></div></div><div class="pkgrid" id="pk_after"></div></section>
     <section class="crt-sub"><div class="crt-h"><div><h2>More control</h2><p>Do parts yourself to save tokens, or fine-tune the run.</p></div></div><details class="more" id="diybox" hidden><summary>Do it yourself · save tokens</summary>
@@ -147,19 +147,23 @@ async function create() {
   /* How to search: Normal, Trending or Creative Commons is ONE choice. It sets the two switches the request code already reads (kept hidden). */
   const MODE_HELP = {normal: "The newest and most viewed videos for the game.", trending: "Ranks clips and videos by how fast they are growing and takes the best live stream too. Charged only when the video is made.",
                      cc: "Only YouTube videos whose creator licensed them Creative Commons (CC BY). Twitch clips and live streams are left out. The licence is written in the description. No extra cost."};
-  const setMode = m => {
-    if ($("#d_trend")) $("#d_trend").checked = m === "trending"; if ($("#d_cc")) $("#d_cc").checked = m === "cc";
-    document.querySelectorAll("#pk_mode button").forEach(b => { const on = b.dataset.mode === m; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-    $("#mode_help").textContent = MODE_HELP[m] + (m === "trending" && $("#trend_price").textContent ? ` (${$("#trend_price").textContent})` : "");
+  const modes = new Set();                                   // Trending and Creative Commons can be on together; none on = Normal
+  const setMode = (m, flip) => {
+    if (m === "normal") modes.clear(); else if (m) { flip && modes.has(m) ? modes.delete(m) : modes.add(m); }
+    if ($("#d_trend")) $("#d_trend").checked = modes.has("trending"); if ($("#d_cc")) $("#d_cc").checked = modes.has("cc");
+    document.querySelectorAll("#pk_mode button").forEach(b => { const on = b.dataset.mode === "normal" ? !modes.size : modes.has(b.dataset.mode); b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    const on = modes.size ? [...modes] : ["normal"];
+    $("#mode_help").textContent = on.map(k => MODE_HELP[k] + (k === "trending" && $("#trend_price").textContent ? ` (${$("#trend_price").textContent})` : "")).join(" ") + (modes.size > 1 ? " Both are used together." : "");
     if ($("#d_trend")) $("#d_trend").dispatchEvent(new Event("change"));
     if (typeof showCost === "function") showCost();
   };
   const syncMode = d => {
     const trendOk = !$("#trend_box").hidden;
     if ($("#mode_trend")) $("#mode_trend").hidden = !trendOk;
-    setMode($("#d_cc").checked ? "cc" : (trendOk && $("#d_trend").checked) ? "trending" : "normal");
+    modes.clear(); if ($("#d_cc").checked) modes.add("cc"); if (trendOk && $("#d_trend").checked) modes.add("trending");
+    setMode();
   };
-  document.querySelectorAll("#pk_mode button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  document.querySelectorAll("#pk_mode button").forEach(b => b.onclick = () => setMode(b.dataset.mode, true));
   let kind = "auto-short";
   const diyShow = () => {
     $("#diy_comm").hidden = kind !== "auto-short"; $("#diy_src").hidden = kind !== "auto-short";

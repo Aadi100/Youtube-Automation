@@ -538,24 +538,25 @@ async function settings(view = "me") {
     });
     loadSpikes();
   });
-  /* ---- How to search: Normal, Trending or Creative Commons is ONE choice (the server keeps it as two switches, only one of them on) */
+  /* ---- How to search: Trending and Creative Commons are two switches that can be on together; none on = Normal */
   const loadMode = guard(async () => {
     const box = $("#modecfg"); if (!box) return;
     const [t, c] = await Promise.all([api("/api/trending"), api("/api/cc-mode")]);
     if (!box.isConnected) return;
     box.className = "";
-    let mode = c.on ? "cc" : (t.allowed && t.on) ? "trending" : "normal";
+    const on = new Set(); if (c.on) on.add("cc"); if (t.allowed && t.on) on.add("trending");
+    const label = () => on.size ? "On: " + [...on].map(k => k === "cc" ? "Creative Commons" : "Trending").join(" + ") : "Normal search";
     const opts = [["normal", "Normal", "The newest and most viewed videos for the game."]]
       .concat(t.allowed ? [["trending", "Trending", `Ranks clips and videos by how fast they are growing and takes the best live stream too. +${t.price.short} tokens for a Short and +${t.price.compilation} for a compilation, charged only when the video is made.`]] : [])
       .concat([["cc", "Creative Commons", "Only YouTube videos whose creator licensed them Creative Commons (CC BY): anyone may reuse them if they credit the creator. Twitch clips, live streams and saved moments are left out, and the licence is written in the description. No extra cost. The licence covers the video, not music or footage inside it that belongs to someone else, so the safety check still runs. There are fewer of these videos, so a search may find less."]]);
-    box.innerHTML = `<div class="pkgrid auto" id="md_opts" role="radiogroup">${opts.map(([id, name, about]) => `<button type="button" class="pk ${id === mode ? "on" : ""}" data-mode="${id}" role="radio" aria-checked="${id === mode}"><b>${name}</b><span>${esc(about)}</span></button>`).join("")}</div>
+    box.innerHTML = `<div class="pkgrid auto" id="md_opts" role="group">${opts.map(([id, name, about]) => `<button type="button" class="pk ${id === "normal" ? (on.size ? "" : "on") : on.has(id) ? "on" : ""}" data-mode="${id}" aria-pressed="${id === "normal" ? !on.size : on.has(id)}"><b>${name}</b><span>${esc(about)}</span></button>`).join("")}</div>
       ${t.allowed ? "" : `<div class="help" style="margin-top:8px">Trending mode is not switched on for you. Ask the owner if you want it.</div>`}
-      <div class="row" style="gap:12px;align-items:center;margin-top:14px"><button class="pri" id="md_save">Save</button><span class="muted" id="md_msg">${mode === "normal" ? "Normal search" : mode === "cc" ? "On: Creative Commons" : "On: Trending"}</span></div>`;
-    box.querySelectorAll("#md_opts button").forEach(b => b.onclick = () => { mode = b.dataset.mode; box.querySelectorAll("#md_opts button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); }); });
+      <div class="row" style="gap:12px;align-items:center;margin-top:14px"><button class="pri" id="md_save">Save</button><span class="muted" id="md_msg">${label()}</span></div>`;
+    box.querySelectorAll("#md_opts button").forEach(b => b.onclick = () => { const m = b.dataset.mode; if (m === "normal") on.clear(); else on.has(m) ? on.delete(m) : on.add(m); box.querySelectorAll("#md_opts button").forEach(x => { const k = x.dataset.mode, o = k === "normal" ? !on.size : on.has(k); x.classList.toggle("on", o); x.setAttribute("aria-pressed", o); }); box.querySelector("#md_msg").textContent = label(); });
     box.querySelector("#md_save").onclick = guard(async () => {
-      await api("/api/cc-mode", {method: "PUT", body: {on: mode === "cc"}});
-      if (t.allowed) await api("/api/trending", {method: "PUT", body: {on: mode === "trending"}});
-      toast("Saved"); box.querySelector("#md_msg").textContent = mode === "normal" ? "Normal search" : mode === "cc" ? "On: Creative Commons" : "On: Trending";
+      await api("/api/cc-mode", {method: "PUT", body: {on: on.has("cc")}});
+      if (t.allowed) await api("/api/trending", {method: "PUT", body: {on: on.has("trending")}});
+      toast("Saved"); box.querySelector("#md_msg").textContent = label();
     });
   });
   const loadSaver = guard(async () => {

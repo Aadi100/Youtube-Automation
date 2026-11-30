@@ -4,20 +4,20 @@ function seriesReceipt(j) {
   const r = j.series_receipt; if (!r) return "";
   if (r.finished < r.parts) return `<div class="muted" style="margin-top:10px">Receipt for the whole story: ${r.finished} of ${r.parts} parts are finished.</div>`;
   const n = x => (Math.round(x * 100) / 100).toString();
-  return `<div class="strcpt"><b>Receipt for the whole story (${r.parts} parts)</b><table>${(r.lines || []).map(l => `<tr><td>${esc(l.label)}</td><td class="muted">${l.qty.toLocaleString()} ${esc(l.unit)}</td><td>${n(l.tokens)}</td></tr>`).join("")}
-    ${r.discount_tokens ? `<tr><td colspan="2">Parts discount</td><td>-${n(r.discount_tokens)}</td></tr>` : ""}
-    <tr class="sep"><td colspan="2">Held when you started</td><td>${r.held}</td></tr><tr><td colspan="2"><b>Used</b></td><td><b>${r.used}</b></td></tr><tr><td colspan="2">Given back</td><td>${r.returned}</td></tr>${r.later ? `<tr><td colspan="2">Scenes made again (paid later)</td><td>${n(r.later)}</td></tr>` : ""}</table></div>`;
+  return `<div class="strcpt"><b>Receipt for the whole story (${r.parts} parts)</b><table>${(r.lines || []).map(l => `<tr><td>${esc(l.label)}</td><td class="muted">${l.qty.toLocaleString()} ${esc(l.unit)}</td><td>${n(l.tokens)} tokens</td></tr>`).join("")}
+    ${r.discount_tokens ? `<tr><td colspan="2">Parts discount</td><td>-${n(r.discount_tokens)} tokens</td></tr>` : ""}
+    <tr class="sep"><td colspan="2">Held when you started</td><td>${r.held} tokens</td></tr><tr><td colspan="2"><b>Used</b></td><td><b>${r.used} tokens</b></td></tr><tr><td colspan="2">Given back</td><td>${r.returned} tokens</td></tr>${r.later ? `<tr><td colspan="2">Scenes made again (paid later)</td><td>${n(r.later)} tokens</td></tr>` : ""}</table></div>`;
 }
 function receipt(j) {
   const r = j.receipt;
   if (!["done", "error", "cancelled"].includes(j.status)) return "";
   if (!r) return `<div class="strcpt"><b>Receipt</b><div class="muted">This story was made before itemised receipts existed.</div><table><tr><td><b>Tokens used</b></td><td>${j.charged || 0}</td></tr></table></div>`;
   const n = x => (Math.round(x * 100) / 100).toString();
-  return `<div class="strcpt"><b>Receipt</b>${r.free ? `<div class="muted">Free for the owner (the usage is still recorded).</div>` : ""}<table>${(r.lines || []).map(l => `<tr><td>${esc(l.label)}</td><td class="muted">${l.qty.toLocaleString()} ${esc(l.unit)}</td><td>${n(l.tokens)}</td></tr>`).join("")}
-    ${r.discount ? `<tr><td colspan="2">Parts discount (${r.discount}%)</td><td>-${n(r.discount_tokens)}</td></tr>` : ""}
-    <tr class="sep"><td colspan="2">Held when you started</td><td>${r.held}</td></tr>
-    <tr><td colspan="2"><b>Used</b></td><td><b>${r.used}</b></td></tr>
-    <tr><td colspan="2">Given back</td><td>${r.returned}</td></tr>${r.extra ? `<tr><td colspan="2">Taken in addition</td><td>${r.extra}</td></tr>` : ""}${r.later ? `<tr><td colspan="2">Scenes made again (paid when you pressed the button)</td><td>${n(r.later)}</td></tr>` : ""}</table>${j.status !== "done" ? `<div class="muted">Nothing was charged for this story.</div>` : ""}</div>`;
+  return `<div class="strcpt"><b>Receipt</b>${r.free ? `<div class="muted">Free for the owner (the usage is still recorded).</div>` : ""}<table>${(r.lines || []).map(l => `<tr><td>${esc(l.label)}</td><td class="muted">${l.qty.toLocaleString()} ${esc(l.unit)}</td><td>${n(l.tokens)} tokens</td></tr>`).join("")}
+    ${r.discount ? `<tr><td colspan="2">Parts discount (${r.discount}%)</td><td>-${n(r.discount_tokens)} tokens</td></tr>` : ""}
+    <tr class="sep"><td colspan="2">Held when you started</td><td>${r.held} tokens</td></tr>
+    <tr><td colspan="2"><b>Used</b></td><td><b>${r.used} tokens</b></td></tr>
+    <tr><td colspan="2">Given back</td><td>${r.returned} tokens</td></tr>${r.extra ? `<tr><td colspan="2">Taken in addition</td><td>${r.extra} tokens</td></tr>` : ""}${r.later ? `<tr><td colspan="2">Scenes made again (paid when you pressed the button)</td><td>${n(r.later)} tokens</td></tr>` : ""}</table>${j.status !== "done" ? `<div class="muted">Nothing was charged for this story.</div>` : ""}</div>`;
 }
 
 /* The receipt of a story, with the refund box under it (not for the owner, who is never charged). Used on the Story page and in My videos. */
