@@ -2,8 +2,10 @@
 "use strict";
 /* ------------------------------------------------------------ schedule */
 async function schedule() {
-  $("#main").innerHTML = `<h1>Schedule</h1><div id="schov"></div><div id="scheditor" style="margin-top:18px"></div><div id="trendnote" class="muted" style="margin-top:14px"></div>`;
-  api("/api/trending").then(t => { if ($("#trendnote")) $("#trendnote").innerHTML = t.allowed ? `Trending mode for scheduled videos: <b>${t.on ? "on" : "off"}</b> (+${t.price.short} tokens for a Short, +${t.price.compilation} for a compilation). Change it in <a href="#/settings">Settings → Trending mode</a>.` : ""; }).catch(() => {});
+  $("#main").innerHTML = `<h1>Schedule</h1><section class="card"><div class="sechead"><h2>When should I make videos?</h2></div><div id="scheditor"></div></section>
+    <details class="card crt-more" style="margin-top:16px"><summary><b>What is happening</b><span class="muted">working now, next run, coming up, recent runs</span></summary><div id="schov" style="padding:16px 20px"></div></details><div id="trendnote" class="muted" style="margin-top:14px"></div><div id="ccnote" class="muted" style="margin-top:6px"></div>`;
+  api("/api/trending").then(t => { if ($("#trendnote")) $("#trendnote").innerHTML = t.allowed ? `Trending mode for scheduled videos: <b>${t.on ? "on" : "off"}</b> (+${t.price.short} tokens for a Short, +${t.price.compilation} for a compilation). Change it in <a href="#/settings/mode">Settings → How to search</a>.` : ""; }).catch(() => {});
+  api("/api/cc-mode").then(c => { if ($("#ccnote") && c.on) $("#ccnote").innerHTML = `Creative Commons mode for scheduled videos: <b>on</b> (YouTube videos licensed CC BY only). Change it in <a href="#/settings/mode">Settings → How to search</a>.`; }).catch(() => {});
   let tz = "UTC", prevRunning = false;
   const at = (iso, long) => iso ? new Date(iso).toLocaleString("en-GB", {timeZone: tz, weekday: "short", day: "numeric", month: "short",
     hour: "2-digit", minute: "2-digit"}) : "-";
@@ -55,8 +57,7 @@ async function schedule() {
 async function scheduleEditor() {
   const kinds = [["shorts", "Shorts (9:16)", [1, 2, 3, 4, 6, 8, 12]], ["compilation", "Compilation (8-10 min)", [1, 2, 3]]];
   if (!$("#scheditor")) return;
-  $("#scheditor").innerHTML = `<h2>Edit schedule</h2><p class="muted">Choose when new videos are made and uploaded (Unlisted). Changes apply within a few minutes - no need to touch n8n.
-    One video renders at a time; a slot that arrives while something is rendering is retried for 30 minutes.</p>
+  $("#scheditor").innerHTML = `<p class="muted" style="margin-top:0">Choose when new videos are made and uploaded (Unlisted). Changes apply within a few minutes. One video renders at a time.</p>
     <div class="grid g2" id="schcards"></div><div class="card"><label>Time zone (e.g. Asia/Karachi, Europe/London, America/New_York)</label>
     <input id="schtz"><div class="row" style="margin-top:14px"><button class="pri" id="schsave">Save schedule</button></div><div class="muted" id="schnow" style="margin-top:8px"></div></div>`;
   const fmt = iso => iso.replace("T", " ").slice(0, 16);

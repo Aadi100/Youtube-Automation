@@ -26,6 +26,8 @@ def format_credits(credits: List[Dict]) -> str:
             lines.append(f"   Channel: {c['channel_url']}")
         if c.get("video_url"):
             lines.append(f"   Original: {c['video_url']}")
+        if c.get("license") == "cc-by":                       # Creative Commons mode: say what the licence is, where it is from
+            lines.append("   License: Creative Commons Attribution (CC BY), https://creativecommons.org/licenses/by/3.0/")
     return "\n".join(lines)
 
 

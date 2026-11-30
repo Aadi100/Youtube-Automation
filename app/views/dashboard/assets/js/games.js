@@ -12,7 +12,7 @@ const gameFields = g => `
 const readFields = root => { const o = {}; root.querySelectorAll("[data-f]").forEach(i => o[i.dataset.f] = i.value); return o; };
 
 async function games() {
-  $("#main").innerHTML = `<h1>Games</h1>
+  $("#main").innerHTML = `<h1>Games</h1><p style="margin:0 0 12px"><a href="#/create">← Back to Create</a></p>
     <div class="toolbar"><button class="pri" id="newbtn">${svg("create")}<span>Add a game</span></button></div>
     <div class="card" id="newcard" hidden style="margin-bottom:18px"><h2>Add a game</h2><div id="newg">${gameFields({})}</div>
       <div class="row" style="margin-top:16px"><button class="pri" id="addg">Add game</button><button id="cancelnew">Cancel</button>

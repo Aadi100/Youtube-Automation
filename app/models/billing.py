@@ -104,6 +104,25 @@ class AiCall(Doc):
         cls.log(provider, k[0], task, tokens_in, tokens_out, 0 if kind == "llm" else units, "" if kind == "llm" else k[1], ok, "", estimated, user_id, ref, model)
 
 
+class RefundRequest(Doc):
+    """A member's request to get tokens back for a video or story that was not made well, and the owner's answer."""
+    user_id = StringField()
+    kind = StringField()                          # video | story
+    ref = StringField()                           # the video or story id
+    title = StringField()
+    category = StringField()
+    text = StringField()
+    paid = IntField(default=0)                    # what the item cost the member
+    requested = IntField(default=0)
+    approved = IntField(default=0)                # what was really given back
+    status = StringField(default="pending")       # pending | approved | declined | cancelled
+    note = StringField()                          # the owner's words to the member
+    created_at = DateTimeField()
+    decided_at = DateTimeField()
+    decided_by = StringField()
+    meta = {"collection": "refund_requests", "indexes": [("user_id", "-created_at"), ("status", "created_at"), ("user_id", "kind", "ref")]}
+
+
 class AiCache(Doc):
     """An AI answer worth keeping: the same question (same video, same moments, same clip file) is never paid for twice."""
     id = StringField(primary_key=True)            # sha256 of what was asked

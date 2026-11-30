@@ -27,7 +27,7 @@ async function projects() {
 
 /* ------------------------------------------------------------ the list */
 async function projectList() {
-  $("#main").innerHTML = `<h1>Edit projects</h1>
+  $("#main").innerHTML = `<h1>Editor</h1>${editorTabs("projects")}
     <div class="toolbar"><button class="pri" id="pjnew">New project</button><span class="muted" id="pjcount"></span></div><div id="pjgrid"></div>`;
   const load = guard(async () => {
     const d = await api("/api/editor/projects");

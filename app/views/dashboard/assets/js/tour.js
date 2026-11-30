@@ -3,37 +3,24 @@
 (() => {
   const money = n => (Math.round(Number(n || 0) * 10) / 10).toString();
   const STEPS = [
-    {title: "Welcome to Clip Studio",
-     text: () => `This studio makes YouTube videos for you in two ways: from <b>gameplay clips</b>, or as an <b>AI story</b> with pictures, a narrator and captions.<br><br>This quick tour (about 2 minutes) shows where everything is and how tokens work. You can stop at any time.`},
-    {title: "Your menu", route: "overview", sel: "#nav .navlinks", place: "right", open: true,
-     text: () => `Everything lives in this menu. <b>Make a video</b> and <b>Story videos</b> are where you create. <b>My videos</b> is where finished videos wait for you. <b>More tools</b> has the editor, creator permissions and ideas.`},
+    {title: "Welcome to Clip Studio", route: "overview", sel: "#nav .navlinks", place: "right", open: true,
+     text: () => `This studio makes YouTube videos for you: from <b>gameplay clips</b>, or as an <b>AI story</b> with pictures and a narrator. Everything is in this menu. <b>Create</b> makes a video, <b>My videos</b> is where finished videos wait for you, <b>Schedule</b> makes them by itself.`},
     {title: "Tokens: how you pay", route: "overview", sel: ".userchip", place: "right", open: true,
      text: () => {
        const t = (typeof TOK !== "undefined" && TOK) || {}, r = t.reserve || {}, u = t.upload_fee || {}, bal = t.balance;
-       return `Tokens are what you pay with. ${bal === undefined ? "" : `You have <b>${bal}</b> now, shown here.`}${bal === 0 ? ` <b>You have none yet: ask the owner for tokens.</b>` : ""}
-         <ul class="tr-list"><li>When you start a video, a small amount is <b>held first</b> (about ${money(r.short)} for a Short, ${money(r.compilation)} for a compilation). What the video does not use <b>comes back</b>.</li>
-         <li>A step or a whole video that <b>fails costs nothing</b>.</li>
-         <li>Sending a video to YouTube costs ${money(u.short)} for a Short and ${money(u.compilation)} for a compilation.</li>
-         <li>Story videos show their <b>price before you start</b> and a <b>receipt</b> when they are done.</li></ul>`;
+       return `Tokens are what you pay with. ${bal === undefined ? "" : `You have <b>${bal}</b> now, shown next to your name.`}${bal === 0 ? ` <b>You have none yet: ask the owner for tokens.</b>` : ""} Press your name for <b>Settings</b>, <b>My profile</b> and <b>Tokens and usage</b>.
+         <ul class="tr-list"><li>A small amount is <b>held first</b> when you start a video (about ${money(r.short)} for a Short, ${money(r.compilation)} for a compilation). What it does not use <b>comes back</b>.</li>
+         <li>A step or a whole video that <b>fails costs nothing</b>.</li><li>Sending a video to YouTube costs ${money(u.short)} for a Short and ${money(u.compilation)} for a compilation.</li>
+         <li>Story videos show their <b>price before you start</b> and a <b>receipt</b> after.</li></ul>`;
      }},
     {title: "Connect your YouTube channel", route: "profile/connections", check: "yt", sel: "#ptab section.card", place: "bottom",
      text: () => `Press <b>Connect YouTube</b> and sign in with Google. Videos are uploaded to your channel as <b>Unlisted</b> first. You look at them, and only then do they go Public. You can disconnect at any time.`},
-    {title: "Your voice and look", route: "settings/prefs", check: "voice", sel: ".spane:not([hidden])", place: "left",
-     text: () => `Choose your <b>narrator voice</b>, what happens to the creator's own audio, and your <b>thumbnail style</b>, colours and logo. Press the play button to hear a voice before you choose it.`},
-    {title: "What should it clip?", route: "settings/clip", sel: ".spane:not([hidden])", place: "left",
-     text: () => `Say which kinds of moments you want (funny, intense, fails) and what it must <b>never</b> clip. The AI gets exactly these instructions. <b>Creators &amp; languages</b> and <b>Clip sources</b> are next to this in the Settings menu.`},
-    {title: "Make a video from clips", route: "create", check: "video", sel: ".crt-sum", place: "left",
-     text: () => `Choose a game or a creator, what kind of moment, the voice and what happens after. Under <b>Your video</b> you see the <b>price</b> before you press <b>Start making it</b>. Progress shows here while it works.`},
-    {title: "Make a story video", route: "stories", check: "story", sel: ".stgenres", place: "bottom",
-     text: () => `Pick a genre, get story ideas, and the AI writes the script scene by scene. You can change any line. A long story can be split into <b>parts</b>. Each scene gets a picture, a narrator and captions. The price is shown first, and a receipt after. Use the ↻ button on a scene to make one picture again.`},
+    {title: "Create a video", route: "create", check: "video", sel: ".crt-sum", place: "left",
+     text: () => `Choose Short or compilation and a game, and press <b>Start making it</b>. The <b>price</b> is shown first. Everything else is under <b>More options</b>. Use <b>A story</b> at the top for AI story videos.`},
     {title: "My videos", route: "videos", check: "mine", sel: "#main h1", place: "bottom",
-     text: () => `Finished videos wait here. Open one to watch it, change the title or thumbnail, send it to the editor, approve it or upload it. Nothing becomes Public until you say so.`},
-    {title: "Tokens and usage", route: "usage", sel: ".kpis", place: "bottom",
-     text: () => `Every token you spend is listed here, with a receipt for each video: what each part cost and what came back. Come here whenever you want to check your balance.`},
-    {title: "The bell", route: "overview", sel: "#bell", place: "bottom", open: true,
-     text: () => `You are told here when a video is ready, when something needs your decision or when something went wrong. Choose which messages also come by email in <b>My profile → Notifications</b>.`},
+     text: () => `Finished videos wait here. Open one to watch it, change the title or thumbnail, approve it or upload it. Nothing becomes Public until you say so.`},
     {title: "You are ready", route: "overview", summary: true,
-     text: () => `That is it. This is where you are:<div class="tr-sum" id="tr-sum">Checking…</div>You can open this tour again any time from the menu: <b>Take the tour</b>.`},
+     text: () => `That is it. This is where you are:<div class="tr-sum" id="tr-sum">Checking…</div>You can open this tour again any time: <b>Take the tour</b> in the menu.`},
   ];
 
   /* What the member has really done. Each answer comes from the server, so a step ticks by itself. */

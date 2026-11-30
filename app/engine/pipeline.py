@@ -35,7 +35,7 @@ def resolve(game_id: Optional[str]) -> Dict:
 
 def credit_for(c: Dict) -> Dict:
     return {"creator": c.get("streamer"), "title": c.get("title"), "platform": c.get("source"),
-            "video_url": c.get("url"), "channel_url": c.get("channel_url"), "views": int(c.get("views") or 0)}
+            "video_url": c.get("url"), "channel_url": c.get("channel_url"), "views": int(c.get("views") or 0), "license": c.get("license")}
 
 
 def _write_manifest(data: Dict) -> Dict:

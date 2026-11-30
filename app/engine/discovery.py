@@ -223,12 +223,17 @@ def _iso_seconds(d: str) -> int:
     return dd * 86400 + h * 3600 + mi * 60 + s
 
 
+def _cc_on() -> bool:
+    from app.engine import creative_commons
+    return creative_commons.on()
+
+
 def _youtube_api(query: str, hours: int) -> List[Dict]:
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
     s = requests.get("https://www.googleapis.com/youtube/v3/search", timeout=30, params={
         "part": "snippet", "type": "video", "q": query, "order": "viewCount", "maxResults": 40,
         "publishedAfter": since, "key": YOUTUBE_API_KEY, "videoEmbeddable": "any",
-        "regionCode": "US", "relevanceLanguage": "en"})
+        "regionCode": "US", "relevanceLanguage": "en", **({"videoLicense": "creativeCommon"} if _cc_on() else {})})      # Creative Commons mode: only videos licensed CC BY
     s.raise_for_status()
     ids = [i["id"]["videoId"] for i in s.json().get("items", [])]
     if not ids:
@@ -262,7 +267,8 @@ def _youtube_api(query: str, hours: int) -> List[Dict]:
 def _youtube_ytdlp(query: str, hours: int) -> List[Dict]:
     """Key-free search: YouTube results page, filtered by upload date and sorted by view count."""
     day = 2 if hours <= 24 else 3 if hours <= 168 else 4   # today / this week / this month
-    sp = quote(base64.b64encode(bytes([0x08, 0x03, 0x12, 0x04, 0x08, day, 0x10, 0x01])).decode(), safe="")
+    filt = [0x08, day, 0x10, 0x01] + ([0x30, 0x01] if _cc_on() else [])             # upload date, type video, and (Creative Commons mode) the filter "Features > Creative Commons"
+    sp = quote(base64.b64encode(bytes([0x08, 0x03, 0x12, len(filt)] + filt)).decode(), safe="")
     url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&sp={quote(sp, safe='')}"
     out = _ytdlp("--flat-playlist", "-J", "--playlist-end", "40", url, capture=True)
     return [{"vid": e["id"], "title": e.get("title") or "video", "channel": e.get("channel") or e.get("uploader") or "YouTube",
@@ -687,6 +693,15 @@ def discover_and_download(count: int = 6, hours: int = 24, source: str = "both",
         if source in ("twitch", "youtube") and source not in allowed:
             raise RuntimeError(f"{ {'twitch': 'Twitch', 'youtube': 'YouTube'}[source] } is switched off in your Settings -> Clip sources. Switch it on there, or choose another source.")
         wanted = [s for s in wanted if s in allowed]
+    from app.engine import creative_commons
+    cc = creative_commons.on()
+    if cc:                                               # Creative Commons mode: YouTube only, and only videos the creator licensed CC BY
+        if source in ("twitch", "live") or (creator and creator.get("platform") == "twitch"):
+            raise RuntimeError("Creative Commons mode only uses YouTube videos. Choose YouTube or Everything, or switch the mode off.")
+        wanted = [s for s in wanted if s == "youtube"]
+        if not wanted and not creator:
+            raise RuntimeError("Creative Commons mode needs YouTube, and YouTube is switched off in your Settings -> Clip sources.")
+        print("[CC] Creative Commons mode: only YouTube videos licensed CC BY are used (Twitch, live streams and saved moments are left out)", flush=True)
     from app.engine import trending
     trend = trending.on() and not creator                # Trending mode: look at what is growing fastest for this game right now (not for a creator chosen by name)
     if trend:
@@ -695,13 +710,13 @@ def discover_and_download(count: int = 6, hours: int = 24, source: str = "both",
     _w = clipcfg.want()
     if _w:
         print(f"[Want] this video: {clipcfg.want_summary(_w)} ({'only this' if _w['strict'] else 'prefer this'})", flush=True)
-    results = [] if (creator or (_w and _w["strict"])) else _from_bank(game, count)      # saved moments were not picked for this request
+    results = [] if (creator or cc or (_w and _w["strict"])) else _from_bank(game, count)      # saved moments were not picked for this request
     if len(results) >= count:
         return results
     live_n = 0
-    if source in ("live", "all") and not creator:
+    if source in ("live", "all") and not creator and not cc:
         live_n = count if source == "live" else (max(1, count // 3) if count > 1 else (1 if _last_clip_was_clip() else 0))
-    if trend and not live_n and "twitch" in allowed and source != "youtube":
+    if trend and not live_n and "twitch" in allowed and source != "youtube" and not cc:
         live_n = 1                                        # the biggest live stream of the game is part of what is trending
     for s in wanted:
         try:
@@ -774,6 +789,23 @@ def discover_and_download(count: int = 6, hours: int = 24, source: str = "both",
                 c["streamer"] = r_name
             if r_url:
                 c["channel_url"] = r_url
+        if cc and c.get("source") == "youtube":                  # the licence is checked on the video itself, not trusted from the search
+            try:
+                lic_ok, lic_why = creative_commons.verify(c["url"])
+            except yt_access.YouTubeBlocked:
+                yt_blocked = True
+                print("[Discovery] YouTube is refusing this server: stopping", flush=True)
+                break
+            if not lic_ok:
+                print(f"[CC] skipped {c['streamer']}: {lic_why}", flush=True)
+                try:
+                    Clip.set_fields(c["clip_id"], status="rejected", reject_reason=lic_why, title=c["title"], streamer=c["streamer"], source="youtube", created_at=now(), upsert=True)
+                except Exception:
+                    pass
+                attempts -= 1
+                continue
+            c["license"] = creative_commons.CODE
+            print(f"[CC] {c['streamer']}: {lic_why}", flush=True)
         try:
             if not Claim.source(c["clip_id"]):   # another member got this source first: every post must be unique
                 print(f"[Claim] {c['clip_id']} already belongs to another member - skipped", flush=True)

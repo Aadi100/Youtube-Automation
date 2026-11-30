@@ -112,7 +112,7 @@ class Clip(Doc):
             set_on_insert__created_at=now(), set_on_insert__status="downloaded", set_on_insert__user_id=scope_uid(item.get("user_id")),
             **_sets({"source": item.get("source", "twitch"), "game_id": item.get("game_id"),
                      "channel_url": item.get("channel_url"), "streamer": item["streamer"], "title": item["title"], "views": item.get("views", 0),
-                     "url": item.get("url"), "path": item["path"]}))
+                     "url": item.get("url"), "path": item["path"], "license": item.get("license")}))
 
     @classmethod
     def bank(cls, item: Dict) -> None:
@@ -315,16 +315,6 @@ class SpikeAlert(Doc):
     meta = {"collection": "spike_alerts", "indexes": [{"fields": ["user_id", "clip_id"], "unique": True}, ("user_id", "-created_at")]}
 
 
-class Permission(Doc):
-    """A creator's permission to clip their content (or a note that it was asked for or refused): who, when, and the proof. One per member and creator."""
-    user_id = StringField()
-    platform = StringField()                      # twitch | youtube | kick | other
-    creator = StringField()                       # the name people know them by
-    key = StringField()                           # the creator in one lower-case form (see permission_service.keys_for)
-    status = StringField(default="allowed")       # allowed | asked | declined
-    created_at = DateTimeField()
-    updated_at = DateTimeField()
-    meta = {"collection": "permissions", "indexes": [("user_id", "platform", "key"), ("user_id", "-updated_at")]}
 
 
 class EditProject(Doc):

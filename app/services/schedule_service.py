@@ -122,6 +122,8 @@ def schedule_params(uid: str, kind: str, user: dict) -> dict:
         from app.services import diy_service
         if clipcfg.trending_on(uid) and diy_service.trending_allowed(user.get("role") == "owner"):
             params["trending"] = True
+        if clipcfg.cc_on(uid):                           # Creative Commons mode is the account's default for scheduled videos too
+            params["cc"] = True
     except Exception:
         pass
     return params

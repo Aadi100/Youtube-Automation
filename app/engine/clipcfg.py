@@ -91,6 +91,21 @@ def save_trending(uid, on) -> bool:
     return bool(on)
 
 
+def cc_on(uid: Optional[str] = None) -> bool:
+    """Has this account chosen Creative Commons mode as its default (the Create page starts with it on, and scheduled videos use it)? Off until it does."""
+    try:
+        from app.models import Setting
+        return bool((Setting.find_one(id=_doc_id(uid)) or {}).get("cc"))
+    except Exception:
+        return False
+
+
+def save_cc(uid, on) -> bool:
+    from app.models import Setting
+    Setting.set_fields(_doc_id(uid), {"cc": bool(on)}, upsert=True)
+    return bool(on)
+
+
 def ai_saver_on(uid: Optional[str] = None) -> bool:
     """Has this account switched the AI saver on (Settings -> AI saver)? Off until it does."""
     try:

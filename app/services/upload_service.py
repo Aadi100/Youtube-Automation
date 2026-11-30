@@ -335,10 +335,9 @@ def _hold_risky(doc: dict) -> bool:
     """A video that looks like reused content is NOT put on YouTube by itself (the member decides). On by default; a member can switch it off in Settings -> What to clip."""
     try:
         from app.engine import clipcfg, risk
-        from app.services import permission_service
         if not clipcfg.risk_hold_on(doc.get("user_id")):
             return False
-        r = risk.assess(doc, permission_service.allowed_map(doc.get("user_id")))
+        r = risk.assess(doc)
         if r["level"] != "high":
             return False
         Video.update_where(id=doc["_id"], fields={"upload_status": "hold", "risk_held": True, "risk_score": r["score"]})

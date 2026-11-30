@@ -279,6 +279,20 @@ def _series_receipt(d: Dict) -> Optional[Dict]:
     return {"parts": len(sibs), "finished": finished, "lines": list(lines.values()), **{k: (round(v, 2) if isinstance(v, float) else v) for k, v in tot.items()}}
 
 
+def for_video(doc: Dict) -> Optional[Dict]:
+    """The story a rendered video was made from (its receipt, its refund state), or None. New videos carry the story's id; older ones are found by the story's title."""
+    try:
+        uid = str(doc.get("user_id") or "")
+        sid = str(doc.get("story_job_id") or "")
+        if not sid and doc.get("synthetic"):
+            hit = StoryJob.find_one(user_id=uid, status="done", script__title=doc.get("title"))
+            sid = str(hit["_id"]) if hit else ""
+        g = get(uid, sid) if sid else None
+        return {k: g.get(k) for k in ("id", "title", "status", "charged", "receipt", "series_receipt", "series", "created_at")} if g else None
+    except Exception:
+        return None
+
+
 def get(uid, sid: str) -> Optional[Dict]:
     try:
         d = StoryJob.find_one(id=oid(sid))
@@ -477,7 +491,7 @@ def _run_story(d: Dict) -> None:
                 tmp.unlink(missing_ok=True)
         save(96, "Building your project in the editor…")
         music_on = bool(d.get("music", True)) and music_available()
-        project = _make_project(uid, script, made_sources, scenes_state, music_on)
+        project = _make_project(uid, script, made_sources, scenes_state, music_on, sid)
         result = {"project_id": project["id"], "scenes": n_total, "video_scenes": counts["video"], "motion_scenes": counts["motion"], "synthetic": True, "realistic": bool(script.get("realistic"))}
         if d.get("finish") == "render":
             try:
@@ -606,7 +620,7 @@ def redo_scene(uid, sid: str, n: int) -> Dict:
     return view(StoryJob.find_one(id=d["_id"]))
 
 
-def _make_project(uid: str, script: Dict, source_ids: List[str], scenes: List[Dict], music: bool = True) -> Dict:
+def _make_project(uid: str, script: Dict, source_ids: List[str], scenes: List[Dict], music: bool = True, job_id: str = "") -> Dict:
     from app.services import edit_project_service as eps, editor_service
     pj = eps.create(uid, script["title"][:100])
     data = ep.empty()
@@ -614,7 +628,7 @@ def _make_project(uid: str, script: Dict, source_ids: List[str], scenes: List[Di
     data["clips"] = [{"id": f"s{n + 1}", "source": sid, "start": 0, "end": float(scenes[n].get("seconds") or 3), "fit": "crop", "captions": False,
                       "transition": {"type": cycle[n % len(cycle)] if n else "none", "duration": 0.3},
                       "look": {"preset": "cinematic", "brightness": 0, "contrast": 1, "saturation": 1}} for n, sid in enumerate(source_ids)]
-    data["story"] = {"synthetic": True, "realistic": bool(script.get("realistic"))}
+    data["story"] = {"synthetic": True, "realistic": bool(script.get("realistic")), "job_id": job_id}
     data["export"] = {"preset": "yt_short", "quality": "standard"}
     lib = editor_service.music_library() if music else []
     if lib:

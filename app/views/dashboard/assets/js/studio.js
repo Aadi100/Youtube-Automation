@@ -21,7 +21,7 @@ async function studio() {
   const usd = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(n !== 0 && Math.abs(n) < 1 ? 3 : 2);
   const num = n => Number(n || 0).toLocaleString();
   const safe = p => p.catch(() => null);
-  const [sys, us, rep, ai, st] = await Promise.all([safe(api("/api/admin/system")), safe(api("/api/admin/users?page=1")), safe(api("/api/admin/report?days=7")), safe(api("/api/admin/ai-usage?days=1")), safe(api("/api/settings"))]);
+  const [sys, us, rep, ai, st, rf] = await Promise.all([safe(api("/api/admin/system")), safe(api("/api/admin/users?page=1")), safe(api("/api/admin/report?days=7")), safe(api("/api/admin/ai-usage?days=1")), safe(api("/api/settings")), safe(api("/api/admin/refunds?status=pending"))]);
   const has = k => st && st[k] && (st[k].secret ? st[k].set : st[k].value);
   const att = [];                                                   // [how bad (0 bad, 1 warn, 2 note), what is wrong, what to do, link, link text]
   if (sys) {
@@ -32,6 +32,7 @@ async function studio() {
     if (pct > 90) att.push([1, `YouTube uploads today: ${yq.uploads_used} of ${yq.uploads_total}.`, "More uploads wait until tomorrow.", "", ""]);
     if (sys.uploads_waiting) att.push([2, `${sys.uploads_waiting} upload${sys.uploads_waiting === 1 ? " is" : "s are"} waiting for a free slot.`, "They go out by themselves.", "", ""]);
   }
+  if (rf && rf.waiting) att.push([1, `${rf.waiting} refund request${rf.waiting === 1 ? " is" : "s are"} waiting for your answer.`, "Approve or decline them.", "#/refunds", "Open refund requests"]);
   if (us && us.pending) att.push([1, `${us.pending} ${us.pending === 1 ? "person is" : "people are"} waiting for your approval.`, "Approve or decline them.", "#/members", "Open Members"]);
   if (st) {
     if (!has("GEMINI_API_KEY") && !has("DEEPSEEK_API_KEY") && !has("ANTHROPIC_API_KEY")) att.push([0, "No text AI key is saved, so titles and commentary cannot be written.", "Add at least one key.", "#/ai", "Open AI"]);

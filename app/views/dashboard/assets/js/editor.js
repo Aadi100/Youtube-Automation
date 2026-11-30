@@ -44,7 +44,7 @@ Object.assign(EDI, {
 const edIcon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${EDI[n]}</svg>`;
 
 async function editor() {
-  $("#main").innerHTML = `<div class="edsrc"><div class="edsrc-l"><div class="eyebrow2">Pick a source</div><h1 style="margin:6px 0 10px">Search a streamer, paste a link, or upload.</h1>
+  $("#main").innerHTML = `<h1 style="margin-bottom:6px">Editor</h1>${editorTabs("quick")}<div class="edsrc"><div class="edsrc-l"><div class="eyebrow2">Pick a source</div><h1 style="margin:6px 0 10px">Search a streamer, paste a link, or upload.</h1>
       </div>
     <div class="card edsrc-r"><div class="edtiles" id="edtiles">
       <button class="edtile" data-k="twitch">${edIcon("twitch")}<b>Twitch</b><span>Past streams</span></button>

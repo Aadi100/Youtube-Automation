@@ -95,14 +95,11 @@ def social_pack(d: dict) -> dict:
     return {"tiktok": tiktok, "instagram": insta, "facebook": fb}
 
 
-def _vid(doc: dict, owner: bool = False, permitted=None) -> dict:
+def _vid(doc: dict, owner: bool = False) -> dict:
     out = clean(doc)
-    try:                                                            # the reused-content risk (plain rules; the member's permission records lower it)
+    try:                                                            # the reused-content risk (plain rules)
         from app.engine import risk
-        if permitted is None and doc.get("user_id"):
-            from app.services import permission_service
-            permitted = permission_service.allowed_map(doc["user_id"])
-        out["risk"] = risk.assess(doc, permitted or {})
+        out["risk"] = risk.assess(doc)
     except Exception:
         out["risk"] = None
     if not owner:                       # members see what was done and what it cost, never which service did it
@@ -121,6 +118,9 @@ def _vid(doc: dict, owner: bool = False, permitted=None) -> dict:
     out["social"] = {p: {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in (sc.get(p) or {"status": "pending"}).items()} for p in SOCIAL}
     out["social_pack"] = {**social_pack(doc), **{p: t for p, t in (doc.get("social_text") or {}).items() if p in SOCIAL and t}}
     out["social_ai"] = {p: True for p, t in (doc.get("social_text") or {}).items() if p in SOCIAL and t}       # these captions were written by the AI
+    if doc.get("story_job_id") or doc.get("synthetic"):         # a story video: its receipt travels with it
+        from app.services import story_service
+        out["story"] = story_service.for_video(doc)
     out["file_mb"] = round(Path(doc.get("video_path") or "").stat().st_size / 1e6, 1) if Path(doc.get("video_path") or "").is_file() else None
     return out
 

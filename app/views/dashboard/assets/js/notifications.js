@@ -28,13 +28,12 @@ async function openNote(el, close) {
 }
 async function drawNotifPanel() {
   const box = $("#npanel"); if (!box) return;
-  let d; try { d = await api("/api/notifications?limit=12"); } catch (e) { return; }
+  let d; try { d = await api("/api/notifications?limit=30"); } catch (e) { return; }
   box.innerHTML = `<div class="nhead"><h2>Notifications</h2><div class="row"><button id="n_all" ${d.unread ? "" : "disabled"}>Mark all read</button><a class="btn" href="#/profile/notifications" id="n_set" title="Choose what you are told about">${svg("settings")}</a></div></div>
-    <div class="nlist">${d.items.length ? d.items.map(noteRow).join("") : `<div class="empty" style="padding:34px 10px">${svg("bell")}You're all caught up.<br><span class="muted">Messages about your videos, uploads and tokens appear here.</span></div>`}</div>
-    <div class="nfoot"><a href="#/notifications" id="n_see">See all notifications</a></div>`;
+    <div class="nlist">${d.items.length ? d.items.map(noteRow).join("") : `<div class="empty" style="padding:34px 10px">${svg("bell")}You're all caught up.<br><span class="muted">Messages about your videos, uploads and tokens appear here.</span></div>`}</div>`;
   box.querySelectorAll(".nitem").forEach(el => el.onclick = () => openNote(el, true));
   $("#n_all").onclick = guard(async () => { await api("/api/notifications/read", {method: "POST", body: {}}); setBadge(0); drawNotifPanel(); });
-  $("#n_set").onclick = () => closeNotifPanel(); $("#n_see").onclick = () => closeNotifPanel();
+  $("#n_set").onclick = () => closeNotifPanel();
 }
 function closeNotifPanel() { NOTIF.open = false; const b = $("#npanel"); if (b) b.hidden = true; }
 function toggleNotifPanel(e) {
@@ -45,22 +44,6 @@ function toggleNotifPanel(e) {
 }
 document.addEventListener("click", e => { const b = $("#npanel"); if (b && !b.hidden && !b.contains(e.target) && !e.target.closest("#bell")) closeNotifPanel(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeNotifPanel(); });
-
-async function notifications() {
-  $("#main").innerHTML = `<h1>Notifications</h1><div class="toolbar"><div class="seg" id="nf"><button class="on" data-f="all">All</button><button data-f="unread">Unread</button></div><span class="grow"></span>
-    <button id="nf_all">Mark all read</button><button id="nf_clear">Clear read</button><a class="btn" href="#/profile/notifications">${svg("settings")}<span>Choose what I am told</span></a></div><div class="card" id="nflist"></div>`;
-  let f = "all";
-  const load = guard(async () => {
-    const d = await api(`/api/notifications?limit=100${f === "unread" ? "&unread=1" : ""}`); setBadge(d.unread);
-    $("#nflist").innerHTML = d.items.length ? `<div class="nlist big">${d.items.map(n => noteRow(n).replace('</div></div>', `</div><button class="nx" data-x="${n.id}" title="Delete">×</button></div>`)).join("")}</div>` : emptyState("check", f === "unread" ? "Nothing unread" : "No notifications yet", "Messages about your videos, uploads and tokens appear here.");
-    $("#nflist").querySelectorAll(".nitem").forEach(el => el.onclick = e => { if (e.target.dataset.x) return; openNote(el, false); });
-    $("#nflist").querySelectorAll("[data-x]").forEach(b => b.onclick = guard(async e => { e.stopPropagation(); await api(`/api/notifications/${b.dataset.x}`, {method: "DELETE"}); load(); }));
-  });
-  document.querySelectorAll("#nf button").forEach(b => b.onclick = () => { f = b.dataset.f; document.querySelectorAll("#nf button").forEach(x => x.classList.toggle("on", x === b)); load(); });
-  $("#nf_all").onclick = guard(async () => { await api("/api/notifications/read", {method: "POST", body: {}}); load(); });
-  $("#nf_clear").onclick = guard(async () => { await api("/api/notifications/clear", {method: "POST", body: {}}); load(); });
-  await load();
-}
 
 async function profile() {
   const tabs = [["profile", "Profile"], ["security", "Security"], ["notifications", "Notifications"], ["connections", "Connections"]];

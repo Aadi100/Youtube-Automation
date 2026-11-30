@@ -77,6 +77,17 @@ def h_trending_put(h):
     h.send_json(200, _trending_payload(h))
 
 
+def h_cc(h):
+    from app.engine import clipcfg
+    h.send_json(200, {"on": clipcfg.cc_on(h.uid)})
+
+
+def h_cc_put(h):
+    from app.engine import clipcfg
+    clipcfg.save_cc(h.uid, bool(h.body_json().get("on")))
+    h.send_json(200, {"on": clipcfg.cc_on(h.uid)})
+
+
 def h_ai_saver(h):
     from app.engine import clipcfg
     h.send_json(200, {"on": clipcfg.ai_saver_on(h.uid)})
@@ -114,27 +125,6 @@ def h_sources_put(h):
     h.send_json(200, _sources_payload(h))
 
 
-def h_clips(h):
-    docs = Clip.find_all(user_id=h.uid, order=("-created_at",), limit=300)
-    h.send_json(200, [clean(x) | {"file_exists": Path(x.get("path") or "").is_file()} for x in docs])
-
-
-def h_clip_delete(h, cid):
-    doc = Clip.find_one(id=cid, user_id=h.uid)
-    if not doc:
-        return h.send_json(404, {"error": "not found"})
-    if h.q.get("file") == "1":
-        p = Path(doc.get("path") or "")
-        try:
-            p.resolve().relative_to((BASE_DIR / "inputs").resolve())
-            if p.is_file():
-                p.unlink()
-        except ValueError:
-            pass
-    Clip.remove_where(id=cid)
-    h.send_json(200, {"ok": True})
-
-
 ROUTES = [
     (r"/api/clipping", "GET", h_clipping),
     (r"/api/clipping", "PUT", h_clipping_put),
@@ -142,14 +132,14 @@ ROUTES = [
     (r"/api/audience", "PUT", h_audience_put),
     (r"/api/trending", "GET", h_trending),
     (r"/api/trending", "PUT", h_trending_put),
+    (r"/api/cc-mode", "GET", h_cc),
+    (r"/api/cc-mode", "PUT", h_cc_put),
     (r"/api/ai-saver", "GET", h_ai_saver),
     (r"/api/ai-saver", "PUT", h_ai_saver_put),
     (r"/api/growth", "GET", h_growth),
     (r"/api/growth", "PUT", h_growth_put),
     (r"/api/sources", "GET", h_sources),
     (r"/api/sources", "PUT", h_sources_put),
-    (r"/api/clips", "GET", h_clips),
-    (r"/api/clips/([\w-]+)", "DELETE", h_clip_delete),
 ]
 bp = Blueprint("clip", __name__)
 register(bp, ROUTES)

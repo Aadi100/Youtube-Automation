@@ -29,9 +29,7 @@ Object.assign(ICON, {aiusage: '<rect x="6" y="6" width="12" height="12" rx="2"/>
 Object.assign(ICON, {studio: ICON.overview, members: ICON.users, money: ICON.usage, ai: ICON.aiusage, setup: ICON.settings});
 function buildShell() {
   const owner = ME.role === "owner";
-  const NAV = [["", [["overview", "Home"], ["create", "Make a video"], ["stories", "Story videos"], ["videos", "My videos"], ["games", "Games"], ["schedule", "Schedule"]]],
-               ["More tools", [["editor", "Video editor"], ["projects", "Edit projects"], ["permissions", "Creator permissions"], ["clips", "Source clips"], ["research", "Find ideas"], ["social", "Other platforms"]], "fold"],
-               ["Account", [["usage", "Tokens and usage"], ["settings", "Settings"], ["profile", "My profile"], ["notifications", "Notifications"]]]]
+  const NAV = [["", [["overview", "Home"], ["create", "Create"], ["videos", "My videos"], ["schedule", "Schedule"], ["editor", "Editor"], ["research", "Find ideas"], ["social", "Other platforms"]]]]
     .concat(owner ? [["Studio (owner)", [["studio", "Overview"], ["members", "Members"], ["money", "Money"], ["ai", "AI"], ["setup", "Setup"]]]] : []);
   const navLink = ([r, t]) => `<a href="#/${r}" data-r="${r}">${svg(r)}<span>${t}</span></a>`;
   const navHtml = NAV.map(([g, items, fold]) => fold
@@ -43,7 +41,8 @@ function buildShell() {
     `<div class="sp"></div><div class="sidefoot"><div class="pill" id="jobpill"><span class="d"></span><span id="jobtxt">Idle</span></div>
      <button id="themebtn" title="Switch light / dark">${svg("moon")}<span>Light / dark</span></button>
      ${owner ? "" : `<button id="tourbtn" title="A short walk through the studio">${svg("overview")}<span>Take the tour</span></button>`}
-     <div class="userchip">${avatarMini(initials)}<div class="who"><b>${esc(ME.name)}</b><span id="whoSub">${owner ? "Owner" : "Member"}</span></div><button id="logoutbtn" title="Log out">${svg("logout")}</button></div></div>`;
+     <div class="usermenu" id="usermenu" hidden><a href="#/profile">${svg("user")}<span>My profile</span></a><a href="#/settings">${svg("settings")}<span>Settings</span></a><a href="#/usage">${svg("usage")}<span>Tokens and usage</span></a><button id="logoutbtn" type="button">${svg("logout")}<span>Log out</span></button></div>
+     <div class="userchip" id="userchip" role="button" tabindex="0" aria-haspopup="true" title="Your account">${avatarMini(initials).replace(/^<a /, "<span ").replace(/<\/a>$/, "</span>").replace(' href="#/profile"', "")}<div class="who"><b>${esc(ME.name)}</b><span id="whoSub">${owner ? "Owner" : "Member"}</span></div><span class="chev">${svg("more")}</span></div></div>`;
   $("#bell").onclick = toggleNotifPanel; setBadge(NOTIF.unread);
   const navEl = $("#nav"), mb = $("#menubtn");
   const closeMenu = () => { navEl.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); };
@@ -57,6 +56,11 @@ function buildShell() {
     document.documentElement.dataset.theme = dark ? "light" : "dark";
     try { localStorage.setItem("theme", document.documentElement.dataset.theme); } catch (e) {}
   };
+  const um = $("#usermenu"), chip = $("#userchip");
+  chip.onclick = () => { um.hidden = !um.hidden; chip.setAttribute("aria-expanded", um.hidden ? "false" : "true"); };
+  chip.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chip.click(); } };
+  um.addEventListener("click", e => { if (e.target.closest("a")) um.hidden = true; });
+  addEventListener("hashchange", () => { um.hidden = true; });
   $("#logoutbtn").onclick = async () => { try { await api("/api/auth/logout", {method: "POST"}); } catch (e) {} location.hash = ""; location.reload(); };
   try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 }
@@ -69,12 +73,11 @@ const SUBS = {
   create: "Pick what to make, where the clips come from, and press Start. You can watch it being made.",
   videos: "Every video made for you. Open one to watch it, change it, approve it or throw it away.",
   stories: "Make short story videos: the studio finds what is trending, writes (or uses your) story, draws the scenes, adds a narrator and builds a project you can edit.",
-  permissions: "Write down which creators allowed you to clip them, when, and the proof. Trending mode prefers them and your risk score goes down.",
   projects: "Put several clips on a timeline, trim and reorder them, add text, and make one finished video. Your work saves by itself.",
   social: "Post your videos on TikTok, Instagram, Facebook and Twitch. Your Shorts are already vertical, so they fit the first three; any video can go on Twitch. Each platform gets its own caption. Download the video, open the platform, paste and post. Nothing needs to be connected.",
-  clips: "The clips the studio found and saved. Videos are made from these.",
   schedule: "Let the studio make videos for you at times you choose, with no clicking.",
   settings: "Your own choices: your voice, how your thumbnails look, what to clip and where from.",
+  games: "",
   studio: "Is everything working? What needs you, and how the studio is doing.",
   members: "Approve people, give them tokens, set their limits and what they may do themselves.",
   money: "What members pay, what the services cost you, and what is left over.",
@@ -105,14 +108,24 @@ async function checkUiVersion() {
 
 
 
+/* Two tab strips that join pages: Create (clips or a story) and Editor (quick cut or projects). */
+function createTabs(active) {
+  return `<div class="aitabs" role="tablist"><a class="${active === "clips" ? "on" : ""}" href="#/create">From clips</a><a class="${active === "story" ? "on" : ""}" href="#/stories">A story</a></div>`;
+}
+function editorTabs(active) {
+  return `<div class="aitabs" role="tablist"><a class="${active === "quick" ? "on" : ""}" href="#/editor">Quick cut</a><a class="${active === "projects" ? "on" : ""}" href="#/projects">Projects</a></div>`;
+}
+
 function nav() {
   stopTimer();
   const r = (location.hash.replace("#/", "") || "overview").split("/")[0];
-  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.r === ({reports: "money", aiusage: "ai", users: "members"}[r] || r)));
+  const at = {reports: "money", aiusage: "ai", users: "members", refunds: "members", stories: "create", games: "create", projects: "editor", twitch: "social"}[r] || r;
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.r === at));
+  const chip = document.getElementById("userchip"); if (chip) chip.classList.toggle("on", ["settings", "profile", "usage"].includes(r));
   const fold = document.getElementById("navmore"); if (fold && fold.querySelector(`a[data-r="${r}"]`)) fold.open = true;
   const run = (routes[r] || overview)();
   if (r === "progress") setTimeout(() => openProgress(), 400);
-  const h1 = $("#main h1"); if (h1 && !$("#main .lede") && SUBS[r]) h1.insertAdjacentHTML("afterend", `<p class="lede">${SUBS[r]}</p>`);
+  const h1 = $("#main h1"); if (h1 && !$("#main .lede") && SUBS[r] && !["studio", "members", "money", "ai", "setup", "reports", "aiusage", "users", "refunds"].includes(r)) h1.insertAdjacentHTML("afterend", `<p class="lede">${SUBS[r]}</p>`);
   run.catch(e => { $("#main").innerHTML = `<div class="card">Error: ${esc(e.message)}</div>`; });
 }
 addEventListener("hashchange", nav);

@@ -27,8 +27,8 @@ async function settings(view = "me") {
      desc: "Choose which kinds of moments the clipper looks for, add your own ideas, and say what it must never clip. The AI is given exactly these instructions."},
     {id: "audme", icon: "globe", title: "Creators & languages",
      desc: "Choose which creators' clips you want: the country they live in and the language of their streams. Every account sets its own, and it only applies to your own videos."},
-    {id: "trend", icon: "clips", title: "Trending mode",
-     desc: "Make your videos from what is trending right now: the studio looks at the game first, ranks clips and videos by how fast they are growing and clips from the fastest risers. It costs a little extra per video. Your choice is the default on the Create page and is used for your scheduled videos."},
+    {id: "mode", icon: "clips", title: "How to search",
+     desc: "Choose how the studio searches YouTube for your videos: the normal way, by what is growing fastest, or only Creative Commons videos. Your choice is the default on the Create page and is used for your scheduled videos."},
     {id: "growth", icon: "usage", title: "Protection and growth",
      desc: "Keep your channel safe from reused-content problems, choose how your commentary sounds, and see how your videos did on YouTube and watch for clips that take off."},
     {id: "saver", icon: "usage", title: "AI saver",
@@ -48,12 +48,12 @@ async function settings(view = "me") {
   ];
   const GROUPS = {   // [title, hint, [keys], opened?]
     conn: [["Find clips", "Twitch and YouTube. Needed for clips and live streams.", ["TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "YOUTUBE_API_KEY"], true],
-           ["AI that writes", "Titles, descriptions and commentary.", ["GEMINI_API_KEY", "DEEPSEEK_API_KEY", "ANTHROPIC_API_KEY", "TITLE_AI"], true],
+           ["AI that writes", "Titles, descriptions and commentary.", ["LLM_SPLIT", "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "ANTHROPIC_API_KEY", "TITLE_AI"], true],
            ["Best thumbnails", "FLUX on Cloudflare draws the Best thumbnail level.", ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], true],
            ["Story narrator with feelings (optional)", "Azure Speech makes the narrator of story videos sound scared, sad or excited. Without it the free voice is used.", ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"], false],
            ["Research search (optional)", "Only for the clipping research.", ["RESEARCH_PROVIDER", "TAVILY_API_KEY", "BRAVE_API_KEY"], false],
            ["Members signing in with YouTube", "Google sign-in for members, and the daily upload allowance.", ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "YT_DAILY_UPLOADS", "YT_DAILY_UNITS", "CONTACT_EMAIL"], false],
-           ["Advanced: model names", "Leave these alone unless a model is retired.", ["GEMINI_MODEL", "DEEPSEEK_MODEL", "ANTHROPIC_MODEL", "ANTHROPIC_RESEARCH_MODEL", "ANTHROPIC_TITLE_MODEL", "LLM_SPLIT"], false]],
+           ["Advanced: model names", "Leave these alone unless a model is retired.", ["GEMINI_MODEL", "DEEPSEEK_MODEL", "ANTHROPIC_MODEL", "ANTHROPIC_RESEARCH_MODEL", "ANTHROPIC_TITLE_MODEL"], false]],
     aud: [["New accounts start with", "Until a member chooses their own creator countries and languages (Settings, Creators & languages). An account's own choice always wins.", ["CLIP_COUNTRIES", "CLIP_LANGUAGES"], true],
           ["Voice and sound", "The studio's narrator and audio choice, used by accounts that have not chosen their own (each account chooses in My preferences, and a single video on the Create page).", ["DEFAULT_AUDIO_MODE", "TTS_VOICE", "SOUND_PEAKS"], true],
           ["Thumbnails", "How the artwork is made.", ["AI_THUMBNAILS", "THUMB_PROMPT_AI", "THUMB_FACE", "AI_IMAGE_PROVIDER", "THUMB_TEXT", "THUMB_REVIEW"], true],
@@ -76,12 +76,18 @@ async function settings(view = "me") {
   };
   /* One function draws several pages: your own Settings, and the owner's Setup, AI and Money (each shows only its own sections). */
   const VIEWS = {
-    me: {title: "Settings", lede: SUBS.settings, ids: ["prefs", "yt", "clip", "audme", "src", "trend", "growth", "saver"], first: "prefs"},
-    setup: {title: "Setup", lede: SUBS.setup, ids: ["keys_setup", "ytx", "aud", "mail", "tpl", "music"], first: "keys_setup", owner: true},
+    me: {title: "Settings", lede: SUBS.settings, ids: ["mode", "clip", "src", "audme", "prefs", "yt", "growth", "saver"], first: "videos"},
+    setup: {title: "Setup", lede: SUBS.setup, ids: ["keys_setup", "ytx", "mail", "music", "aud", "tpl"], first: "keys_setup", owner: true},
     ai: {title: "AI", lede: SUBS.ai, ids: ["keys_ai", "airoute"], first: "keys_ai", owner: true, tabs: "ai"},
     money: {title: "Money", lede: SUBS.money, ids: ["pricing"], first: "pricing", owner: true, tabs: "money"},
   };
   const V = VIEWS[view] || VIEWS.me;
+  /* Tabs: a tab shows one or several sections (cards) one under the other. Your own Settings has 3 tabs, not 9. */
+  const TAB_GROUPS = {
+    me: [{id: "videos", title: "Videos", icon: "clips", ids: ["mode", "clip", "src", "audme"]}, {id: "look", title: "Look and voice", icon: "user", ids: ["prefs"]}, {id: "account", title: "Account", icon: "videos", ids: ["yt", "growth", "saver"]}],
+    setup: [{id: "keys_setup", title: "Clips and sign-in", icon: "key", ids: ["keys_setup"]}, {id: "ytx", title: "YouTube access", icon: "videos", ids: ["ytx"]}, {id: "mail", title: "Email alerts", icon: "mail", ids: ["mail"]}, {id: "music", title: "Music", icon: "music", ids: ["music"]}, {id: "advanced", title: "Advanced", icon: "settings", ids: ["aud", "tpl"]}],
+    ai: [{id: "keys_ai", title: "AI keys", icon: "key", ids: ["keys_ai"]}, {id: "advanced", title: "Advanced", icon: "settings", ids: ["airoute"]}],
+  };
   if (V.owner && !isOwner) { $("#main").innerHTML = `<h1>${V.title}</h1><div class="card">Only the owner can open this page.</div>`; return; }
   { const all = SECTIONS.slice(); SECTIONS.splice(0, SECTIONS.length, ...V.ids.map(id => all.find(x => x.id === id)).filter(Boolean)); }
   const META = {
@@ -104,7 +110,7 @@ async function settings(view = "me") {
     ANTHROPIC_MODEL: ["Claude model","Used for thumbnails and everything else Claude does. The list is every model your Claude key can use. A larger model gives better results at a higher price. Remember to enter its rates under Reports."],
     DEEPSEEK_API_KEY: ["DeepSeek API key", "Optional. DeepSeek writes the commentary and reads transcripts, so Gemini's free limit lasts longer. Get one at platform.deepseek.com."],
     DEEPSEEK_MODEL: ["DeepSeek model", "deepseek-chat is the cheap, fast one."],
-    LLM_SPLIT: ["How to share the work", "Balanced: DeepSeek writes and reads, Gemini does titles and scoring. Each is the other's backup."],
+    LLM_SPLIT: ["AI quality", "Cheapest uses DeepSeek first, Best uses Gemini first, Balanced shares the work. Each is the other's backup."],
     GOOGLE_CLIENT_ID: ["Google client ID (YouTube sign-in)", "From Google Cloud Console -> APIs & Services -> Credentials -> OAuth client (Web application). Members use it to connect their channels."],
     GOOGLE_CLIENT_SECRET: ["Google client secret", ""],
     YT_DAILY_UPLOADS: ["YouTube uploads allowed per day", "100 by default (Google counts uploads on their own). Raise it only after Google approves more; see the Quotas page in Google Cloud Console."],
@@ -142,7 +148,7 @@ async function settings(view = "me") {
   const VOICE_OPTS = [["random", "Random: a different narrator for each video"]].concat(voices.map(v => [v.id, `${v.name} · ${v.locale.replace("en-", "")} · ${v.gender.toLowerCase()}`]));
   let cmods = []; if (isOwner) { try { cmods = (await api("/api/claude/models")).models; } catch (e) {} }
   const CM = cmods.map(m => [m.id, m.name === m.id ? m.id : `${m.name} (${m.id})`]);
-  const SELECTS = {TITLE_AI: [["auto", "Auto (the strongest writer you have a key for)"], ["claude", "Claude"], ["gemini", "Gemini"], ["deepseek", "DeepSeek"]], ANTHROPIC_TITLE_MODEL: [["", "Same as the Claude model above"]].concat(CM), THUMB_PROMPT_AI: [["on", "On (a new prompt for each thumbnail)"], ["off", "Off (the fixed template)"]], THUMB_FACE: [["on", "On (use the webcam face when the video has one)"], ["off", "Off (never)"]], THUMB_TEXT: [["flux", "FLUX writes the headline in the picture"], ["code", "The studio writes the headline on top"]], THUMB_REVIEW: [["off", "Off"], ["on", "On (Gemini checks each Best thumbnail once)"]], SOUND_PEAKS: [["on", "On (listen to the video)"], ["off", "Off (captions and replays only)"]], RESEARCH_PROVIDER: [["claude", "Claude (web search)"], ["gemini", "Gemini (Google Search)"], ["deepseek", "DeepSeek (needs a free Tavily or Brave search key)"]], ANTHROPIC_MODEL: [["", "Default (claude-sonnet-5-5)"]].concat(CM), ANTHROPIC_RESEARCH_MODEL: [["", "Same as the Claude model above"]].concat(CM), LLM_SPLIT: [["balanced", "Balanced (recommended)"], ["deepseek", "DeepSeek first for everything"], ["gemini", "Gemini first for everything"]], TTS_VOICE: VOICE_OPTS, SMTP_SECURITY: SECURITY, DEFAULT_AUDIO_MODE: AUDIO_OPTS, SAFE_MODE: [["on", "On (recommended)"], ["off", "Off"]], AI_THUMBNAILS: [["on", "On"], ["off", "Off"]], SAFETY_FINAL_AI: [["off", "Off (cheaper, recommended)"], ["on", "On (Gemini reviews it twice)"]], AI_IMAGE_PROVIDER: [["free", "Free service (no key)"], ["gemini", "Google Gemini (needs billing)"]]};
+  const SELECTS = {TITLE_AI: [["auto", "Auto (the strongest writer you have a key for)"], ["claude", "Claude"], ["gemini", "Gemini"], ["deepseek", "DeepSeek"]], ANTHROPIC_TITLE_MODEL: [["", "Same as the Claude model above"]].concat(CM), THUMB_PROMPT_AI: [["on", "On (a new prompt for each thumbnail)"], ["off", "Off (the fixed template)"]], THUMB_FACE: [["on", "On (use the webcam face when the video has one)"], ["off", "Off (never)"]], THUMB_TEXT: [["flux", "FLUX writes the headline in the picture"], ["code", "The studio writes the headline on top"]], THUMB_REVIEW: [["off", "Off"], ["on", "On (Gemini checks each Best thumbnail once)"]], SOUND_PEAKS: [["on", "On (listen to the video)"], ["off", "Off (captions and replays only)"]], RESEARCH_PROVIDER: [["claude", "Claude (web search)"], ["gemini", "Gemini (Google Search)"], ["deepseek", "DeepSeek (needs a free Tavily or Brave search key)"]], ANTHROPIC_MODEL: [["", "Default (claude-sonnet-5-5)"]].concat(CM), ANTHROPIC_RESEARCH_MODEL: [["", "Same as the Claude model above"]].concat(CM), LLM_SPLIT: [["deepseek", "Cheapest (DeepSeek first)"], ["balanced", "Balanced (recommended)"], ["gemini", "Best (Gemini first)"]], TTS_VOICE: VOICE_OPTS, SMTP_SECURITY: SECURITY, DEFAULT_AUDIO_MODE: AUDIO_OPTS, SAFE_MODE: [["on", "On (recommended)"], ["off", "Off"]], AI_THUMBNAILS: [["on", "On"], ["off", "Off"]], SAFETY_FINAL_AI: [["off", "Off (cheaper, recommended)"], ["on", "On (Gemini reviews it twice)"]], AI_IMAGE_PROVIDER: [["free", "Free service (no key)"], ["gemini", "Google Gemini (needs billing)"]]};
   const field = (k, v) => {
     const [label, help] = META[k] || [k, ""];
     if (SELECTS[k] && v.value && !SELECTS[k].some(o => o[0] === v.value)) SELECTS[k].push([v.value, v.value]);
@@ -152,19 +158,23 @@ async function settings(view = "me") {
     const chip = v.secret && v.set ? `<span class="keyhint st ok">Saved</span>` : "";
     return `<div><label>${label}${chip}</label>${input}${help ? `<div class="help">${help}</div>` : ""}</div>`;
   };
-  $("#main").innerHTML = `<h1>${V.title}</h1><p class="lede">${V.lede}</p>${V.tabs ? studioTabs(V.tabs, V.tabs === "ai" ? "keys" : "prices") : ""}
+  $("#main").innerHTML = `<h1>${V.title}</h1>${view === "me" ? `<p class="lede">${V.lede}</p>` : ""}${V.tabs ? studioTabs(V.tabs, V.tabs === "ai" ? "keys" : "prices") : ""}
     <div class="settings ${SECTIONS.length === 1 ? "solo" : ""}"><div class="stabs" id="stabs" ${SECTIONS.length === 1 ? "hidden" : ""}></div><div id="spanes"></div></div>`;
-  const want = location.hash.split("/")[2] || "";                  // #/setup/mail opens that section
-  const state = {tab: SECTIONS.some(x => x.id === want) ? want : V.first};
+  const TABS = TAB_GROUPS[view] || SECTIONS.map(s => ({id: s.id, title: s.title, icon: s.icon, ids: [s.id]}));
+  const want = ({trend: "mode", cc: "mode"})[location.hash.split("/")[2] || ""] || location.hash.split("/")[2] || "";      // #/setup/mail or #/settings/clip opens the tab that holds that section
+  const tabOf = id => (TABS.find(t => t.id === id || t.ids.includes(id)) || {}).id;
+  const state = {tab: tabOf(want) || TABS[0].id};
+  const inTab = id => (TABS.find(t => t.id === state.tab) || {ids: []}).ids.includes(id);
   const paintTabs = (s) => {
-    $("#stabs").innerHTML = SECTIONS.map(sec => {
-      const ok = sec.status ? sec.status.every(k => s[k] && (s[k].secret ? s[k].set : s[k].value)) : null;
-      return `<button data-t="${sec.id}" class="${state.tab === sec.id ? "on" : ""}">${svg(sec.icon)}<span>${sec.title}</span>` +
+    $("#stabs").innerHTML = TABS.map(t => {
+      const sec = t.ids.length === 1 ? SECTIONS.find(x => x.id === t.ids[0]) : null;
+      const ok = sec && sec.status ? sec.status.every(k => s[k] && (s[k].secret ? s[k].set : s[k].value)) : null;
+      return `<button data-t="${t.id}" class="${state.tab === t.id ? "on" : ""}">${svg(t.icon)}<span>${t.title}</span>` +
         (ok === null ? "" : `<span class="st ${ok ? "ok" : "warn"}">${ok ? "Ready" : "Set up"}</span>`) + `</button>`;
     }).join("");
     document.querySelectorAll("#stabs button").forEach(b => b.onclick = () => {
       state.tab = b.dataset.t; document.querySelectorAll("#stabs button").forEach(x => x.classList.toggle("on", x === b));
-      document.querySelectorAll(".spane").forEach(p => p.hidden = p.dataset.p !== state.tab);
+      document.querySelectorAll(".spane").forEach(p => p.hidden = !inTab(p.dataset.p));
     });
   };
   const saveAll = guard(async () => {
@@ -174,9 +184,9 @@ async function settings(view = "me") {
   const loadS = guard(async () => {
     const s = isOwner ? await api("/api/settings") : {};
     paintTabs(s);
-    $("#spanes").innerHTML = SECTIONS.map(sec => `<div class="card spane" data-p="${sec.id}" ${state.tab === sec.id ? "" : "hidden"}>
+    $("#spanes").innerHTML = SECTIONS.map(sec => `<div class="card spane" data-p="${sec.id}" ${inTab(sec.id) ? "" : "hidden"}>
       <h2>${svg(sec.icon).replace("<svg", '<svg width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:1.8"')}${sec.title}</h2><p class="secdesc">${sec.desc}</p>
-      ${sec.id === "audme" ? `<div id="audcfg" class="muted">Loading…</div>` : sec.id === "src" ? `<div id="srccfg" class="muted">Loading…</div>` : sec.id === "saver" ? `<div id="savercfg" class="muted">Loading…</div>` : sec.id === "growth" ? `<div id="growthcfg" class="muted">Loading…</div>` : sec.id === "trend" ? `<div id="trendcfg" class="muted">Loading…</div>` : sec.id === "pricing" ? `<div id="pricecfg" class="muted">Loading…</div>` : sec.id === "prefs" ? `<div id="prefscfg" class="muted">Loading…</div>` : sec.id === "yt" ? `<div id="ytcfg" class="muted">Loading…</div>` : sec.id === "ytx" ? `<div id="ytxcfg" class="muted">Loading…</div>` : sec.id === "tpl" ? `<div id="tplcfg" class="muted">Loading…</div>` : sec.id === "airoute" ? `<div id="airoutecfg" class="muted">Loading…</div>` : sec.id === "clip" ? `<div id="clipcfg" class="muted">Loading…</div>` : sec.keys ? `${GROUPS[sec.id] ? groupedFields(sec, s) : `<div class="fields">${sec.keys.filter(k => s[k]).map(k => field(k, s[k])).join("")}</div>`}
+      ${sec.id === "audme" ? `<div id="audcfg" class="muted">Loading…</div>` : sec.id === "src" ? `<div id="srccfg" class="muted">Loading…</div>` : sec.id === "saver" ? `<div id="savercfg" class="muted">Loading…</div>` : sec.id === "growth" ? `<div id="growthcfg" class="muted">Loading…</div>` : sec.id === "mode" ? `<div id="modecfg" class="muted">Loading…</div>` : sec.id === "pricing" ? `<div id="pricecfg" class="muted">Loading…</div>` : sec.id === "prefs" ? `<div id="prefscfg" class="muted">Loading…</div>` : sec.id === "yt" ? `<div id="ytcfg" class="muted">Loading…</div>` : sec.id === "ytx" ? `<div id="ytxcfg" class="muted">Loading…</div>` : sec.id === "tpl" ? `<div id="tplcfg" class="muted">Loading…</div>` : sec.id === "airoute" ? `<div id="airoutecfg" class="muted">Loading…</div>` : sec.id === "clip" ? `<div id="clipcfg" class="muted">Loading…</div>` : sec.keys ? `${GROUPS[sec.id] ? groupedFields(sec, s) : `<div class="fields">${sec.keys.filter(k => s[k]).map(k => field(k, s[k])).join("")}</div>`}
         <div class="savebar"><button class="pri" data-save>Save changes</button>${sec.id === "mail" ? `<button id="mt">Send test email</button><span class="muted" id="mres"></span>` : ""}
         <span class="muted">Stored in the local .env file.</span></div>`
       : `<div class="row"><input type="file" id="mf" accept=".mp3,.wav,.m4a,.ogg,.flac" class="grow"><button id="mu" class="pri">Upload track</button></div><div id="mlist" style="margin-top:14px"></div>`}
@@ -196,7 +206,7 @@ async function settings(view = "me") {
       try { const r = await api("/api/email/test", {method: "POST"}); $("#mres").innerHTML = `<span style="color:var(--ok)">✔</span> ${esc(r.message)}`; }
       catch (e) { $("#mres").innerHTML = `<span style="color:var(--bad)">✖</span> ${esc(e.message)}`; }
     });
-    loadClipCfg(); loadPrefs(); loadYt(); loadAud(); loadSrc(); loadSaver(); loadTrend(); loadGrowth();
+    loadClipCfg(); loadPrefs(); loadYt(); loadAud(); loadSrc(); loadSaver(); loadMode(); loadGrowth();
     if (isOwner && $("#bt_test")) {
       api("/api/thumb-best").then(st => { if (st.last_error && $("#bt_res")) $("#bt_res").innerHTML = `<span style="color:var(--bad)">✖ The last Best thumbnail fell back to Better: ${esc(st.last_error)}</span>`; else if (st.last_ok && $("#bt_res")) $("#bt_res").innerHTML = `<span style="color:var(--ok)">✔ The last Best thumbnail worked.</span>`; }).catch(() => {});
       $("#bt_test").onclick = guard(async () => {
@@ -343,6 +353,9 @@ async function settings(view = "me") {
   const loadYtx_status = r => { if (r.ok) { const chip = document.querySelector("#ytxcfg .st"); if (chip) { chip.className = "st ok"; chip.textContent = "Working"; } } };
   /* ---- Pricing & costs (owner): what the platforms charge you, what a token is worth, what members pay, and what a video earns */
   const PX_COST_KEYS = ["gemini_in_per_1m", "gemini_out_per_1m", "deepseek_in_per_1m", "deepseek_out_per_1m", "claude_in_per_1m", "claude_out_per_1m", "claude_search_usd", "image_gemini_usd", "image_free_usd", "image_flux_usd", "token_usd"];
+  const PX_MAIN = [["upload_short", "Uploading a Short"], ["upload_compilation", "Uploading a compilation"], ["hold_short", "Reserve when a Short starts (the unused part comes back)"], ["story_script", "Story video: writing the script"],
+                   ["story_scene_motion", "Story video: one scene with camera movement"], ["story_scene_video", "Story video: one scene made by AI video (costs real money)"], ["image_flux", "One finished thumbnail picture (Best level)"], ["signup_bonus", "Welcome gift for a new member (tokens)"]];
+  const PX_MAIN_KEYS = new Set(PX_MAIN.map(x => x[0]));
   const PX_PRICE_GROUPS = [
     ["AI text, per 1,000 AI tokens", [["gemini_per_1k", "Gemini (text and safety review)"], ["deepseek_per_1k", "DeepSeek (text)"], ["claude_per_1k", "Claude (titles)"]]],
     ["Thumbnail pictures, each", [["image_free", "Better level (free image service)"], ["image_flux", "Best level (FLUX; Gemini planning is charged on top)"], ["image_gemini", "Gemini picture (only if chosen as the Better image service)"]]],
@@ -392,7 +405,12 @@ async function settings(view = "me") {
       <div class="pxhelper"><b>Set the AI and picture prices from my costs</b><span class="muted">Price = what the platform charges × (1 + margin) ÷ what one token is worth. Uses how your AI tokens split between input and output
           (Gemini ${mixTxt("gemini")}, DeepSeek ${mixTxt("deepseek")}, Claude ${mixTxt("claude")}). Nothing is saved until you press Save.</span>
         <div class="row" style="gap:10px;margin-top:8px"><div class="pxf"><label>Margin on top, %</label><input id="px_margin" type="number" min="0" max="10000" step="10" value="100" style="max-width:140px"></div><button type="button" id="px_fill">Fill in the prices</button><span class="muted" id="px_fillmsg"></span></div></div>
-      ${PX_PRICE_GROUPS.map(([t, items], gi) => `<details class="fgrp" ${gi < 3 ? "open" : ""}><summary>${esc(t)}</summary><div class="fields">${items.map(([k, l]) => `<div><label>${esc(l)}</label><input data-pp="${k}" type="number" min="0" step="0.01" value="${fmt(o.pricing[k], 4)}"><div class="help" id="pph_${k}"></div></div>`).join("")}</div></details>`).join("")}
+      ${(() => {
+        const item = ([k, l]) => `<div><label>${esc(l)}</label><input data-pp="${k}" type="number" min="0" step="0.01" value="${fmt(o.pricing[k], 4)}"><div class="help" id="pph_${k}"></div></div>`;
+        const rest = PX_PRICE_GROUPS.map(([t, items]) => [t, items.filter(([k]) => !PX_MAIN_KEYS.has(k))]).filter(([t, items]) => items.length);
+        return `<div class="fields">${PX_MAIN.map(item).join("")}</div>
+          <details class="fgrp" style="margin-top:14px"><summary>All prices <span class="fgn">${rest.reduce((n, [, i]) => n + i.length, 0)} more</span></summary>${rest.map(([t, items]) => `<details class="fgrp"><summary>${esc(t)}</summary><div class="fields">${items.map(item).join("")}</div></details>`).join("")}</details>`;
+      })()}
       <h3 class="pxh"><span>4</span> What one video earns you</h3>
       <div class="pxpreview" id="px_prev"></div>
       <div class="savebar"><button class="pri" id="px_save">Save prices and costs</button><button type="button" id="px_reset">Undo my changes</button><span class="muted" id="px_msg"></span></div>`;
@@ -400,7 +418,7 @@ async function settings(view = "me") {
       let cur = null;
       [...box.children].forEach(k => {
         if (k.matches("h3.pxh")) {
-          cur = document.createElement("details"); cur.className = "fgrp fold"; cur.open = !/platforms charge/i.test(k.textContent);
+          cur = document.createElement("details"); cur.className = "fgrp fold"; cur.open = /members pay/i.test(k.textContent);
           const sm = document.createElement("summary"); sm.innerHTML = k.innerHTML; cur.append(sm); box.replaceChild(cur, k);
         } else if (k.classList.contains("savebar")) cur = null;        // the Save button always stays in view
         else if (cur) cur.append(k);
@@ -492,7 +510,7 @@ async function settings(view = "me") {
     const row = p => p.kind === "bool" ? `<div class="row" style="gap:14px;align-items:flex-start;margin:12px 0"><label class="switch"><input type="checkbox" data-g="${p.key}" ${p.value ? "checked" : ""}><span></span></label><div><b>${esc(p.label)}</b><div class="muted">${esc(p.help)}</div></div></div>`
       : p.kind === "choice" ? `<div style="margin:12px 0"><label>${esc(p.label)}</label><select data-g="${p.key}">${p.options.map(o => `<option value="${esc(o.id)}" ${o.id === p.value ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select><div class="muted">${esc(p.help)}</div></div>`
       : `<div style="margin:12px 0;max-width:260px"><label>${esc(p.label)}</label><input type="number" data-g="${p.key}" min="${p.min}" max="${p.max}" value="${p.value}"><div class="muted">${esc(p.help)}</div></div>`;
-    box.innerHTML = `<div class="audnote">Everything here is only about your own videos. Written permission from creators is kept in <a href="#/permissions">Creator permissions</a>.</div>${d.prefs.map(row).join("")}
+    box.innerHTML = `<div class="audnote">Everything here is only about your own videos.</div>${d.prefs.map(row).join("")}
       <div class="row" style="gap:12px;align-items:center"><button class="pri" id="g_save">Save</button><span class="muted" id="g_msg"></span></div>`;
     $("#g_save").onclick = guard(async () => {
       const body = {}; box.querySelectorAll("[data-g]").forEach(i => body[i.dataset.g] = i.type === "checkbox" ? i.checked : i.type === "number" ? +i.value : i.value);
@@ -520,18 +538,24 @@ async function settings(view = "me") {
     });
     loadSpikes();
   });
-  const loadTrend = guard(async () => {
-    const box = $("#trendcfg"); if (!box) return;
-    const d = await api("/api/trending");
+  /* ---- How to search: Normal, Trending or Creative Commons is ONE choice (the server keeps it as two switches, only one of them on) */
+  const loadMode = guard(async () => {
+    const box = $("#modecfg"); if (!box) return;
+    const [t, c] = await Promise.all([api("/api/trending"), api("/api/cc-mode")]);
     if (!box.isConnected) return;
     box.className = "";
-    if (!d.allowed) { box.innerHTML = `<div class="audnote">The owner has not switched Trending mode on for you yet. Ask the owner to allow it.</div>`; return; }
-    box.innerHTML = `<div class="audnote">With Trending mode the studio looks back two days, ranks Twitch and YouTube clips and videos by how fast they are growing (views per hour), takes the best live stream too, and an AI can read what is hot for the game. Everything else (safety check, credits, captions) stays the same. It costs <b>${d.price.short} tokens for a Short</b> and <b>${d.price.compilation} for a compilation</b>, charged only when the video is made.</div>
-      <div class="row" style="gap:14px;align-items:center;margin:14px 0"><label class="switch"><input type="checkbox" id="trend_on" ${d.on ? "checked" : ""}><span></span></label><b>Use Trending mode for my videos (Create page and scheduled videos)</b></div>
-      <div class="row" style="gap:12px;align-items:center"><button class="pri" id="trend_save">Save</button><span class="muted" id="trend_msg"></span></div>`;
-    box.querySelector("#trend_save").onclick = guard(async () => {
-      const r = await api("/api/trending", {method: "PUT", body: {on: box.querySelector("#trend_on").checked}});
-      toast(r.on ? "Trending mode is on" : "Trending mode is off"); box.querySelector("#trend_msg").textContent = r.on ? "On: new videos and scheduled videos use it" : "Off";
+    let mode = c.on ? "cc" : (t.allowed && t.on) ? "trending" : "normal";
+    const opts = [["normal", "Normal", "The newest and most viewed videos for the game."]]
+      .concat(t.allowed ? [["trending", "Trending", `Ranks clips and videos by how fast they are growing and takes the best live stream too. +${t.price.short} tokens for a Short and +${t.price.compilation} for a compilation, charged only when the video is made.`]] : [])
+      .concat([["cc", "Creative Commons", "Only YouTube videos whose creator licensed them Creative Commons (CC BY): anyone may reuse them if they credit the creator. Twitch clips, live streams and saved moments are left out, and the licence is written in the description. No extra cost. The licence covers the video, not music or footage inside it that belongs to someone else, so the safety check still runs. There are fewer of these videos, so a search may find less."]]);
+    box.innerHTML = `<div class="pkgrid auto" id="md_opts" role="radiogroup">${opts.map(([id, name, about]) => `<button type="button" class="pk ${id === mode ? "on" : ""}" data-mode="${id}" role="radio" aria-checked="${id === mode}"><b>${name}</b><span>${esc(about)}</span></button>`).join("")}</div>
+      ${t.allowed ? "" : `<div class="help" style="margin-top:8px">Trending mode is not switched on for you. Ask the owner if you want it.</div>`}
+      <div class="row" style="gap:12px;align-items:center;margin-top:14px"><button class="pri" id="md_save">Save</button><span class="muted" id="md_msg">${mode === "normal" ? "Normal search" : mode === "cc" ? "On: Creative Commons" : "On: Trending"}</span></div>`;
+    box.querySelectorAll("#md_opts button").forEach(b => b.onclick = () => { mode = b.dataset.mode; box.querySelectorAll("#md_opts button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); }); });
+    box.querySelector("#md_save").onclick = guard(async () => {
+      await api("/api/cc-mode", {method: "PUT", body: {on: mode === "cc"}});
+      if (t.allowed) await api("/api/trending", {method: "PUT", body: {on: mode === "trending"}});
+      toast("Saved"); box.querySelector("#md_msg").textContent = mode === "normal" ? "Normal search" : mode === "cc" ? "On: Creative Commons" : "On: Trending";
     });
   });
   const loadSaver = guard(async () => {

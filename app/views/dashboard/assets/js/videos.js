@@ -38,6 +38,7 @@ const openVideo = guard(async id => {
       ${v.upload_receipt ? `<tr><td>Upload to YouTube</td><td class="muted">1 upload</td><td style="text-align:right">${v.upload_receipt.tokens} tokens</td></tr>` : ""}
       <tr><td><b>Total</b></td><td></td><td style="text-align:right"><b>${Math.round(((v.cost_tokens || 0) + (v.upload_cost_tokens || 0)) * 100) / 100} tokens</b></td></tr></table>
       <p class="muted" style="margin:8px 0 0">${ME.role === "owner" ? "Record only: the owner is never charged." : `You paid ${(v.charged_tokens || 0) + (v.upload_charged || 0)} tokens for this video.`}</p></div>` : ""}
+    ${v.story ? `<div class="dsec"><h3>Story receipt</h3>${storyReceiptHtml(v.story)}</div>` : v.receipt && ME.role !== "owner" ? `<div class="dsec"><div class="rfbox" data-kind="video" data-ref="${v.id}"></div></div>` : ""}
     ${v.status === "rendered" && !v.youtube_id && !["queued", "uploading", "done"].includes(v.upload_status) ? `<div class="dsec"><h3>Audio</h3>
       <p class="muted" style="margin:2px 0 10px">Now: <b>${esc(AUDIO_LABEL[v.audio_mode] || v.audio_mode || "-")}</b>. You can change it until the video is on YouTube. The title, description and thumbnail stay as they are.</p>
       <select id="aud_mode"><option value="replace">AI commentary + music (original audio muted)</option><option value="bed">Original audio under music</option><option value="original">Original audio, untouched (high copyright-claim risk)</option></select>
@@ -54,6 +55,7 @@ const openVideo = guard(async id => {
       <div><label>Notes</label><input id="vn" value="${esc(v.notes || "")}"></div><p class="muted">Files: ${esc(v.video_path)}</p>
       <div class="dactions"><label style="margin:0"><input type="checkbox" id="rmf"> also delete the files</label><button class="dng" id="del">Delete video</button></div></details></div>`;
   $("#drawer").classList.add("open");
+  initRefundBoxes($("#drawerBody"));
   $("#x").onclick = closeDrawer;
   if ($("#aud_mode")) {
     $("#aud_mode").value = v.audio_mode || "replace";

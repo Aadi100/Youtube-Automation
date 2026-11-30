@@ -2,26 +2,28 @@
 "use strict";
 /* ------------------------------------------------------------ create */
 async function create() {
-  $("#main").innerHTML = `<h1>Make a video</h1>
+  $("#main").innerHTML = `<h1>Create</h1>${createTabs("clips")}
   <div class="crt">
    <div class="crt-main">
     <section class="card crt-sec"><div class="crt-h"><span class="crt-n">1</span><div><h2>What are you making?</h2><p>Pick the kind of video.</p></div></div>
       <div class="choices crt-kind" id="kind"><button class="choice on" data-v="auto-short"><span class="kart">${edIcon("phone")}</span><b>Short</b><span class="kd">Under 60 seconds, vertical 9:16. Fast and easy to make.</span></button>
         <button class="choice" data-v="auto-compilation"><span class="kart">${edIcon("film")}</span><b>Compilation</b><span class="kd">An 8–10 minute video joined from about 14 clips.</span></button></div></section>
-    <section class="card crt-sec"><div class="crt-h"><span class="crt-n">2</span><div><h2>Where should the clips come from?</h2><p>Search by game, or take clips from one creator.</p></div>
+    <section class="card crt-sec"><div class="crt-h"><span class="crt-n">2</span><div><h2>Which game?</h2><p>Used to find the clips, and for the title and thumbnail. <a href="#/games">Edit games</a></p></div></div>
+      <div class="pkchips" id="pk_game"></div></section>
+    <details class="card crt-more" id="crt_more"><summary><b>More options</b><span class="muted">where the clips come from, kind of moment, voice, what happens after, do it yourself</span></summary>
+    <section class="crt-sub"><div class="crt-h"><div><h2>Where should the clips come from?</h2><p>Search by game, or take clips from one creator.</p></div>
         <div class="seg crt-seg" id="srcmode" style="margin-left:auto"><button class="on" data-m="game" type="button">By game</button><button data-m="creator" type="button">One creator</button></div></div>
-      <div id="pn_game"><label class="crt-l">Game</label><div class="pkchips" id="pk_game"></div>
-        <label class="crt-l" id="l_source">Look for clips on</label><div class="pkgrid" id="pk_source"></div>
-        <div id="trend_box" hidden><label class="crt-l">Trending mode</label>
-          <label class="row" style="gap:12px;align-items:center;cursor:pointer"><span class="switch"><input type="checkbox" id="d_trend"><span></span></span><b>Look at what is trending for this game first</b><span class="muted" id="trend_price"></span></label>
-          <div class="help" style="margin-top:6px">The studio looks back two days, ranks Twitch and YouTube clips and videos by how fast they are growing (views per hour) and takes the best live stream too, then clips from the fastest risers. An AI can also read what is hot for the game. The fee is charged only when the video is made.</div></div></div>
+      <div id="pn_game"><label class="crt-l" id="l_source">Look for clips on</label><div class="pkgrid" id="pk_source"></div>
+        <div id="mode_box"><label class="crt-l">How to search</label>
+          <div class="pkbar" id="pk_mode" role="radiogroup"><button type="button" class="pkc on" data-mode="normal" role="radio">Normal</button><button type="button" class="pkc" data-mode="trending" id="mode_trend" role="radio">Trending</button><button type="button" class="pkc" data-mode="cc" role="radio">Creative Commons</button></div>
+          <div class="help keep" id="mode_help" style="margin-top:6px"></div>
+          <div hidden><div id="trend_box" hidden><input type="checkbox" id="d_trend"><span id="trend_price"></span></div><input type="checkbox" id="d_cc"></div></div></div>
       <div id="pn_creator" hidden><div id="creatorbox"><label class="crt-l" style="margin-top:0">Creator</label>
         <div class="edsearch"><div class="pkmini" id="cr_tiles"></div><input id="cr_name" class="grow" autocomplete="off" placeholder="Name, or a link to their channel"><button id="cr_check" type="button" class="edgo" title="Check who this is">→</button></div>
         <div class="row" style="margin-top:10px"><button id="cr_save" type="button">Save to my list</button><span class="muted" id="cr_info" style="flex:1;min-width:200px">Only this creator's own recent clips or videos are used. The creator is credited, the clip is yours alone, and it still goes through the safety check.</span></div>
         <div class="pkchips" id="cr_saved" style="margin:10px 0 0"></div>
-        <div class="help" style="margin-top:12px">The game you pick under “By game” is used for the title and thumbnail. With Auto and a Twitch creator, it is taken from the clip itself.</div></div></div>
-    </section>
-    <section class="card crt-sec"><div class="crt-h"><span class="crt-n">3</span><div><h2>What kind of moment?</h2><p>Say exactly what you want this time, or leave it on any moment.</p></div></div>
+        <div class="help" style="margin-top:12px">The game you pick under “By game” is used for the title and thumbnail. With Auto and a Twitch creator, it is taken from the clip itself.</div></div></div></section>
+    <section class="crt-sub"><div class="crt-h"><div><h2>What kind of moment?</h2><p>Say exactly what you want this time, or leave it on any moment.</p></div></div>
       <div class="pkchips" id="pk_want"></div>
       <div class="help" id="want_desc" style="margin-top:8px"></div>
       <label class="crt-l">Or say it in your own words (optional)</label>
@@ -30,11 +32,11 @@ async function create() {
         <div class="seg crt-seg" id="want_strict"><button class="on" data-s="1" type="button">Only this</button><button data-s="0" type="button">Prefer this</button></div>
         <div class="help" id="want_help" style="margin-top:8px"></div></div>
     </section>
-    <section class="card crt-sec"><div class="crt-h"><span class="crt-n">4</span><div><h2>Voice and sound</h2><p>Who talks, and what happens to the creator's own audio.</p></div></div>
+    <section class="crt-sub"><div class="crt-h"><div><h2>Voice and sound</h2><p>Who talks, and what happens to the creator's own audio.</p></div></div>
       <label class="crt-l" style="margin-top:0">Narrator</label><div class="row"><div style="flex:1;min-width:220px"><select id="voice"><option value="default">Use my default (Settings)</option><option value="random">Random for this video</option></select></div><button type="button" id="v_listen">${edIcon("speaker")}<span>Listen</span></button></div>
       <label class="crt-l">Original audio</label><div class="pkgrid" id="pk_audio"></div></section>
-    <section class="card crt-sec"><div class="crt-h"><span class="crt-n">5</span><div><h2>After it is made</h2><p>Upload it by itself, or check it first.</p></div></div><div class="pkgrid" id="pk_after"></div></section>
-    <section class="card crt-sec"><div class="crt-h"><span class="crt-n">6</span><div><h2>More control</h2><p>Do parts yourself to save tokens, or fine-tune the run.</p></div></div><details class="more" id="diybox" hidden><summary>Do it yourself · save tokens</summary>
+    <section class="crt-sub"><div class="crt-h"><div><h2>After it is made</h2><p>Upload it by itself, or check it first.</p></div></div><div class="pkgrid" id="pk_after"></div></section>
+    <section class="crt-sub"><div class="crt-h"><div><h2>More control</h2><p>Do parts yourself to save tokens, or fine-tune the run.</p></div></div><details class="more" id="diybox" hidden><summary>Do it yourself · save tokens</summary>
         <p class="muted" style="margin:6px 0 4px">Whatever the AI does not do is not charged. The content-safety check always runs and cannot be skipped.</p>
         <div id="diy_ai"><label>Which AI writes the text</label><select id="ai_text"><option value="">Balanced (default)</option><option value="budget">${ME.role === "owner" ? "Budget: DeepSeek first (cheapest)" : "Budget (cheapest)"}</option><option value="quality">${ME.role === "owner" ? "Quality: Gemini first" : "Quality (best writing)"}</option><option value="off">No AI text: I write everything</option></select></div>
         <div id="diy_meta"><label>Title and description</label><select id="d_title"><option value="ai">AI writes them</option><option value="mine">I write them</option></select>
@@ -46,12 +48,13 @@ async function create() {
           <textarea id="own_comm" maxlength="1200" hidden style="min-height:70px" placeholder="Your commentary: about 2 words per second of the clip. Needs the audio mode 'Replace'."></textarea></div>
         <div id="diy_src"><label>The clip</label><select id="d_src"><option value="auto">Find it for me</option><option value="mine">I pick a YouTube clip</option></select>
           <div id="d_src_box" hidden><input id="own_url" placeholder="https://www.youtube.com/watch?v=..."><div class="row"><input id="own_start" type="number" min="0" placeholder="Start (seconds)"><input id="own_end" type="number" min="0" placeholder="End (seconds)"></div>
-            <p class="muted" style="margin:4px 0 0">15 to 58 seconds. The creator is credited, the clip must be unique to you, and it still goes through the safety check.</p></div></div></details><details class="more"><summary>More options</summary>
+            <p class="muted" style="margin:4px 0 0">15 to 58 seconds. The creator is credited, the clip must be unique to you, and it still goes through the safety check.</p></div></div></details><details class="more"><summary>Time and layout</summary>
         <div><label>Look back (hours)</label><input id="hours" type="number" min="1" max="168" value="24"></div>
         <div id="shortOpts"><label>Layout</label><select id="layout"><option value="blur">Blurred background</option><option value="split">Facecam on top + gameplay</option></select></div>
         <div id="compOpts" hidden><label>Clips to download</label><input id="count" type="number" min="1" max="40" value="14">
           <label>Target length (minutes)</label><input id="target" type="number" min="1" max="30" step="0.5" value="8">
           <label>Title (optional)</label><input id="title" placeholder="blank = '&lt;game&gt; Best Streamer Moments'"></div></details></section>
+    </details>
     <div hidden id="pkdata"><select id="game"><option value="auto">Auto: take turns across all enabled games</option></select><select id="source"><option value="all">Everything (clips + live streams)</option><option value="both">Twitch + YouTube clips and videos</option><option value="live">Live streams only</option><option value="twitch">Twitch clips only</option><option value="youtube">YouTube only</option></select><select id="audio"><option value="default">Use my default (Settings)</option><option value="replace">Replace: AI commentary + music, original muted (safest)</option><option value="bed">Bed: original ducked under music</option><option value="original">Original: untouched (high claim risk)</option></select><select id="after"><option value="">Use my setting (Settings)</option><option value="auto">Upload it automatically as Unlisted</option><option value="hold">Wait for me: I check it and choose the audio before it goes to YouTube</option></select><select id="cr_plat"><option value="twitch">Twitch</option><option value="youtube">YouTube</option></select></div>
    </div>
    <aside class="crt-side">
@@ -141,6 +144,22 @@ async function create() {
     $("#costhint").textContent = TOK.owner ? "Free for the owner (the usage is still recorded)." :
       `You pay only for what the video really uses (AI, images …).${est} ${n} tokens are reserved now and the unused part comes back; a failed video costs nothing. You have ${TOK.balance}.`;
   };
+  /* How to search: Normal, Trending or Creative Commons is ONE choice. It sets the two switches the request code already reads (kept hidden). */
+  const MODE_HELP = {normal: "The newest and most viewed videos for the game.", trending: "Ranks clips and videos by how fast they are growing and takes the best live stream too. Charged only when the video is made.",
+                     cc: "Only YouTube videos whose creator licensed them Creative Commons (CC BY). Twitch clips and live streams are left out. The licence is written in the description. No extra cost."};
+  const setMode = m => {
+    if ($("#d_trend")) $("#d_trend").checked = m === "trending"; if ($("#d_cc")) $("#d_cc").checked = m === "cc";
+    document.querySelectorAll("#pk_mode button").forEach(b => { const on = b.dataset.mode === m; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    $("#mode_help").textContent = MODE_HELP[m] + (m === "trending" && $("#trend_price").textContent ? ` (${$("#trend_price").textContent})` : "");
+    if ($("#d_trend")) $("#d_trend").dispatchEvent(new Event("change"));
+    if (typeof showCost === "function") showCost();
+  };
+  const syncMode = d => {
+    const trendOk = !$("#trend_box").hidden;
+    if ($("#mode_trend")) $("#mode_trend").hidden = !trendOk;
+    setMode($("#d_cc").checked ? "cc" : (trendOk && $("#d_trend").checked) ? "trending" : "normal");
+  };
+  document.querySelectorAll("#pk_mode button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
   let kind = "auto-short";
   const diyShow = () => {
     $("#diy_comm").hidden = kind !== "auto-short"; $("#diy_src").hidden = kind !== "auto-short";
@@ -154,11 +173,13 @@ async function create() {
     ["diy_ai", "diy_meta", "diy_thumb", "diy_comm", "diy_src"].forEach(id => { if ($("#" + id) && $("#" + id).dataset.off) $("#" + id).remove(); });
     if ($("#diybox")) $("#diybox").hidden = !shown.length;
     if ($("#srcmode")) $("#srcmode").hidden = !(all || f.pick_creator);
+    if ($("#d_cc")) { $("#d_cc").checked = !!(d.cc && d.cc.default); }          // Creative Commons mode: the account's default
     if ($("#trend_box")) {                                // Trending mode: only where the owner allowed it
       const tr = d.trending || {}; $("#trend_box").hidden = !tr.allowed; $("#d_trend").checked = !!(tr.allowed && tr.default);
       $("#trend_price").textContent = tr.allowed ? `+${d.estimate.trend.short} tokens for a Short, +${d.estimate.trend.compilation} for a compilation` : "";
       $("#d_trend").addEventListener("change", () => showCost());
     }
+    syncMode(d);
     ["ai_text", "d_title", "d_thumb", "d_pics", "d_tier", "d_comm", "d_src", "audio", "source"].forEach(id => { if ($("#" + id)) $("#" + id).addEventListener("change", () => { diyShow(); showCost(); }); });
     const tierSel = $("#d_tier");
     if (tierSel && d.tiers) {
@@ -187,6 +208,7 @@ async function create() {
     if ($("#d_pics") && $("#d_pics").value && $("#d_thumb").value !== "frame") body.thumb_pictures = $("#d_pics").value;
     if ($("#d_tier") && $("#d_tier").value && $("#d_thumb").value !== "frame") body.thumb_tier = $("#d_tier").value;
     if ($("#d_trend") && $("#d_trend").checked && !$("#trend_box").hidden && !$("#pn_game").hidden) body.trending = true;
+    if ($("#d_cc") && $("#d_cc").checked && !$("#pn_game").hidden) body.cc = true;
     if (kind === "auto-short") {
       if ($("#d_comm") && $("#d_comm").value === "mine") { if (!$("#own_comm").value.trim()) throw new Error("Write your commentary, or choose 'AI writes it'."); diy.own_commentary = $("#own_comm").value; }
       if ($("#d_src") && $("#d_src").value === "mine") { if (!$("#own_url").value.trim()) throw new Error("Paste the YouTube link, or choose 'Find it for me'."); Object.assign(diy, {own_url: $("#own_url").value.trim(), own_start: +$("#own_start").value, own_end: +$("#own_end").value}); }

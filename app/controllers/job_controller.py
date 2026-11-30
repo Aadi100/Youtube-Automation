@@ -21,7 +21,8 @@ def h_diy(h):
     from app.services import thumbnail_service
     h.send_json(200, {**diy_service.options_for(h.is_owner()), "want_kinds": clipcfg.want_options(), "pictures": thumbnail_service.get_brand(h.uid)["pictures"], "tiers": thumbnail_service.tier_options(h.is_owner()),
                       "tier": thumbnail_service.get_brand(h.uid)["tier"],
-                      "trending": {"allowed": diy_service.trending_allowed(h.is_owner()), "default": clipcfg.trending_on(h.uid)}})
+                      "trending": {"allowed": diy_service.trending_allowed(h.is_owner()), "default": clipcfg.trending_on(h.uid)},
+                      "cc": {"default": clipcfg.cc_on(h.uid)}})
 
 
 def h_creator_check(h):
@@ -123,6 +124,10 @@ def _check_params(d: dict, uid=None, owner: bool = False) -> tuple:
         if not diy_service.trending_allowed(owner):
             raise ValueError("Trending mode is not switched on for you. Ask the owner.")
         params["trending"] = True
+    if d.get("cc"):                                       # Creative Commons mode: only YouTube videos licensed CC BY (no fee, no owner switch needed)
+        if str(d.get("source") or "all") in ("twitch", "live"):
+            raise ValueError("Creative Commons mode only uses YouTube videos. Choose YouTube or Everything, or switch the mode off.")
+        params["cc"] = True
     if d.get("thumb_tier"):                               # the thumbnail level for this video: better | best
         from app.services import thumbnail_service
         thumbnail_service.check_tier(str(d["thumb_tier"]), owner)

@@ -15,10 +15,12 @@ async function storyRules(rb) {
 }
 
 async function users() {
-  $("#main").innerHTML = `<h1>Members</h1><div id="u_wait"></div>
+  $("#main").innerHTML = `<h1>Members</h1>${membersTabs("people")}<div id="u_wait"></div>
     <div class="toolbar"><input type="search" id="usearch" placeholder="Search name or email" style="max-width:280px"><span class="grow"></span><label style="margin:0">New sign-ups</label><select id="smode"><option value="approval">Need my approval</option><option value="open">Open: active at once</option><option value="closed">Closed: nobody can sign up</option></select></div>
-    <div class="cols2" style="margin-bottom:18px"><section class="card" id="udiy"></section><section class="card"><div class="sechead"><h2>Story video limits</h2></div><div id="storyrules" class="muted">Loading…</div></section></div>
+    <details class="card crt-more" style="margin-bottom:18px"><summary><b>Limits and rules</b><span class="muted">what members may do themselves, story video limits</span></summary>
+      <div class="cols2" style="padding:18px 20px"><section id="udiy"></section><section><div class="sechead"><h2>Story video limits</h2></div><div id="storyrules" class="muted">Loading…</div></section></div></details>
     <div class="card" id="ulist"></div><div class="row" id="upager" style="margin-top:14px;justify-content:center"></div>`;
+  api("/api/admin/refunds?status=pending").then(d => { if (d.waiting && $("#rf_tab")) $("#rf_tab").innerHTML = `Refund requests <i>${d.waiting}</i>`; }).catch(() => {});
   storyRules($("#storyrules")).catch(e => { $("#storyrules").textContent = e.message; });
   let page = 1;
   const load = guard(async () => {

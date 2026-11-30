@@ -5,8 +5,8 @@ YouTube makes the real decision, and the member always has the last word.
 
 What raises the risk:   the original sound is kept untouched, there is no commentary or other work of your own on top, the whole video is one other person's clip,
                         the source clip is very popular (a big creator's work is watched and claimed more).
-What lowers it:         your own commentary, captions, text, music, zoom, speed changes, pictures on top, several different clips, and above all a creator's
-                        written permission (the Permission tracker).
+What lowers it:         your own commentary, captions, text, music, zoom, speed changes, pictures on top, several different clips, and a Creative Commons
+                        (CC BY) licence on the source video.
 """
 from typing import Dict, List, Optional
 
@@ -30,15 +30,9 @@ def edit_summary(data: Dict) -> Dict:
             "quieter": any(float(c.get("volume", 1)) < 0.8 for c in clips)}
 
 
-def _keys(credit: Dict) -> List[str]:
-    from app.services import permission_service
-    return permission_service.keys_for(credit.get("platform"), credit.get("creator"), credit.get("channel_url"))
-
-
-def assess(video: Dict, permitted: Optional[Dict] = None) -> Dict:
+def assess(video: Dict) -> Dict:
     """{"score", "level", "reasons": [{"code", "points", "text", "fix"}], "good": [text, ...]} for one video record.
-    `permitted` = {creator key: permission} of the member (see permission_service.allowed_map); None means "nobody has given permission"."""
-    permitted = permitted or {}
+"""
     credits = [c for c in (video.get("credits") or []) if c and (c.get("creator") or c.get("video_url"))]
     reasons: List[Dict] = []
     good: List[str] = []
@@ -83,17 +77,17 @@ def assess(video: Dict, permitted: Optional[Dict] = None) -> Dict:
 
     top = max((int(c.get("views") or 0) for c in credits), default=0)
     if top >= VERY_POPULAR:
-        bad("very_popular", 20, f"The source clip is very popular ({top:,} views). Big creators' clips are watched and claimed more often.", "Prefer smaller clips, or get the creator's permission and write it in the Permission tracker.")
+        bad("very_popular", 20, f"The source clip is very popular ({top:,} views). Big creators' clips are watched and claimed more often.", "Prefer smaller clips, or choose Creative Commons videos.")
     elif top >= POPULAR:
-        bad("popular", 10, f"The source clip is popular ({top:,} views).", "Add more of your own on top, or ask the creator for permission.")
+        bad("popular", 10, f"The source clip is popular ({top:,} views).", "Add more of your own on top, or choose Creative Commons videos.")
 
-    allowed = [c for c in credits if any(k in permitted for k in _keys(c))]
-    if allowed and len(allowed) == len(credits):
-        score -= 30
-        good.append("You have written permission from " + ", ".join(sorted({str(c.get('creator')) for c in allowed})[:3]) + ".")
-    elif allowed:
+    cc = [c for c in credits if c.get("license") == "cc-by"]                       # Creative Commons mode: the creator licensed the video for reuse (with credit)
+    if cc and len(cc) == len(credits):
+        score -= 20
+        good.append("Creative Commons: the creator licensed the video for reuse (CC BY) and the description credits them. The video can still contain someone else's music or footage.")
+    elif cc:
         score -= 12
-        good.append("You have permission from some of the creators (" + ", ".join(sorted({str(c.get('creator')) for c in allowed})[:3]) + ").")
+        good.append("Some of the videos are licensed Creative Commons (CC BY) and are credited.")
 
     score = max(0, min(100, score + sum(r["points"] for r in reasons)))
     return {"score": score, "level": level_of(score), "reasons": sorted(reasons, key=lambda r: -r["points"]), "good": good}

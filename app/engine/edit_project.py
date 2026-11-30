@@ -206,6 +206,9 @@ def clean(data, infos: Dict[str, Dict], music_ok: Optional[Callable[[str], bool]
     st = data.get("story") if isinstance(data.get("story"), dict) else None
     if st:                                       # made by the Story videos feature: the finished video is marked as AI-made (and as realistic, which YouTube wants labelled)
         out["story"] = {"synthetic": bool(st.get("synthetic", True)), "realistic": bool(st.get("realistic"))}
+        jid = str(st.get("job_id") or "")
+        if re.fullmatch(r"[0-9a-f]{24}", jid):
+            out["story"]["job_id"] = jid
     if total_seconds(out) > editor.MAX_OUTPUT_SECONDS:
         raise ValueError(f"A finished video can be up to {editor.MAX_OUTPUT_SECONDS // 60} minutes. Shorten some clips.")
     return out

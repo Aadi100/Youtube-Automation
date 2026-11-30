@@ -1,10 +1,36 @@
 /* Story videos: pick what is trending, get an idea (or write your own story), check the script, choose how the scenes move, and the studio makes the scenes and puts them in a project in the editor. */
 "use strict";
+function seriesReceipt(j) {
+  const r = j.series_receipt; if (!r) return "";
+  if (r.finished < r.parts) return `<div class="muted" style="margin-top:10px">Receipt for the whole story: ${r.finished} of ${r.parts} parts are finished.</div>`;
+  const n = x => (Math.round(x * 100) / 100).toString();
+  return `<div class="strcpt"><b>Receipt for the whole story (${r.parts} parts)</b><table>${(r.lines || []).map(l => `<tr><td>${esc(l.label)}</td><td class="muted">${l.qty.toLocaleString()} ${esc(l.unit)}</td><td>${n(l.tokens)}</td></tr>`).join("")}
+    ${r.discount_tokens ? `<tr><td colspan="2">Parts discount</td><td>-${n(r.discount_tokens)}</td></tr>` : ""}
+    <tr class="sep"><td colspan="2">Held when you started</td><td>${r.held}</td></tr><tr><td colspan="2"><b>Used</b></td><td><b>${r.used}</b></td></tr><tr><td colspan="2">Given back</td><td>${r.returned}</td></tr>${r.later ? `<tr><td colspan="2">Scenes made again (paid later)</td><td>${n(r.later)}</td></tr>` : ""}</table></div>`;
+}
+function receipt(j) {
+  const r = j.receipt;
+  if (!["done", "error", "cancelled"].includes(j.status)) return "";
+  if (!r) return `<div class="strcpt"><b>Receipt</b><div class="muted">This story was made before itemised receipts existed.</div><table><tr><td><b>Tokens used</b></td><td>${j.charged || 0}</td></tr></table></div>`;
+  const n = x => (Math.round(x * 100) / 100).toString();
+  return `<div class="strcpt"><b>Receipt</b>${r.free ? `<div class="muted">Free for the owner (the usage is still recorded).</div>` : ""}<table>${(r.lines || []).map(l => `<tr><td>${esc(l.label)}</td><td class="muted">${l.qty.toLocaleString()} ${esc(l.unit)}</td><td>${n(l.tokens)}</td></tr>`).join("")}
+    ${r.discount ? `<tr><td colspan="2">Parts discount (${r.discount}%)</td><td>-${n(r.discount_tokens)}</td></tr>` : ""}
+    <tr class="sep"><td colspan="2">Held when you started</td><td>${r.held}</td></tr>
+    <tr><td colspan="2"><b>Used</b></td><td><b>${r.used}</b></td></tr>
+    <tr><td colspan="2">Given back</td><td>${r.returned}</td></tr>${r.extra ? `<tr><td colspan="2">Taken in addition</td><td>${r.extra}</td></tr>` : ""}${r.later ? `<tr><td colspan="2">Scenes made again (paid when you pressed the button)</td><td>${n(r.later)}</td></tr>` : ""}</table>${j.status !== "done" ? `<div class="muted">Nothing was charged for this story.</div>` : ""}</div>`;
+}
+
+/* The receipt of a story, with the refund box under it (not for the owner, who is never charged). Used on the Story page and in My videos. */
+function storyReceiptHtml(j) {
+  const box = j && j.status === "done" && j.id && ME.role !== "owner" ? `<div class="rfbox" data-kind="story" data-ref="${j.id}"></div>` : "";
+  return receipt(j) + seriesReceipt(j) + box;
+}
+
 async function stories() {
   const opt = await api("/api/stories/options");
   let genre = null, idea = null, script = null, scripts = [], part = 0, trendData = null, pollT = null;
   const CAMS = ["slow push in", "slow pull back", "pan left", "pan right", "static with gentle movement", "slow tilt up", "handheld", "push in left", "push in right"];
-  $("#main").innerHTML = `<h1>Story videos</h1>
+  $("#main").innerHTML = `<h1>Create</h1>${createTabs("story")}
     <div class="card stp" id="st1"><h2><span class="no">1</span> What is trending</h2><p class="muted" style="margin:-4px 0 10px">The studio looks at the Shorts that grew fastest this week and ranks the kinds of stories. It only learns what works. Your story is always new.</p><div id="st_trend" class="muted">Loading…</div></div>
     <div class="card stp" id="st2"><h2><span class="no">2</span> Your story</h2>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button id="st_ideas">Get story ideas</button><span class="muted" id="st_gname"></span></div><div id="st_ideaslist" class="stideas"></div>
@@ -107,33 +133,15 @@ async function stories() {
       ${act ? `<button id="stj_cancel">Cancel</button>` : j.status === "done" ? `<a class="btn pri" href="#/projects/${j.result.project_id}">Open it in Edit projects</a>` : ""}</div>
       ${act ? `<div class="pgx-bar" style="margin-top:10px"><i style="width:${j.pct}%"></i></div>` : ""}
       <div class="stthumbs">${(j.scenes || []).map(s => `<div class="stth ${s.status}" title="${esc(s.note || "")}">${s.status === "done" || ["running"].includes(j.status) && s.status !== "waiting" ? `<img alt="" src="/api/stories/${j.id}/frame/${s.n}?t=${Date.now() % 100000}" onerror="this.style.display='none'">` : ""}<span>${s.n}</span>${s.kind ? `<i>${s.kind === "video" ? "AI video" : "camera"}</i>` : ""}${j.status === "done" && (s.kind === "motion" || s.kind === "video") ? `<button class="stredo" data-redo="${s.n}" data-kind="${s.kind}" title="${s.kind === "video" ? "Make this AI video scene again (costs the same as the first time, takes a few minutes)" : "Make this picture again (costs a few tokens)"}">↻</button>` : ""}</div>`).join("")}</div>
-      ${receipt(j)}${seriesReceipt(j)}
+      ${storyReceiptHtml(j)}
       ${j.status === "done" ? `<p class="muted" style="margin:10px 0 0">${j.result.video_scenes} scene${j.result.video_scenes === 1 ? "" : "s"} with AI video, ${j.result.motion_scenes} with camera movement. You paid ${j.charged || 0} token${j.charged === 1 ? "" : "s"}. ${j.result.render_id ? "The video is being made now (see My videos)." : "Change anything you like in the editor, then press Make video."}${j.result.realistic ? " The look is realistic, so the upload will tick YouTube's AI label." : ""}</p>` : ""}</div>`;
     box.querySelectorAll("[data-redo]").forEach(b => b.onclick = guard(async () => {
       if (!confirm(b.dataset.kind === "video" ? "Make this AI video scene again? A new picture is drawn and the AI makes the video again. It takes a few minutes and costs the same as the first time. If it fails you pay nothing." : "Make this picture again? A new picture is drawn and the narration is recorded again. This costs tokens (see the price in your estimate); if it fails you pay nothing.")) return;
       b.disabled = true; b.textContent = "…";
       try { const r = await api(`/api/stories/${j.id}/scenes/${b.dataset.redo}/redo`, {method: "POST"}); toast("The picture was made again"); drawRun(r); } finally { b.disabled = false; }
     }));
+    initRefundBoxes(box);
     if ($("#stj_cancel")) $("#stj_cancel").onclick = guard(async () => { await api(`/api/stories/${j.id}/cancel`, {method: "POST"}); poll(j.id); });
-  }
-  function seriesReceipt(j) {
-    const r = j.series_receipt; if (!r) return "";
-    if (r.finished < r.parts) return `<div class="muted" style="margin-top:10px">Receipt for the whole story: ${r.finished} of ${r.parts} parts are finished.</div>`;
-    const n = x => (Math.round(x * 100) / 100).toString();
-    return `<div class="strcpt"><b>Receipt for the whole story (${r.parts} parts)</b><table>${(r.lines || []).map(l => `<tr><td>${esc(l.label)}</td><td class="muted">${l.qty.toLocaleString()} ${esc(l.unit)}</td><td>${n(l.tokens)}</td></tr>`).join("")}
-      ${r.discount_tokens ? `<tr><td colspan="2">Parts discount</td><td>-${n(r.discount_tokens)}</td></tr>` : ""}
-      <tr class="sep"><td colspan="2">Held when you started</td><td>${r.held}</td></tr><tr><td colspan="2"><b>Used</b></td><td><b>${r.used}</b></td></tr><tr><td colspan="2">Given back</td><td>${r.returned}</td></tr>${r.later ? `<tr><td colspan="2">Scenes made again (paid later)</td><td>${n(r.later)}</td></tr>` : ""}</table></div>`;
-  }
-  function receipt(j) {
-    const r = j.receipt;
-    if (!["done", "error", "cancelled"].includes(j.status)) return "";
-    if (!r) return `<div class="strcpt"><b>Receipt</b><div class="muted">This story was made before itemised receipts existed.</div><table><tr><td><b>Tokens used</b></td><td>${j.charged || 0}</td></tr></table></div>`;
-    const n = x => (Math.round(x * 100) / 100).toString();
-    return `<div class="strcpt"><b>Receipt</b>${r.free ? `<div class="muted">Free for the owner (the usage is still recorded).</div>` : ""}<table>${(r.lines || []).map(l => `<tr><td>${esc(l.label)}</td><td class="muted">${l.qty.toLocaleString()} ${esc(l.unit)}</td><td>${n(l.tokens)}</td></tr>`).join("")}
-      ${r.discount ? `<tr><td colspan="2">Parts discount (${r.discount}%)</td><td>-${n(r.discount_tokens)}</td></tr>` : ""}
-      <tr class="sep"><td colspan="2">Held when you started</td><td>${r.held}</td></tr>
-      <tr><td colspan="2"><b>Used</b></td><td><b>${r.used}</b></td></tr>
-      <tr><td colspan="2">Given back</td><td>${r.returned}</td></tr>${r.extra ? `<tr><td colspan="2">Taken in addition</td><td>${r.extra}</td></tr>` : ""}${r.later ? `<tr><td colspan="2">Scenes made again (paid when you pressed the button)</td><td>${n(r.later)}</td></tr>` : ""}</table>${j.status !== "done" ? `<div class="muted">Nothing was charged for this story.</div>` : ""}</div>`;
   }
   const stopPoll = () => { if (pollT) clearInterval(pollT); pollT = null; };
   async function poll(id) { try { const j = await api(`/api/stories/${id}`); drawRun(j); if (!["queued", "running"].includes(j.status)) { stopPoll(); drawHist(); const nx = (await api("/api/stories")).stories.filter(s => ["queued", "running"].includes(s.status) && s.series && j.series && s.series.title === j.series.title).pop(); if (nx) follow(nx.id); } } catch (e) { stopPoll(); } }
@@ -145,7 +153,7 @@ async function stories() {
       e.preventDefault(); const row = $(`#rc_${a.dataset.rc}`); if (!row) return;
       if (!row.hidden) { row.hidden = true; return; }
       const j = await api(`/api/stories/${a.dataset.rc}`);
-      row.firstChild.innerHTML = receipt(j) + seriesReceipt(j); row.hidden = false;
+      row.firstChild.innerHTML = storyReceiptHtml(j); row.hidden = false; initRefundBoxes(row);
     }));
     box.querySelectorAll("[data-f]").forEach(a => a.onclick = e => { e.preventDefault(); follow(a.dataset.f); });
   }

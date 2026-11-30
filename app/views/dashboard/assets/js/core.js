@@ -81,3 +81,24 @@ function stopTimer() { if (timer) clearInterval(timer); timer = null; }
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scan(); }); } }).observe(document.getElementById("main"), {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"]});
 })();
 
+
+/* ------------------------------------------------------------ long help texts hide behind a small "?" next to the label. The one-line label always stays visible. */
+(function () {
+  const ZONES = ".crt-main, .spane, .pfsec, .fields, #prefscfg";
+  const labelFor = el => {
+    for (let n = el.previousElementSibling; n; n = n.previousElementSibling) if (n.matches && n.matches("label")) return n;
+    const p = el.parentElement; return p ? p.querySelector(":scope > label") : null;
+  };
+  const enhance = root => {
+    root.querySelectorAll(".help:not([data-q]):not(.keep)").forEach(el => {
+      el.dataset.q = "1";
+      if (!el.closest(ZONES) || el.textContent.trim().length < 12) return;
+      const lab = labelFor(el); if (!lab || lab.querySelector(".qm")) return;
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "qm"; btn.textContent = "?"; btn.title = "What is this?"; btn.setAttribute("aria-label", "What is this?"); btn.setAttribute("aria-expanded", "false");
+      btn.onclick = e => { e.preventDefault(); e.stopPropagation(); const hid = el.classList.toggle("qhid"); btn.setAttribute("aria-expanded", hid ? "false" : "true"); };
+      lab.append(" ", btn); el.classList.add("qhid");
+    });
+  };
+  const main = () => document.getElementById("main");
+  new MutationObserver(() => { const m = main(); if (m) enhance(m); }).observe(document.documentElement, {childList: true, subtree: true});
+})();

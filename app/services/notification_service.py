@@ -25,6 +25,7 @@ KINDS: Dict[str, tuple] = {
     "risk": ("A video was held back because it looks like reused content", True, True, "all"),
     "spike": ("A clip is taking off (spike alerts)", True, False, "all"),
     "story": ("A story video is ready", True, False, "all"),
+    "refund": ("Refunds: a member asked for one (owner), or my request was answered", True, True, "all"),
     "account": ("My account and sign-in security", True, True, "all"),
     "signup": ("A new member is waiting for approval", True, True, "owner"),
     "system": ("Server problems (disk, repeated failures, workers)", True, True, "owner"),

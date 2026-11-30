@@ -36,9 +36,7 @@ def h_videos(h):
     elif tw in TWITCH_STATUSES:
         cond = Q(__raw__={"twitch.status": tw})
     docs = Video.find_all(cond, order=("-created_at",), limit=200, **flt)
-    from app.services import permission_service
-    allowed = permission_service.allowed_map(h.uid)               # one lookup for the whole list
-    h.send_json(200, [_vid(x, h.is_owner(), allowed if x.get("user_id") == h.uid else None) for x in docs])
+    h.send_json(200, [_vid(x, h.is_owner()) for x in docs])
 
 
 def h_video(h, vid):

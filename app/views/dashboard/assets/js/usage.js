@@ -42,6 +42,12 @@ async function usage() {
   });
   $("#mdays").onchange = load;
   await load();
+  api("/api/refunds").then(r => {
+    if (!r.requests.length || !$("#main")) return;
+    $("#main").insertAdjacentHTML("beforeend", `<section class="card" id="myrefunds" style="margin-top:18px"><div class="sechead"><h2>My refund requests</h2><span class="muted">Ask from the video (My videos) or the story receipt.</span></div>
+      <table><tr><th>When</th><th>For</th><th>Tokens</th><th>Answer</th></tr>${r.requests.map(x => `<tr><td class="muted">${when(x.created_at)}</td><td>${esc(x.title)}</td><td>${x.status === "approved" ? x.approved : x.requested}</td>
+        <td><span class="badge ${x.status === "approved" ? "uploaded" : x.status === "declined" ? "declined" : "pending"}">${esc(x.status)}</span> <span class="muted">${esc(x.note || "")}</span></td></tr>`).join("")}</table></section>`);
+  }).catch(() => {});
 }
 
 

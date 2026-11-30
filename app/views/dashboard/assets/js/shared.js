@@ -35,7 +35,7 @@ function riskBox(v) {
     <p class="muted" style="margin:2px 0 6px">YouTube can refuse to pay for, or remove, videos made mostly from other people's footage. This is advice from simple rules, not YouTube's decision.</p>
     ${r.reasons.length ? `<ul class="rlist">${r.reasons.map(x => `<li>${esc(x.text)}<div class="rfix">What to do: ${esc(x.fix)}</div></li>`).join("")}</ul>` : ""}
     ${r.good.length ? `<ul class="rlist">${r.good.map(x => `<li style="color:var(--ok)">✓ ${esc(x)}</li>`).join("")}</ul>` : ""}
-    <p class="muted" style="margin:8px 0 0">Got a creator's permission? <a href="#/permissions">Write it down</a> and the score goes down.${v.risk_held ? " This video was held back from automatic upload because of its risk." : ""}</p></div>`;
+    <p class="muted" style="margin:8px 0 0">Creative Commons videos (Create, Search mode) lower the score.${v.risk_held ? " This video was held back from automatic upload because of its risk." : ""}</p></div>`;
 }
 function vcard(v) {
   const wide = v.kind === "compilation";
@@ -47,3 +47,38 @@ function bindVcards(root) {
   root.querySelectorAll(".vc[data-v]").forEach(el => { el.onclick = () => openVideo(el.dataset.v); el.onkeydown = e => { if (e.key === "Enter") openVideo(el.dataset.v); }; });
 }
 
+
+
+/* ------------------------------------------------------------ refunds: ask for tokens back when a video or story was not made well */
+const REFUND_STATE = {pending: "waiting for the owner's review", approved: "approved", declined: "declined", cancelled: "cancelled"};
+async function initRefundBoxes(root) {
+  for (const box of (root || document).querySelectorAll(".rfbox:not([data-done])")) {
+    box.dataset.done = "1";
+    const kind = box.dataset.kind, ref = box.dataset.ref;
+    const draw = async () => {
+      let c; try { c = await api(`/api/refunds/check?kind=${encodeURIComponent(kind)}&ref=${encodeURIComponent(ref)}`); } catch (e) { return; }
+      const r = c.request;
+      if (r) {
+        box.innerHTML = `<div class="rfstate ${r.status}"><b>Refund ${r.status === "pending" ? "requested" : esc(REFUND_STATE[r.status])}</b>${r.status === "approved" ? `: ${r.approved} token${r.approved === 1 ? "" : "s"} were returned to you.` : r.status === "pending" ? `: ${r.requested} token${r.requested === 1 ? "" : "s"}, ${esc(REFUND_STATE.pending)}.` : "."}
+          ${r.note ? `<div class="muted">The owner says: ${esc(r.note)}</div>` : ""}${r.status === "pending" ? ` <button type="button" class="rfcancel">Cancel the request</button>` : ""}</div>`;
+        const cb = box.querySelector(".rfcancel"); if (cb) cb.onclick = guard(async () => { await api(`/api/refunds/${r.id}/cancel`, {method: "POST"}); toast("Request cancelled"); box.innerHTML = ""; draw(); });
+        return;
+      }
+      if (!c.can) { const hide = /never charged|Nothing was charged|switched off|not one of your/.test(c.why || ""); box.innerHTML = c.why && !hide ? `<div class="muted rfwhy">Refund: ${esc(c.why)}</div>` : ""; return; }
+      box.innerHTML = `<button type="button" class="rfask">Ask for a refund</button><span class="muted"> Not made correctly? The owner reviews it and returns tokens if it is right.</span>
+        <form class="rfform" hidden><label>What is wrong?</label><select name="category">${c.categories.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select>
+          <label>Tell the owner what you see (a few words are enough)</label><textarea name="text" rows="3" maxlength="1000" placeholder="e.g. Scenes 3 and 4 show the wrong place, and the narrator says the wrong name."></textarea>
+          <label>Tokens you ask for (you paid ${c.paid}, up to ${c.max} can be returned)</label><input name="amount" type="number" min="1" max="${c.max}" value="${c.max}" style="max-width:140px">
+          <div class="row" style="gap:10px;margin-top:10px"><button type="submit" class="pri">Send for review</button><button type="button" class="rfno">Not now</button></div></form>`;
+      const form = box.querySelector(".rfform");
+      box.querySelector(".rfask").onclick = () => { form.hidden = !form.hidden; };
+      box.querySelector(".rfno").onclick = () => { form.hidden = true; };
+      form.onsubmit = guard(async e => {
+        e.preventDefault(); const b = form.querySelector("button[type=submit]"); b.disabled = true;
+        try { await api("/api/refunds", {method: "POST", body: {kind, ref, category: form.category.value, text: form.text.value, amount: form.amount.value}}); toast("Sent for review. You will be told the answer."); draw(); }
+        finally { b.disabled = false; }
+      });
+    };
+    await draw();
+  }
+}
