@@ -30,10 +30,26 @@ def configured(cfg: Optional[Dict] = None) -> bool:
     return bool(c["host"] and c["from"] and c["to"])
 
 
+def _log(c: Dict, subject: str, text: str, html_body: Optional[str], image: Optional[Path], ok: bool, msg: str, kind: str, user_id: str, resent_of: str) -> None:
+    """Keep a copy of every email that was tried (Studio -> Emails). Never raises: a missing log row must not break an email."""
+    try:
+        from app.models import EmailLog, now
+        EmailLog(t=now(), kind=kind or "other", to=c.get("to", ""), user_id=str(user_id or ""), subject=subject[:200], text=text[:20000], html=(html_body or "")[:60000],
+                 image=str(image) if image else "", ok=ok, error="" if ok else msg[:300], resent_of=resent_of or "").save(force_insert=True)
+    except Exception as e:
+        print(f"[mail] could not log an email: {e}", flush=True)
+
+
 def send_mail(subject: str, text: str, html_body: Optional[str] = None, image: Optional[Path] = None,
-              cfg: Optional[Dict] = None) -> Tuple[bool, str]:
-    """Send one email. Returns (ok, message) - never raises."""
+              cfg: Optional[Dict] = None, kind: str = "", user_id: str = "", resent_of: str = "") -> Tuple[bool, str]:
+    """Send one email and keep a copy in the email log. Returns (ok, message) - never raises."""
     c = cfg or get_cfg()
+    ok, msg = _send(subject, text, html_body, image, c)
+    _log(c, subject, text, html_body, image, ok, msg, kind, user_id, resent_of)
+    return ok, msg
+
+
+def _send(subject: str, text: str, html_body: Optional[str], image: Optional[Path], c: Dict) -> Tuple[bool, str]:
     if not configured(c):
         return False, "Email is not configured (host, From and To are required)."
     try:
@@ -86,9 +102,9 @@ def uploaded_email(video: Dict, approve_url: str, cfg: Optional[Dict] = None) ->
       <b>Checks</b> for copyright notices. Ignore this email to keep it Unlisted, or press Decline to reject it.<br>
       The Approve button works on the computer that runs Clip Studio.</p></div>"""
     thumb = Path(video.get("thumbnail_path") or "") if video.get("thumbnail_path") else None
-    return send_mail(f"✅ Ready to check: {title[:80]}", text, body, thumb, cfg)
+    return send_mail(f"✅ Ready to check: {title[:80]}", text, body, thumb, cfg, kind="approval")
 
 
 def failed_email(what: str, detail: str, cfg: Optional[Dict] = None) -> Tuple[bool, str]:
     return send_mail(f"❌ Clip Studio failed: {what}", f"{what} failed.\n\n{detail}\n\nOpen the dashboard (Create tab) for the full log.",
-                     None, None, cfg)
+                     None, None, cfg, kind="failed_run")

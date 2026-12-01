@@ -8,7 +8,7 @@
     {title: "Tokens: how you pay", route: "overview", sel: ".userchip", place: "right", open: true,
      text: () => {
        const t = (typeof TOK !== "undefined" && TOK) || {}, r = t.reserve || {}, u = t.upload_fee || {}, bal = t.balance;
-       return `Tokens are what you pay with. ${bal === undefined ? "" : `You have <b>${bal}</b> now, shown next to your name.`}${bal === 0 ? ` <b>You have none yet: ask the owner for tokens.</b>` : ""} Press your name for <b>Settings</b>, <b>My profile</b> and <b>Tokens and usage</b>.
+       return `Tokens are what you pay with. ${bal === undefined ? "" : `You have <b>${bal}</b> now, shown next to your name.`}${bal === 0 ? ` <b>You have none yet: buy some in Tokens and usage → Buy tokens.</b>` : ""} Press your name for <b>Settings</b>, <b>My profile</b> and <b>Tokens and usage</b>.
          <ul class="tr-list"><li>A small amount is <b>held first</b> when you start a video (about ${money(r.short)} for a Short, ${money(r.compilation)} for a compilation). What it does not use <b>comes back</b>.</li>
          <li>A step or a whole video that <b>fails costs nothing</b>.</li><li>Sending a video to YouTube costs ${money(u.short)} for a Short and ${money(u.compilation)} for a compilation.</li>
          <li>Story videos show their <b>price before you start</b> and a <b>receipt</b> after.</li></ul>`;

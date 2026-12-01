@@ -41,6 +41,24 @@ class UserPrefs(Doc):
         return (cls.find_one(id=str(uid)) or {}) if uid else {}
 
 
+class EmailLog(Doc):
+    """One email the studio tried to send (sent or failed), kept so the owner can read it and send it again. Written by notify_service.send_mail."""
+    t = DateTimeField()
+    kind = StringField()                          # a notification kind, or approval | failed_run | alert | test
+    to = StringField()
+    user_id = StringField()                       # the member it was for (empty for owner alerts)
+    subject = StringField()
+    text = StringField()
+    html = StringField()
+    image = StringField()                         # the thumbnail that was attached (the Approve email), if it still exists on resend
+    ok = BooleanField(default=True)
+    error = StringField()
+    resent_of = StringField()                     # set on a row that is itself a resend
+    resent_count = IntField(default=0)
+    resent_ok = BooleanField(default=False)       # a failed email that a later resend delivered
+    meta = {"collection": "email_log", "indexes": [("-t",), ("ok", "-t"), {"fields": ["t"], "expireAfterSeconds": 90 * 86400}]}
+
+
 class Notification(Doc):
     """One message in a member's bell: what happened, a link to where to look, and whether it was read."""
     user_id = StringField()

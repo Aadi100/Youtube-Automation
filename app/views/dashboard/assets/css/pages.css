@@ -173,3 +173,19 @@ details.more>*:not(summary){margin-top:12px}
 
 /* the story receipt inside My videos looks exactly like the cost box of a normal video */
 .dsec .strcpt{border:0;padding:0;margin:0;max-width:none}.dsec .strcpt>b{display:none}.dsec .strcpt>.muted{margin:2px 0 6px}.dsec .strcpt table{margin-top:0}
+
+
+/* buying tokens (members) and the payments pages (owner) */
+.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:6px 0 4px}
+.pkg{text-align:left;display:flex;flex-direction:column}.pkgn{font-weight:700;font-size:15px}.pkgt{font-size:30px;font-weight:800;margin:6px 0 2px}.pkgt span{font-size:14px;font-weight:600;color:var(--muted)}
+.pkgb{margin-bottom:10px}.pkgb b{color:var(--ok)}.pkgp{font-size:18px;font-weight:700;margin-bottom:2px}.pkg button{margin-top:auto}
+.paysteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px;align-items:start}.paystep{font-size:16px;margin-bottom:10px}
+.paystep b:first-child{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--onaccent,#fff);margin-right:8px;font-size:13px}
+.payqr{display:block;width:100%;max-width:260px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.pybody{display:grid;grid-template-columns:minmax(150px,230px) minmax(220px,1fr) minmax(240px,1.2fr);gap:20px;align-items:start}.pyimg{width:100%;max-height:420px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#fff}
+.pyocr td{padding:3px 10px 3px 0;vertical-align:top;border:0}.pychk{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.pychk:first-of-type{border-top:0}
+.pyic{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:700;background:var(--panel3)}
+.pychk.ok .pyic{background:var(--ok-soft);color:var(--ok)}.pychk.warn .pyic{background:var(--warn-soft);color:var(--warn)}.pychk.bad .pyic{background:var(--bad-soft);color:var(--bad)}
+.pyset{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:24px;align-items:start}.pycard{margin-bottom:14px}.pktable input{width:auto}
+.pkgp{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}.pkgp span,.pktable .pr_rs,.pktable .pr_per{white-space:nowrap}
+@media (max-width:900px){.pybody{grid-template-columns:1fr}.pyset{grid-template-columns:1fr}}

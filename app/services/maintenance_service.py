@@ -30,7 +30,7 @@ def _alert(key: str, subject: str, text: str) -> None:
     if owner and notify.configured():
         cfg = notify.get_cfg()
         cfg["to"] = UserPrefs.of(owner["_id"]).get("notify_to") or cfg["to"] or owner["email"]
-        notify.send_mail(f"Clip Studio problem: {subject}", text, None, None, cfg)
+        notify.send_mail(f"Clip Studio problem: {subject}", text, None, None, cfg, kind="alert")
 
 
 def _check_alerts() -> None:
@@ -90,6 +90,13 @@ def maintenance() -> None:
                 st = storage.cleanup()
                 if st["videos_cleaned"] or st["inputs_removed"] or st["temp_removed"]:
                     print(f"[studio] cleanup: {st}")
+                try:
+                    from app.services import payment_service
+                    gone = payment_service.purge_receipts()
+                    if gone:
+                        print(f"[studio] {gone} old payment receipt picture(s) deleted")
+                except Exception as e:
+                    print(f"[studio] receipt cleanup failed: {type(e).__name__}")
             if time.time() - last["alert"] > 300:
                 last["alert"] = time.time()
                 _check_alerts()

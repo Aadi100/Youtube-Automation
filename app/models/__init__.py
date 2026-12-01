@@ -2,15 +2,15 @@
 
     from app.models import User, Video, Job, now, oid
 """
-from app.models.accounts import AuthAttempt, Notification, Session, User, UserPrefs
+from app.models.accounts import AuthAttempt, EmailLog, Notification, Session, User, UserPrefs
 from app.models.base import Doc, clean, connect, now, oid, ping, raw, scope, scope_uid
-from app.models.billing import AiCache, AiCall, AiSaving, RefundRequest, TokenLedger, UsageEvent
+from app.models.billing import AiCache, AiCall, AiSaving, PaymentOrder, RefundRequest, TokenLedger, UsageEvent
 from app.models.content import BANK_DAYS, Claim, ChannelRegion, Clip, ClipSnap, EditProject, EditRender, EditSource, Game, Job, SpikeAlert, StoryJob, ResearchLead, ResearchRun, Scan, Video
 from app.models.system import Setting, System
 from app.models.youtube import OAuthState, YtAccount, YtQuota
 
 ALL = [User, Session, AuthAttempt, UserPrefs, Setting, System, Game, Clip, Video, Job, Claim, ChannelRegion,
-       TokenLedger, UsageEvent, AiCall, RefundRequest, YtAccount, YtQuota, OAuthState, EditSource, EditProject, EditRender, ClipSnap, SpikeAlert, StoryJob, Notification, Scan, AiCache, AiSaving, ResearchRun, ResearchLead]
+       TokenLedger, UsageEvent, AiCall, RefundRequest, PaymentOrder, YtAccount, YtQuota, OAuthState, EditSource, EditProject, EditRender, ClipSnap, SpikeAlert, StoryJob, Notification, EmailLog, Scan, AiCache, AiSaving, ResearchRun, ResearchLead]
 
 
 def create_indexes() -> None:

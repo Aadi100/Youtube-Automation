@@ -40,7 +40,7 @@ def h_voice_preview(h):
 
 def h_email_test(h):
     ok, msg = notify.send_mail("Clip Studio test email",
-                               "If you can read this, email notifications work. ✅\n\nClip Studio")
+                               "If you can read this, email notifications work. ✅\n\nClip Studio", kind="test")
     h.send_json(200 if ok else 400, {"ok": ok, "message": msg} if ok else {"error": msg})
 
 
@@ -131,7 +131,7 @@ def h_tpl_test(h):
     me = User.find_one(id=oid(h.uid))
     cfg["to"] = (me or {}).get("email") or cfg["to"]
     subject, text, page = T.render(kind, "Your video is ready", "This is an example email.", (me or {}).get("name") or "", cfg["base_url"] + "/app", b.get("fields") or {})
-    ok, msg = notify.send_mail(subject, text, page, None, cfg)
+    ok, msg = notify.send_mail(subject, text, page, None, cfg, kind="test", user_id=h.uid)
     h.send_json(200 if ok else 400, {"ok": ok, "message": msg} if ok else {"error": msg})
 
 

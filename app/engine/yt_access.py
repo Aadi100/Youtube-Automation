@@ -111,7 +111,7 @@ def _ask_owner() -> None:
         if owner and notify.configured():
             cfg = notify.get_cfg()
             cfg["to"] = UserPrefs.of(owner["_id"]).get("notify_to") or cfg["to"] or owner["email"]
-            notify.send_mail("Clip Studio: " + title, text, None, None, cfg)
+            notify.send_mail("Clip Studio: " + title, text, None, None, cfg, kind="alert")
     except Exception as e:                   # an alert must never break the run that found the problem
         print(f"[YouTube access] could not alert the owner: {e}", flush=True)
 

@@ -25,6 +25,7 @@ KINDS: Dict[str, tuple] = {
     "spike": ("A clip is taking off (spike alerts)", True, False, "all"),
     "story": ("A story video is ready", True, False, "all"),
     "refund": ("Refunds: a member asked for one (owner), or my request was answered", True, True, "all"),
+    "payment": ("Payments: a receipt is waiting for review (owner), or my payment was answered", True, True, "all"),
     "account": ("My account and sign-in security", True, True, "all"),
     "signup": ("A new member is waiting for approval", True, True, "owner"),
     "system": ("Server problems (disk, repeated failures, workers)", True, True, "owner"),
@@ -55,7 +56,7 @@ def _email(uid: str, title: str, body: str, link: str, kind: str = "") -> None:
         url = cfg["base_url"] + "/app" + (link if link.startswith("#") else "")
         from app.services import email_template_service as templates
         subject, text, page = templates.render(kind, title, body, user.get("name") or "", url)      # the owner's template (Setup -> Email templates)
-        ok, _msg = mail.send_mail(subject, text, page, None, cfg)
+        ok, _msg = mail.send_mail(subject, text, page, None, cfg, kind=kind or "other", user_id=uid)
         if ok:                                         # an email that really went out is paid for by the member (never the owner)
             from app.services import token_service as tokens
             tokens.charge_action(uid, "email_send")

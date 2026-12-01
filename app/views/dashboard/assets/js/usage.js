@@ -5,7 +5,7 @@ async function usage() {
   let days = 30;
   $("#main").innerHTML = `<h1>Tokens and usage</h1><div class="toolbar"><label style="margin:0">Period</label>
       <select id="mdays">${[[1, "Last 24 hours"], [7, "Last 7 days"], [30, "Last 30 days"], [90, "Last 90 days"]].map(([v, l]) => `<option value="${v}" ${v === days ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <span class="grow"></span><a class="btn" id="mcsv" href="#">Download CSV</a></div>
+      <span class="grow"></span><a class="btn pri" id="mbuy" href="#/buy">Buy tokens</a><a class="btn" id="mcsv" href="#">Download CSV</a></div>
     <div class="kpis" id="mkpi"></div>
     <section class="card" style="margin-bottom:18px"><div class="sechead"><h2>Tokens spent per day</h2><span class="muted">UTC days.</span></div><div id="mdaily"></div></section>
     <section class="card" style="margin-bottom:18px"><div class="sechead"><h2>What you used</h2><span class="muted">You pay only for what each video really used. A failed step or video costs nothing.</span></div><div id="mserv"></div></section>
@@ -17,7 +17,7 @@ async function usage() {
     const r = await api(`/api/me/report?days=${days}`), t = r.totals;
     $("#mcsv").href = `/api/me/report.csv?days=${days}`;
     const k = (ic, tone, n, l, sub) => `<div class="card kpi"><span class="ic ${tone}">${svg(ic)}</span><div><div class="n">${n}</div><div class="l">${l}${sub ? `<br><span class="muted">${sub}</span>` : ""}</div></div></div>`;
-    $("#mkpi").innerHTML = (r.owner ? k("check", "ok", "Free", "Your account", "the owner is never charged") : k("check", r.balance > 0 ? "ok" : "bad", num(r.balance), "Tokens left", r.balance > 0 ? "ask the owner for more any time" : "ask the owner for more tokens")) +
+    $("#mkpi").innerHTML = (r.owner ? k("check", "ok", "Free", "Your account", "the owner is never charged") : k("check", r.balance > 0 ? "ok" : "bad", num(r.balance), "Tokens left", r.balance > 0 ? "buy more any time" : "buy more tokens to keep going")) +
       k("alert", "warn", num(r.owner ? t.would_cost : t.tokens_spent), r.owner ? "Tokens it would have cost" : "Tokens spent", "in this period") +
       k("film", "info", num(t.videos), "Videos made", t.failed ? `${t.failed} failed (not charged)` : "") +
       k("globeok", "info", t.daily_uploads === null ? `${t.uploads_today}` : `${t.uploads_today} / ${t.daily_uploads}`, "Uploads today", t.daily_uploads === null ? "no limit" : "your daily upload limit") +

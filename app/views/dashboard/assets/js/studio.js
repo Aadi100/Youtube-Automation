@@ -4,7 +4,7 @@
 /* The little tab strips inside Money and AI. */
 function studioTabs(group, active) {
   const T = {
-    money: [["prices", "Prices", "#/money"], ["profit", "Profit and costs", "#/reports"], ["stories", "Story videos", "#/reports/stories"]],
+    money: [["prices", "Prices", "#/money"], ["payments", "Payments", "#/payments"], ["packages", "Packages", "#/payments/packages"], ["profit", "Profit and costs", "#/reports"], ["stories", "Story videos", "#/reports/stories"]],
     ai: [["keys", "Keys and models", "#/ai"], ["usage", "Usage by platform", "#/aiusage"]],
   }[group] || [];
   return `<div class="aitabs" role="tablist">${T.map(([id, label, href]) => `<a class="${id === active ? "on" : ""}" href="${href}">${label}</a>`).join("")}</div>`;
@@ -21,7 +21,7 @@ async function studio() {
   const usd = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(n !== 0 && Math.abs(n) < 1 ? 3 : 2);
   const num = n => Number(n || 0).toLocaleString();
   const safe = p => p.catch(() => null);
-  const [sys, us, rep, ai, st, rf] = await Promise.all([safe(api("/api/admin/system")), safe(api("/api/admin/users?page=1")), safe(api("/api/admin/report?days=7")), safe(api("/api/admin/ai-usage?days=1")), safe(api("/api/settings")), safe(api("/api/admin/refunds?status=pending"))]);
+  const [sys, us, rep, ai, st, rf, em, pay] = await Promise.all([safe(api("/api/admin/system")), safe(api("/api/admin/users?page=1")), safe(api("/api/admin/report?days=7")), safe(api("/api/admin/ai-usage?days=1")), safe(api("/api/settings")), safe(api("/api/admin/refunds?status=pending")), safe(api("/api/admin/emails?days=7&status=failed")), safe(api("/api/admin/payments?status=open"))]);
   const has = k => st && st[k] && (st[k].secret ? st[k].set : st[k].value);
   const att = [];                                                   // [how bad (0 bad, 1 warn, 2 note), what is wrong, what to do, link, link text]
   if (sys) {
@@ -32,6 +32,8 @@ async function studio() {
     if (pct > 90) att.push([1, `YouTube uploads today: ${yq.uploads_used} of ${yq.uploads_total}.`, "More uploads wait until tomorrow.", "", ""]);
     if (sys.uploads_waiting) att.push([2, `${sys.uploads_waiting} upload${sys.uploads_waiting === 1 ? " is" : "s are"} waiting for a free slot.`, "They go out by themselves.", "", ""]);
   }
+  if (em && em.to_resend) att.push([1, `${em.to_resend} email${em.to_resend === 1 ? "" : "s"} could not be sent in the last 7 days.`, "Check the mail server, then send them again.", "#/emails", "Open Emails"]);
+  if (pay && pay.waiting) att.push([1, `${pay.waiting} payment${pay.waiting === 1 ? " is" : "s are"} waiting for your approval.`, "Check the receipt and approve it so the member gets the tokens.", "#/payments", "Open Payments"]);
   if (rf && rf.waiting) att.push([1, `${rf.waiting} refund request${rf.waiting === 1 ? " is" : "s are"} waiting for your answer.`, "Approve or decline them.", "#/refunds", "Open refund requests"]);
   if (us && us.pending) att.push([1, `${us.pending} ${us.pending === 1 ? "person is" : "people are"} waiting for your approval.`, "Approve or decline them.", "#/members", "Open Members"]);
   if (st) {

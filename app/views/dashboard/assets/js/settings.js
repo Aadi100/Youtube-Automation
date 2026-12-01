@@ -36,11 +36,9 @@ async function settings(view = "me") {
     {id: "src", icon: "clips", title: "Clip sources",
      desc: "Choose where your videos look for clips: YouTube and / or Twitch. Every account sets its own, and it only applies to your own videos."},
     {id: "mail", icon: "mail", title: "Email alerts",
-     desc: "Get an email when a video is uploaded, with Approve and Decline buttons. Failed scheduled runs are emailed too.",
+     desc: "Get an email when a video is uploaded, with Approve and Decline buttons. Failed scheduled runs are emailed too. To see every email that was sent or failed, and to send one again, open Emails.",
      keys: ["SMTP_HOST", "SMTP_PORT", "SMTP_SECURITY", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "NOTIFY_TO", "PUBLIC_BASE_URL"],
      status: ["SMTP_HOST"]},
-    {id: "tpl", icon: "mail", title: "Email templates",
-     desc: "Change how the emails members receive look and read: the subject, heading, message, button and footer. Use one template for all emails, or give a kind of email its own."},
     {id: "airoute", icon: "key", title: "AI models",
      desc: "Choose which AI does each job and which one takes over if it fails: the provider and the model for every job, from titles to the safety review."},
     {id: "music", icon: "music", title: "Music",
@@ -77,7 +75,7 @@ async function settings(view = "me") {
   /* One function draws several pages: your own Settings, and the owner's Setup, AI and Money (each shows only its own sections). */
   const VIEWS = {
     me: {title: "Settings", lede: SUBS.settings, ids: ["mode", "clip", "src", "audme", "prefs", "yt", "growth", "saver"], first: "videos"},
-    setup: {title: "Setup", lede: SUBS.setup, ids: ["keys_setup", "ytx", "mail", "music", "aud", "tpl"], first: "keys_setup", owner: true},
+    setup: {title: "Setup", lede: SUBS.setup, ids: ["keys_setup", "ytx", "mail", "music", "aud"], first: "keys_setup", owner: true},
     ai: {title: "AI", lede: SUBS.ai, ids: ["keys_ai", "airoute"], first: "keys_ai", owner: true, tabs: "ai"},
     money: {title: "Money", lede: SUBS.money, ids: ["pricing"], first: "pricing", owner: true, tabs: "money"},
   };
@@ -85,7 +83,7 @@ async function settings(view = "me") {
   /* Tabs: a tab shows one or several sections (cards) one under the other. Your own Settings has 3 tabs, not 9. */
   const TAB_GROUPS = {
     me: [{id: "videos", title: "Videos", icon: "clips", ids: ["mode", "clip", "src", "audme"]}, {id: "look", title: "Look and voice", icon: "user", ids: ["prefs"]}, {id: "account", title: "Account", icon: "videos", ids: ["yt", "growth", "saver"]}],
-    setup: [{id: "keys_setup", title: "Clips and sign-in", icon: "key", ids: ["keys_setup"]}, {id: "ytx", title: "YouTube access", icon: "videos", ids: ["ytx"]}, {id: "mail", title: "Email alerts", icon: "mail", ids: ["mail"]}, {id: "music", title: "Music", icon: "music", ids: ["music"]}, {id: "advanced", title: "Advanced", icon: "settings", ids: ["aud", "tpl"]}],
+    setup: [{id: "keys_setup", title: "Clips and sign-in", icon: "key", ids: ["keys_setup"]}, {id: "ytx", title: "YouTube access", icon: "videos", ids: ["ytx"]}, {id: "mail", title: "Email alerts", icon: "mail", ids: ["mail"]}, {id: "music", title: "Music", icon: "music", ids: ["music"]}, {id: "advanced", title: "Advanced", icon: "settings", ids: ["aud"]}],
     ai: [{id: "keys_ai", title: "AI keys", icon: "key", ids: ["keys_ai"]}, {id: "advanced", title: "Advanced", icon: "settings", ids: ["airoute"]}],
   };
   if (V.owner && !isOwner) { $("#main").innerHTML = `<h1>${V.title}</h1><div class="card">Only the owner can open this page.</div>`; return; }
@@ -186,7 +184,7 @@ async function settings(view = "me") {
     paintTabs(s);
     $("#spanes").innerHTML = SECTIONS.map(sec => `<div class="card spane" data-p="${sec.id}" ${inTab(sec.id) ? "" : "hidden"}>
       <h2>${svg(sec.icon).replace("<svg", '<svg width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:1.8"')}${sec.title}</h2><p class="secdesc">${sec.desc}</p>
-      ${sec.id === "audme" ? `<div id="audcfg" class="muted">Loading…</div>` : sec.id === "src" ? `<div id="srccfg" class="muted">Loading…</div>` : sec.id === "saver" ? `<div id="savercfg" class="muted">Loading…</div>` : sec.id === "growth" ? `<div id="growthcfg" class="muted">Loading…</div>` : sec.id === "mode" ? `<div id="modecfg" class="muted">Loading…</div>` : sec.id === "pricing" ? `<div id="pricecfg" class="muted">Loading…</div>` : sec.id === "prefs" ? `<div id="prefscfg" class="muted">Loading…</div>` : sec.id === "yt" ? `<div id="ytcfg" class="muted">Loading…</div>` : sec.id === "ytx" ? `<div id="ytxcfg" class="muted">Loading…</div>` : sec.id === "tpl" ? `<div id="tplcfg" class="muted">Loading…</div>` : sec.id === "airoute" ? `<div id="airoutecfg" class="muted">Loading…</div>` : sec.id === "clip" ? `<div id="clipcfg" class="muted">Loading…</div>` : sec.keys ? `${GROUPS[sec.id] ? groupedFields(sec, s) : `<div class="fields">${sec.keys.filter(k => s[k]).map(k => field(k, s[k])).join("")}</div>`}
+      ${sec.id === "audme" ? `<div id="audcfg" class="muted">Loading…</div>` : sec.id === "src" ? `<div id="srccfg" class="muted">Loading…</div>` : sec.id === "saver" ? `<div id="savercfg" class="muted">Loading…</div>` : sec.id === "growth" ? `<div id="growthcfg" class="muted">Loading…</div>` : sec.id === "mode" ? `<div id="modecfg" class="muted">Loading…</div>` : sec.id === "pricing" ? `<div id="pricecfg" class="muted">Loading…</div>` : sec.id === "prefs" ? `<div id="prefscfg" class="muted">Loading…</div>` : sec.id === "yt" ? `<div id="ytcfg" class="muted">Loading…</div>` : sec.id === "ytx" ? `<div id="ytxcfg" class="muted">Loading…</div>` : sec.id === "airoute" ? `<div id="airoutecfg" class="muted">Loading…</div>` : sec.id === "clip" ? `<div id="clipcfg" class="muted">Loading…</div>` : sec.keys ? `${GROUPS[sec.id] ? groupedFields(sec, s) : `<div class="fields">${sec.keys.filter(k => s[k]).map(k => field(k, s[k])).join("")}</div>`}
         <div class="savebar"><button class="pri" data-save>Save changes</button>${sec.id === "mail" ? `<button id="mt">Send test email</button><span class="muted" id="mres"></span>` : ""}
         <span class="muted">Stored in the local .env file.</span></div>`
       : `<div class="row"><input type="file" id="mf" accept=".mp3,.wav,.m4a,.ogg,.flac" class="grow"><button id="mu" class="pri">Upload track</button></div><div id="mlist" style="margin-top:14px"></div>`}
@@ -214,7 +212,7 @@ async function settings(view = "me") {
         try { const r = await api("/api/thumb-best/test", {method: "POST"}); $("#bt_res").innerHTML = `<span style="color:var(--${r.ok ? "ok" : "bad"})">${r.ok ? "✔" : "✖"}</span> ${esc(r.message)}`; }
         finally { $("#bt_test").disabled = false; }
       });
-    } if (isOwner) { loadPricing(); loadYtx(); loadTpl(); loadAiRoutes(); }
+    } if (isOwner) { loadPricing(); loadYtx(); loadAiRoutes(); }
     if ($("#mu")) {
       $("#mu").onclick = guard(async () => {
         const f = $("#mf").files[0]; if (!f) throw new Error("Choose a file first");
@@ -277,47 +275,6 @@ async function settings(view = "me") {
       await api("/api/ai-routes", {method: "PUT", body: {routes}}); toast("AI choices saved"); loadAiRoutes();
     });
     $("#air_reset").onclick = guard(async () => { if (!confirm("Go back to the built-in order for every job?")) return; await api("/api/ai-routes", {method: "DELETE"}); toast("Back to the built-in order"); loadAiRoutes(); });
-  });
-  /* ---- Email templates (owner): how the emails members receive look and read */
-  const loadTpl = guard(async () => {
-    const box = $("#tplcfg"); if (!box) return;
-    const o = await api("/api/email-templates");
-    if (!box.isConnected) return;
-    box.classList.remove("muted");
-    const q = s => box.querySelector(s);
-    box.innerHTML = `
-      <div class="field"><label>Which email</label><select id="tpl_s"><option value="default">All emails (the standard template)</option>${o.kinds.map(k => `<option value="${esc(k.id)}">Only: ${esc(k.name)}</option>`).join("")}</select>
-        <div class="help">Change the wording for all emails, or give one kind of email its own wording. A field you leave empty uses the standard template.</div></div>
-      <div class="help" style="margin:8px 0 14px">Words you can use (they are filled in when the email is sent): ${o.placeholders.map(p => `<code>${esc(p)}</code>`).join(" ")}. Every member who gets an email pays a small token fee, set in Pricing &amp; costs.</div>
-      <div id="tpl_f"></div>
-      <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap"><button class="pri" id="tpl_sv">Save this template</button><button id="tpl_rs">Back to the standard wording</button><button id="tpl_t">Send me a test email</button><span class="muted" id="tpl_r"></span></div>
-      <h3 style="margin:18px 0 6px">Preview</h3><div class="help" id="tpl_sub" style="margin-bottom:6px"></div>
-      <iframe id="tpl_pv" sandbox="" style="width:100%;height:300px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>`;
-    const scope = () => q("#tpl_s").value;
-    const mine = () => scope() === "default" ? (o.default || {}) : ((o.by_kind || {})[scope()] || {});
-    const paint = () => {
-      const inherit = scope() === "default" ? o.standard : {...o.standard, ...(o.default || {})};
-      q("#tpl_f").innerHTML = o.fields.map(f => `<div class="field"><label>${esc(f.label)}</label>${f.big
-        ? `<textarea data-tf="${f.k}" rows="3" maxlength="${f.max}" placeholder="${esc(inherit[f.k] || "")}">${esc(mine()[f.k] || "")}</textarea>`
-        : `<input data-tf="${f.k}" maxlength="${f.max}" value="${esc(mine()[f.k] || "")}" placeholder="${esc(inherit[f.k] || "")}">`}<div class="help">${esc(f.help)}</div></div>`).join("");
-      q("#tpl_f").querySelectorAll("[data-tf]").forEach(i => i.oninput = preview);
-      preview();
-    };
-    const fields = () => { const r = {}; q("#tpl_f").querySelectorAll("[data-tf]").forEach(i => r[i.dataset.tf] = i.value); return r; };
-    let timer = null;
-    const preview = () => { clearTimeout(timer); timer = setTimeout(async () => {
-      try { const r = await api("/api/email-templates/preview", {method: "POST", body: {scope: scope(), fields: fields()}}); q("#tpl_sub").innerHTML = "Subject: <b>" + esc(r.subject) + "</b>"; q("#tpl_pv").srcdoc = r.html; }
-      catch (e) { q("#tpl_sub").textContent = e.message; }
-    }, 250); };
-    q("#tpl_s").onchange = paint;
-    q("#tpl_sv").onclick = guard(async () => { const r = await api("/api/email-templates", {method: "PUT", body: {scope: scope(), fields: fields()}}); Object.assign(o, r); toast("Template saved"); paint(); });
-    q("#tpl_rs").onclick = guard(async () => { const r = await api("/api/email-templates?scope=" + encodeURIComponent(scope()), {method: "DELETE"}); Object.assign(o, r); toast("Back to the standard wording"); paint(); });
-    q("#tpl_t").onclick = guard(async () => {
-      q("#tpl_r").textContent = "Sending…";
-      try { const r = await api("/api/email-templates/test", {method: "POST", body: {scope: scope(), fields: fields()}}); q("#tpl_r").innerHTML = `<span style="color:var(--ok)">✔</span> ${esc(r.message)}`; }
-      catch (e) { q("#tpl_r").innerHTML = `<span style="color:var(--bad)">✖</span> ${esc(e.message)}`; }
-    });
-    paint();
   });
   /* ---- YouTube access (owner): the proxy that lets YouTube talk to this server, and a Test button */
   const loadYtx = guard(async () => {

@@ -27,6 +27,7 @@ TEXT_TASKS = {   # id -> (what it is, what it does)
 }
 VISION_TASKS = {   # Gemini only: these look at pictures
     "safety": ("Safety review", "Looks at frames of the clip and of the final video. It always runs; this only chooses the model."),
+    "receipt": ("Payment receipt reading", "Reads the receipt a member uploads when buying tokens (amount, transaction number, date, receiver). You still approve every payment yourself."),
     "thumb-plan": ("Best thumbnail plan (looks at frames)", "Looks at 3 frames and plans the Best thumbnail."),
     "thumb-review": ("Check of the finished Best thumbnail", "Looks at the finished thumbnail once (only when that option is on)."),
 }

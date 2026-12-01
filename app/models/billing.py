@@ -2,7 +2,7 @@
 import os
 import threading
 
-from mongoengine import BooleanField, DateTimeField, FloatField, IntField, StringField
+from mongoengine import BooleanField, DateTimeField, DictField, FloatField, IntField, ListField, StringField
 
 from app.models.base import Doc, now
 
@@ -121,6 +121,34 @@ class RefundRequest(Doc):
     decided_at = DateTimeField()
     decided_by = StringField()
     meta = {"collection": "refund_requests", "indexes": [("user_id", "-created_at"), ("status", "created_at"), ("user_id", "kind", "ref")]}
+
+
+class PaymentOrder(Doc):
+    """A member buying tokens: the package as it was when ordered, the receipt they uploaded, what the AI read from it, the checks, and the owner's answer.
+    Tokens are added only when the owner approves (status review -> approved), and only once."""
+    user_id = StringField()
+    code = StringField()                          # the order number the member sees (CS-1A2B3C)
+    method = StringField(default="nayapay_qr")    # nayapay_qr now; whop later
+    package_id = StringField()
+    package_name = StringField()
+    tokens = IntField(default=0)
+    bonus = IntField(default=0)
+    usd = FloatField(default=0)
+    rate = FloatField(default=0)                  # rupees for one dollar when the order was made
+    rs = IntField(default=0)                      # what the member must pay, in rupees
+    status = StringField(default="awaiting_receipt")   # awaiting_receipt | checking | review | approved | rejected | cancelled | expired | reversed
+    attempts = IntField(default=0)                # receipts uploaded
+    final = BooleanField(default=False)           # rejected for good (the receipt was already used): no new upload
+    receipt_hash = StringField()                  # sha256 of the picture as uploaded
+    txn_id = StringField()                        # the transaction number read from the receipt (letters and digits only, upper case)
+    ocr = DictField()                             # what the AI read
+    checks = ListField(DictField())               # [{id, label, state ok|warn|bad, detail}]
+    note = StringField()                          # the owner's words to the member
+    created_at = DateTimeField()
+    uploaded_at = DateTimeField()
+    decided_at = DateTimeField()
+    decided_by = StringField()
+    meta = {"collection": "payment_orders", "indexes": [("user_id", "-created_at"), ("status", "created_at"), "txn_id", "receipt_hash"]}
 
 
 class AiCache(Doc):

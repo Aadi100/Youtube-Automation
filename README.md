@@ -5,7 +5,7 @@ Twitch clips -> AI commentary + royalty-free music -> 9:16 Short or 8-10 min com
 ## Dashboard
 `python worker.py` then open **http://localhost:8765** (needs MongoDB running; data lives in database `clipstudio`).
 Menu: **Home** | **Create** (tabs: From clips, A story) | **My videos** | **Schedule** | **Editor** (tabs: Quick cut, Projects) | **Find ideas** | **Other platforms**.
-Your name at the bottom opens the account menu: My profile, Settings, Tokens and usage, Log out. The owner also has a **Studio** group: Overview, Members, Money, AI, Setup.
+Your name at the bottom opens the account menu: My profile, Settings, Tokens and usage, Log out. The owner also has a **Studio** group: Overview, Members, Money, AI, Emails, Setup.
 Settings has three tabs (Videos, Look and voice, Account). "How to search" on Create and in Settings lets you switch **Trending** and **Creative Commons** on, separately or together (none on = Normal search).
 Every account connects its own YouTube channel (Settings -> YouTube); the studio uploads to it and the records show "uploaded".
 
@@ -64,6 +64,11 @@ Fill SMTP host/port/user/password + "send to", click **Send test email**. After 
 (status-only change: title/description untouched).
 Scheduled runs that fail are emailed too. The Approve link opens the studio at the address in "Address used in the Approve link" (the site's own address on a server).
 You can also publish from the Videos tab.
+
+
+### Emails page (owner only)
+
+Studio -> Emails lists every email the studio tried to send, newest first: when, to whom, what kind, and whether it was **sent** or **failed** (with the reason, for example a wrong mail password). Filter by failed or sent, kind and time, or search an address or subject. **Read** shows the email as it was sent. **Resend** (or **Send again**) sends the same email to the same address again; **Send all failed again** retries everything that failed in the last 7 days. A resend is never charged to a member. The **Templates** tab on the same page changes how the emails look; the **Mail server** tab opens Setup -> Email alerts. Emails are kept for 90 days. The Overview shows a to-do when emails failed.
 
 ## Schedule (dashboard -> Schedule tab)
 Set the daily times (and time zone) for Shorts and Compilations on the **Schedule** tab; defaults are Shorts 00:30/06:30/12:30/18:30
@@ -141,6 +146,21 @@ A member can ask for tokens back on a video or a story that was not made correct
 The request goes to the owner under **Studio -> Members -> Refund requests** (the number waiting is shown, and on the Overview to-do list). The owner can approve all of it, approve part of it, or decline with a reason.
 Approved tokens go back to the member with a line in their token history, and the member is told in the bell. Rules (the owner sets them on the refund page): the item must be the member's own and paid, asked within N days (default 14), once per item,
 at most N requests waiting at a time (default 3). Failed stories are still refunded automatically. Code: `app/services/refund_service.py`, `app/controllers/refund_controller.py`, model `RefundRequest` in `models/billing.py`, endpoints `/api/refunds*` and `/api/admin/refunds*`.
+
+## Buying tokens (NayaPay QR) and Payments (owner)
+
+Members buy tokens on **Tokens and usage -> Buy tokens** (`#/buy`). A package has tokens, optional **bonus tokens**, and a price in **dollars** (the real price, about $0.03 a token) shown next to the **rupee** price
+(dollars x the owner's "Rupees for one dollar", rounded to the nearest Rs 10). The member picks a package, pays that exact amount by scanning the owner's NayaPay QR code, and uploads a screenshot of the receipt.
+
+**Nothing is added automatically.** The receipt is read by Gemini (`app/engine/receipt_reader.py`, model choosable in AI -> AI models, "Payment receipt reading"; the AI only reads and never decides) and checked in code
+(`payment_service.run_checks`): it is a clear receipt, the amount is right, it was sent to the owner's account (masked numbers like `0300*****67` are matched), it says successful, it was paid after the order and within N hours,
+the transaction number was never used, the picture was never used, and no sign of editing. An exact repeat of an approved payment (same transaction number or same picture) is rejected at once. Everything else goes to the owner under
+**Money -> Payments -> Waiting for you**: the receipt next to what the AI read and the green / yellow / red checks, then **Approve** (adds tokens + bonus once, written in the token history) or **Reject** with a reason (the member may upload a better
+receipt, up to N tries). An approved payment can be taken back. If the AI is unavailable the receipt still goes to the owner with a warning. Receipt pictures are private (the member and the owner) and deleted after 90 days; the transaction number and
+picture fingerprint stay, so a receipt can never be reused.
+
+**Money -> Packages** holds the payment setup (QR picture, account name and ID that receipts are checked against, rate, how long a receipt is valid, limits, a note) and the package list. Members can buy only when a QR code, the receiver and at least one package are set.
+Whop will be a second `method` on the same orders (its confirmation replaces the receipt check). Code: `app/services/payment_service.py`, `app/controllers/payment_controller.py`, model `PaymentOrder`, endpoints `/api/payments*` and `/api/admin/payments*`.
 
 ## Packages from GitHub (requirements.txt)
 

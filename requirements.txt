@@ -1,8 +1,8 @@
 pillow>=10.0.0
 requests>=2.31
-llm-router @ git+https://github.com/Aadi100/llm-router   # one call for Gemini / DeepSeek (and Claude, OpenAI...) with fallback
-video-title-writer @ git+https://github.com/Aadi100/video-title-writer   # titles, descriptions and tags: written, checked and repaired
-clip-moment-finder @ git+https://github.com/Aadi100/clip-moment-finder   # picks the best moments of a long video: checked, snapped to clean cuts
+llm-router @ git+https://github.com/Aadi100/llm-router@v0.2.0   # one call for Gemini / DeepSeek (and Claude, OpenAI...) with fallback
+video-title-writer @ git+https://github.com/Aadi100/video-title-writer@v0.2.0   # titles, descriptions and tags: written, checked and repaired
+clip-moment-finder @ git+https://github.com/Aadi100/clip-moment-finder@v0.2.0   # picks the best moments of a long video: checked, snapped to clean cuts
 python-dotenv>=1.0
 yt-dlp[default]>=2025.11.0   # [default] brings yt-dlp-ejs: the YouTube JavaScript challenge solver (without it formats go missing)
 faster-whisper>=1.0.0

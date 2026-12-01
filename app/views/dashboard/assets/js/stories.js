@@ -118,7 +118,7 @@ async function stories() {
     const pn = e.parts > 1 ? ` in ${e.parts} parts${e.discount ? ` (${e.discount}% off each part)` : ""}` : "";
     box.innerHTML = e.free ? `${e.scenes} scenes${pn}: free for the owner (the usage is still recorded).` : `${e.scenes} scenes${pn}: <b>about ${e.tokens} tokens</b> (${e.pictures} pictures${e.video_scenes ? `, ${e.video_scenes} AI video scene${e.video_scenes === 1 ? "" : "s"}` : ""}${e.motion_scenes ? `, ${e.motion_scenes} with camera movement` : ""}). The tokens are held now and what is not used comes back. A failed story costs nothing.`;
     const low = !e.free && e.balance !== null && e.tokens > e.balance, cap = !e.free && e.cap_left !== null && e.tokens > e.cap_left;
-    if (low) box.insertAdjacentHTML("beforeend", `<div class="stwarn">You have ${e.balance} token${e.balance === 1 ? "" : "s"} and this needs about ${e.tokens}. Make it smaller (fewer scenes, parts or AI video), or ask the owner for more tokens.</div>`);
+    if (low) box.insertAdjacentHTML("beforeend", `<div class="stwarn">You have ${e.balance} token${e.balance === 1 ? "" : "s"} and this needs about ${e.tokens}. Make it smaller (fewer scenes, parts or AI video), or <a href="#/buy">buy more tokens</a>.</div>`);
     else if (cap) box.insertAdjacentHTML("beforeend", `<div class="stwarn">You can spend ${e.cap_left} more token${e.cap_left === 1 ? "" : "s"} on story videos today and this needs about ${e.tokens}. Make it smaller, or try again tomorrow.</div>`);
     if ($("#st_go")) $("#st_go").disabled = !!(low || cap);
     const per = e.detail && e.detail[part] ? e.detail[part].per_scene : [];

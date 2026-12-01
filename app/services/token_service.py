@@ -159,7 +159,7 @@ def adjust(uid, delta: int, reason: str, ref: Optional[str] = None) -> int:
     _ledger(uid, delta, int(u.tokens), reason, ref)
     if delta < 0 and u.role != "owner" and int(u.tokens) < LOW_TOKENS <= int(u.tokens) - delta:
         from app.services import notification_service as notes
-        notes.notify(str(uid), "tokens", "Your token balance is low", f"You have {int(u.tokens)} tokens left. Ask the owner to add more so your videos keep running.", "#/usage", "warn", key="lowtok")
+        notes.notify(str(uid), "tokens", "Your token balance is low", f"You have {int(u.tokens)} tokens left. Buy more so your videos keep running.", "#/buy", "warn", key="lowtok")
     return int(u.tokens)
 
 
