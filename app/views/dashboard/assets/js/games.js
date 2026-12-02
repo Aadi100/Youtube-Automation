@@ -3,12 +3,34 @@
 /* ------------------------------------------------------------ games */
 const gameFields = g => `
   <div class="grid g2" style="gap:0 16px">
-    <div><label>Game name</label><input data-f="name" maxlength="60" value="${esc(g.name || "")}" placeholder="e.g. Fortnite"></div>
+    <div><label>Game name</label><input data-f="name" maxlength="60" value="${esc(g.name || "")}" placeholder="e.g. Fortnite"><div class="aifillrow"><button type="button" class="aifill">✦ ${g.id ? "Refresh with AI" : "Fill with AI"}</button><span class="muted aimsg"></span></div></div>
     <div><label>Thumbnail label</label><input data-f="thumb_label" maxlength="20" value="${esc(g.thumb_label || "")}" placeholder="short text on thumbnails"></div>
     <div><label>Twitch categories (exact names, one per line)</label><textarea data-f="twitch_category" rows="3" style="min-height:74px" placeholder="as shown on twitch.tv/directory">${esc(g.twitch_category || "")}</textarea></div>
     <div><label>YouTube searches (one per line, each one is searched)</label><textarea data-f="youtube_query" rows="3" style="min-height:74px" placeholder="e.g. Fortnite funny moments&#10;Fortnite best clips&#10;Fortnite fails">${esc(g.youtube_query || "")}</textarea></div>
   </div>
-  <label>Hashtags (comma separated, no #)</label><input data-f="hashtags" value="${esc((g.hashtags || []).join(", "))}" placeholder="Fortnite, FortniteClips">`;
+  <label>Hashtags (comma separated, no #)</label><input data-f="hashtags" value="${esc((g.hashtags || []).join(", "))}" placeholder="Fortnite, FortniteClips"><div class="aisum" hidden></div>`;
+/* "Fill with AI": the studio researches the game name on the web and fills in the fields below it. Nothing is saved until the member presses Add or Save. */
+function wireAi(root) {
+  const btn = root.querySelector(".aifill"); if (!btn) return;
+  const msg = root.querySelector(".aimsg"), sum = root.querySelector(".aisum");
+  btn.onclick = guard(async () => {
+    const name = root.querySelector("[data-f=name]").value.trim();
+    if (name.length < 2) throw new Error("Type the name of the game first.");
+    const label0 = btn.textContent; btn.disabled = true; btn.textContent = "Researching the game…"; msg.textContent = "Searching the web for what is current. This can take up to a minute.";
+    try {
+      const {id} = await api("/api/games/ai-fill", {method: "POST", body: {name}});
+      let r = {status: "running"};
+      for (let i = 0; i < 60 && r.status === "running"; i++) { await new Promise(s => setTimeout(s, 2000)); if (!root.isConnected) return; r = await api("/api/games/ai-fill/" + id); }
+      if (r.status === "running") throw new Error("This is taking too long. Try again in a moment.");
+      if (r.status === "error") throw new Error(r.error || "The AI could not fill this in.");
+      const d = r.result, set = (f, v) => { const el = root.querySelector(`[data-f=${f}]`); if (el) { el.value = v; el.classList.add("aifilled"); } };
+      set("thumb_label", d.thumb_label); set("twitch_category", d.twitch_categories.join("\n")); set("youtube_query", d.youtube_searches.join("\n")); set("hashtags", d.hashtags.join(", "));
+      sum.hidden = false;
+      sum.innerHTML = `<b>✦ ${esc(d.ai)} suggested these.</b> ${d.trending ? esc(d.trending) : ""}<div class="muted" style="margin-top:6px">${d.notes.map(esc).join(" ")}${d.game && d.game.toLowerCase() !== name.toLowerCase() ? ` Official name: ${esc(d.game)}.` : ""} Read them, change anything, then ${root.querySelector("[data-a=save]") ? "press Save" : "press Add game"}.</div>`;
+      toast("Filled in. Check it, then save.");
+    } finally { btn.disabled = false; btn.textContent = label0; msg.textContent = ""; }
+  });
+}
 const readFields = root => { const o = {}; root.querySelectorAll("[data-f]").forEach(i => o[i.dataset.f] = i.value); return o; };
 
 async function games() {
@@ -18,6 +40,7 @@ async function games() {
       <div class="row" style="margin-top:16px"><button class="pri" id="addg">Add game</button><button id="cancelnew">Cancel</button>
       <span class="muted">Leave the other fields blank to fill them in automatically from the name.</span></div></div>
     <div class="gcards" id="glist"></div>`;
+  wireAi($("#newg"));
   $("#newbtn").onclick = () => { $("#newcard").hidden = false; $("#newg [data-f=name]").focus(); };
   $("#cancelnew").onclick = () => { $("#newcard").hidden = true; };
   const load = guard(async () => {
@@ -33,6 +56,7 @@ async function games() {
       : emptyState("games", "No games yet", "Add your first game to start making videos.");
     $("#glist").querySelectorAll(".gcard[data-id]").forEach(card => {
       const id = card.dataset.id, out = card.querySelector("[data-out]");
+      wireAi(card);
       card.querySelector("[data-f-en]").onchange = guard(async e => { await api(`/api/games/${id}`, {method: "PATCH", body: {enabled: e.target.checked}}); toast(e.target.checked ? "Game enabled" : "Game disabled"); load(); });
       card.querySelector("[data-a=save]").onclick = guard(async () => { await api(`/api/games/${id}`, {method: "PATCH", body: readFields(card)}); toast("Saved"); load(); });
       card.querySelector("[data-a=del]").onclick = guard(async () => {

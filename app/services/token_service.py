@@ -51,6 +51,7 @@ DEFAULT_PRICING = {
     "server_per_video": 1.0,         # the server itself (CPU, disk, bandwidth, email service, domain, certificate): charged for every video made
     "finder_scan": 0.5,              # one Clip Finder scan (CPU and bandwidth)
     "editor_render": 0.3,            # one render in the Editor
+    "game_fill": 0.1,                # "Fill with AI" on the Games page: the AI researches a game and fills in the form (charged only when it worked)
     "research_run": 4.0,             # one clipping-research run (the search costs more than normal AI text)
     "storage_extra_gb_month": 1.0,   # each GB a member keeps above the free storage, per month (charged a little each day)
     "upload_short": 3.0,             # every upload of a Short to YouTube
@@ -314,6 +315,7 @@ ACTIONS = {   # price key -> (usage kind, provider, ledger reason, what to call 
     "finder_scan": ("scan", "finder", "Clip Finder scan", "A Clip Finder scan"),
     "editor_render": ("edit", "editor", "Editor render", "An Editor render"),
     "research_run": ("research", "run", "Research run", "A research run"),
+    "game_fill": ("research", "game", "AI game setup (Games page)", "Filling in a game with AI"),
     "email_send": ("email", "send", "Email sent to you", "An email"),
     "social_caption": ("social", "caption", "AI caption for another platform", "An AI caption"),
     "story_script": ("story", "script", "Story script", "A story script"),

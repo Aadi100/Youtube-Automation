@@ -4,7 +4,10 @@ import re
 from flask import Blueprint
 
 from app.http import register
-from app.models import Clip, Game, Video
+import threading
+
+from app.models import Clip, Game, System, Video, now
+from app.http import rate_ok
 
 
 def _game_fields(d: dict, partial: bool = False) -> dict:
@@ -74,7 +77,49 @@ def h_game_test(h, gid):
     h.send_json(200, {"twitch": {"ok": t_ok, "message": t_msg}, "youtube": {"ok": y_ok, "message": y_msg}})
 
 
+def _job_doc(jid: str) -> str:
+    return f"gamefill:{jid}"
+
+
+def _fill_run(jid: str, uid: str, name: str) -> None:
+    """Research one game in the background; the page asks for the answer every few seconds (the web research can take a minute)."""
+    try:
+        from app.engine import game_ai
+        res = game_ai.fill(name)
+        from app.services import token_service as tokens
+        tokens.charge_action(uid, "game_fill", ref=jid)                  # a fill that worked is paid for (0.1 token); a failed one is free
+        System.set_fields(_job_doc(jid), {"status": "done", "result": res}, upsert=True)
+    except Exception as e:
+        System.set_fields(_job_doc(jid), {"status": "error", "error": (str(e) if isinstance(e, RuntimeError) else f"{type(e).__name__}: {str(e)}")[:300]}, upsert=True)
+
+
+def h_game_ai_start(h):
+    name = str(h.body_json().get("name") or "").strip()
+    if len(name) < 2:
+        raise ValueError("Type the name of the game first.")
+    if not rate_ok(f"gamefill:{h.uid}", 8, 600):
+        raise ValueError("Slow down: you can fill in 8 games with AI every 10 minutes.")
+    from app.services import token_service as tokens
+    why = tokens.small_shortfall(h.uid, "game_fill")
+    if why:
+        raise ValueError(why)
+    import secrets
+    jid = secrets.token_hex(10)
+    System.set_fields(_job_doc(jid), {"user_id": h.uid, "status": "running", "t": now().timestamp()}, upsert=True)
+    threading.Thread(target=_fill_run, args=(jid, h.uid, name), daemon=True).start()
+    h.send_json(202, {"id": jid})
+
+
+def h_game_ai_poll(h, jid):
+    d = System.find_one(id=_job_doc(jid))
+    if not d or d.get("user_id") != h.uid:
+        return h.send_json(404, {"error": "not found"})
+    h.send_json(200, {"status": d.get("status"), "result": d.get("result"), "error": d.get("error")})
+
+
 ROUTES = [
+    (r"/api/games/ai-fill", "POST", h_game_ai_start),
+    (r"/api/games/ai-fill/([0-9a-f]{20})", "GET", h_game_ai_poll),
     (r"/api/games", "GET", h_games),
     (r"/api/games", "POST", h_game_create),
     (r"/api/games/([a-z0-9-]{1,40})", "PATCH", h_game_patch),
