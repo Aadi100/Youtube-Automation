@@ -91,6 +91,13 @@ def maintenance() -> None:
                 if st["videos_cleaned"] or st["inputs_removed"] or st["temp_removed"]:
                     print(f"[studio] cleanup: {st}")
                 try:
+                    from app.services import faceless_service
+                    n_f = faceless_service.auto_tick()
+                    if n_f:
+                        print(f"[studio] {n_f} faceless video(s) started")
+                except Exception as e:
+                    print(f"[studio] faceless tick failed: {type(e).__name__}")
+                try:
                     from app.services import token_lots
                     ended = token_lots.expire_due()
                     if ended:

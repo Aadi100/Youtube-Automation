@@ -15,10 +15,11 @@ SYSTEM = (
     "Never put streamer names, web addresses or @handles in the searches or hashtags.")
 
 
-def _request(name: str) -> str:
-    return (f'Today is {datetime.utcnow().strftime("%Y-%m-%d")}. The category is "{name}": a video game or any other topic. Decide which it is. Search the web for its latest news, season or update, what is trending around it this month, and, if it is on Twitch, the exact name '
+def _request(name: str, types: Optional[List[Dict]] = None) -> str:
+    names = " | ".join(t["name"] for t in (types or [{"name": "Video game"}, {"name": "Any other topic"}]))
+    return (f'Today is {datetime.utcnow().strftime("%Y-%m-%d")}. The category is "{name}": a video game or any other topic. Decide which type it is. Search the web for its latest news, season or update, what is trending around it this month, and, if it is on Twitch, the exact name '
             "of its category on Twitch (as listed on twitch.tv/directory).\nAnswer with ONE JSON object and nothing else:\n"
-            '{"type": "game" or "topic", "game": "the official name of the game or topic", "thumb_label": "a short punchy label for thumbnails, ALL CAPS, at most 20 characters (usually the short name)", '
+            '{"type": "exactly one of: ' + names + '", "game": "the official name of the game or topic", "thumb_label": "a short punchy label for thumbnails, ALL CAPS, at most 20 characters (usually the short name)", '
             '"twitch_categories": ["the exact Twitch category name(s), at most 3, only names you saw on Twitch or a reliable page; an empty list when the topic has no Twitch category"], '
             '"youtube_searches": ["4 to 6 different YouTube searches (3 to 8 words each) that find fresh, popular videos of this category: for a game funny moments, best plays, fails and what is new (season, update); for a topic the best, most watched and newest videos"], '
             '"hashtags": ["6 to 10 hashtags without the # sign: the game\'s own tags and the ones that trend with it"], '
@@ -42,7 +43,7 @@ def _line(v, n: int) -> str:
     return " ".join(s.split())[:n].strip()
 
 
-def clean(d: Dict, name: str) -> Dict:
+def clean(d: Dict, name: str, types: Optional[List[Dict]] = None) -> Dict:
     """Only what is valid: short strings, no links or handles, no duplicates, sensible counts."""
     d = d if isinstance(d, dict) else {}
     def many(v, count: int, width: int, minlen: int = 3) -> List[str]:
@@ -58,9 +59,18 @@ def clean(d: Dict, name: str) -> Dict:
         if 2 <= len(t) <= 30 and t.lower() not in [o.lower() for o in tags]:
             tags.append(t)
     label = _line(d.get("thumb_label"), 20).upper() or name.upper()[:20]
-    kind = str(d.get("type") or d.get("kind") or "").strip().lower()
-    return {"kind": kind if kind in ("game", "topic") else "game", "game": _line(d.get("game"), 60) or name, "thumb_label": label, "twitch_categories": many(d.get("twitch_categories"), 3, 60, 2),
+    kind = _kind(str(d.get("type") or d.get("kind") or ""), types)
+    return {"kind": kind, "game": _line(d.get("game"), 60) or name, "thumb_label": label, "twitch_categories": many(d.get("twitch_categories"), 3, 60, 2),
             "youtube_searches": many(d.get("youtube_searches"), 6, 70, 6), "hashtags": tags[:10], "trending": _line(d.get("trending"), 260)}
+
+
+def _kind(answer: str, types: Optional[List[Dict]]) -> str:
+    """The type id for the AI's answer (a type name, or the old 'game' / 'topic'). Unknown answers are a game, like before types existed."""
+    a = answer.strip().lower()
+    for t in (types or []):
+        if a in (t["name"].lower(), t["id"].lower()):
+            return t["id"]
+    return "topic" if a in ("topic", "any other topic") else "game"
 
 
 def check_twitch(cats: List[str], name: str) -> Tuple[List[str], str]:
@@ -87,7 +97,7 @@ def check_twitch(cats: List[str], name: str) -> Tuple[List[str], str]:
     return cats, f"Twitch has no category named {', '.join(repr(c) for c in (cats or [name]))}. Check the exact spelling on twitch.tv/directory."
 
 
-def _research(name: str) -> Tuple[str, str, int]:
+def _research(name: str, types: Optional[List[Dict]] = None) -> Tuple[str, str, int]:
     """(answer text, which AI did it, web pages used). Falls back to what the AI knows when no searching AI is ready."""
     from app.engine import claude_util
     from app.engine import web_research as wr
@@ -95,7 +105,7 @@ def _research(name: str) -> Tuple[str, str, int]:
     info = {p["id"]: p for p in rs.provider_info()}
     order = list(dict.fromkeys([rs.default_provider(), "claude", "gemini", "deepseek"]))
     pick = next((p for p in order if info[p]["ready"]), "")
-    user = _request(name)
+    user = _request(name, types)
     if pick == "claude":
         text, sources, _ = claude_util.ask_with_search("research", SYSTEM, user, max_searches=5, max_tokens=3000, timeout=180, model_id=info["claude"]["model"])
         return text, "Claude", len(sources)
@@ -109,16 +119,17 @@ def _research(name: str) -> Tuple[str, str, int]:
     return llm.generate("metadata", SYSTEM + "\n\n" + user, json_mode=True, timeout=90), "", 0
 
 
-def fill(name: str) -> Dict:
+def fill(name: str, types: Optional[List[Dict]] = None) -> Dict:
     """The suggestions for one game name. Raises RuntimeError with a message the page can show."""
     name = _line(name, 60)
     if len(name) < 2:
         raise RuntimeError("Type the name of the category first.")
-    text, who, pages = _research(name)
-    out = clean(_json(text), name)
+    text, who, pages = _research(name, types)
+    out = clean(_json(text), name, types)
     if not out["youtube_searches"] and not out["twitch_categories"]:
         raise RuntimeError("The AI found nothing usable for this name. Check the spelling, or fill the form by hand.")
-    if out["kind"] == "topic" and not out["twitch_categories"]:
+    from app.engine import subject
+    if not subject.get_type(out["kind"])["twitch"] and not out["twitch_categories"]:
         cats, note = [], "This topic is not on Twitch, so only YouTube will be searched."
     else:
         cats, note = check_twitch(out["twitch_categories"], out["game"] if out["game"].lower() == name.lower() else name)

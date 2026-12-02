@@ -10,7 +10,7 @@ from app.models import Clip, Game, System, Video, now
 from app.http import rate_ok
 
 
-def _game_fields(d: dict, partial: bool = False) -> dict:
+def _game_fields(d: dict, partial: bool = False, uid=None) -> dict:
     """Validate/clean a game form. Raises ValueError with a message the dashboard can show."""
     out = {}
     if not partial:  # new game: blank fields mean "fill in automatically"
@@ -21,8 +21,11 @@ def _game_fields(d: dict, partial: bool = False) -> dict:
             raise ValueError("Game name is required (max 60 characters).")
         out["name"] = name
     if "kind" in d or not partial:
-        k = str(d.get("kind") or "game").strip().lower()
-        out["kind"] = k if k in ("game", "topic") else "game"
+        from app.engine import subject
+        k = str(d.get("kind") or "game").strip()
+        if not subject.type_exists(k, uid):
+            raise ValueError("That type does not exist. Choose another or add it first.")
+        out["kind"] = k
     if "twitch_category" in d:
         out["twitch_category"] = "\n".join(l.strip() for l in str(d["twitch_category"]).splitlines() if l.strip())[:400]
     if "youtube_query" in d:
@@ -35,8 +38,9 @@ def _game_fields(d: dict, partial: bool = False) -> dict:
     if "enabled" in d:
         out["enabled"] = bool(d["enabled"])
     if not partial:  # sensible defaults for a new game
-        topic = out.get("kind") == "topic"
-        if not topic:                                  # a topic is often not on Twitch: no category means Twitch is skipped
+        from app.engine import subject
+        topic = not subject.get_type(out.get("kind"))["twitch"]
+        if not topic:                                  # a type without Twitch categories (a topic): no category means Twitch is skipped
             out.setdefault("twitch_category", out["name"])
         out.setdefault("youtube_query", f"{out['name']} best moments" if topic else f"{out['name']} gameplay highlights")
         out.setdefault("hashtags", [re.sub(r"[^A-Za-z0-9]", "", out["name"])] if re.sub(r"[^A-Za-z0-9]", "", out["name"]) else [])
@@ -56,11 +60,11 @@ def h_games(h):
 def h_game_create(h):
     if Game.total(user_id=h.uid) >= (200 if h.is_owner() else 12):
         raise ValueError("You have reached the limit for games.")
-    h.send_json(201, Game.create_for(_game_fields(h.body_json()), h.uid))
+    h.send_json(201, Game.create_for(_game_fields(h.body_json(), uid=h.uid), h.uid))
 
 
 def h_game_patch(h, gid):
-    g = Game.update_for(gid, _game_fields(h.body_json(), partial=True) or {"enabled": True}, h.uid)
+    g = Game.update_for(gid, _game_fields(h.body_json(), partial=True, uid=h.uid) or {"enabled": True}, h.uid)
     h.send_json(200 if g else 404, g or {"error": "not found"})
 
 
@@ -90,7 +94,8 @@ def _fill_run(jid: str, uid: str, name: str) -> None:
     """Research one game in the background; the page asks for the answer every few seconds (the web research can take a minute)."""
     try:
         from app.engine import game_ai
-        res = game_ai.fill(name)
+        from app.engine import subject
+        res = game_ai.fill(name, subject.types_for(uid))
         from app.services import token_service as tokens
         tokens.charge_action(uid, "game_fill", ref=jid)                  # a fill that worked is paid for (0.1 token); a failed one is free
         System.set_fields(_job_doc(jid), {"status": "done", "result": res}, upsert=True)
@@ -122,7 +127,60 @@ def h_game_ai_poll(h, jid):
     h.send_json(200, {"status": d.get("status"), "result": d.get("result"), "error": d.get("error")})
 
 
+def _type_fields(d: dict) -> dict:
+    name = " ".join(str(d.get("name") or "").split())[:30]
+    if len(name) < 2:
+        raise ValueError("Give the type a name (at least 2 letters), for example Cooking or News.")
+    about = " ".join(str(d.get("ai_about") or "").split())[:120]
+    art = " ".join(str(d.get("ai_art") or "").split())[:160]
+    return {"name": name, "ai_about": about, "ai_art": art, "twitch": bool(d.get("twitch"))}
+
+
+def h_types(h):
+    from app.engine import subject
+    h.send_json(200, subject.types_for(h.uid))
+
+
+def h_type_create(h):
+    import secrets as _s
+    from app.models import CategoryType
+    f = _type_fields(h.body_json())
+    from app.engine import subject
+    if len(subject.types_for(h.uid)) - len(subject.BUILTIN) >= 20:
+        raise ValueError("You can add up to 20 types.")
+    if any(t["name"].lower() == f["name"].lower() for t in subject.types_for(h.uid)):
+        raise ValueError("You already have a type with that name.")
+    tid = (re.sub(r"[^a-z0-9]+", "-", f["name"].lower()).strip("-")[:20] or "type") + "-" + _s.token_hex(3)
+    CategoryType(id=tid, user_id=h.uid, created_at=now(), **f).save(force_insert=True)
+    h.send_json(201, subject.get_type(tid))
+
+
+def h_type_patch(h, tid):
+    from app.engine import subject
+    from app.models import CategoryType
+    d = CategoryType.objects(id=tid, user_id=h.uid).first()
+    if not d:
+        return h.send_json(404, {"error": "That type was not found (the built-in types cannot be changed)."})
+    f = _type_fields({**{"name": d.name, "ai_about": d.ai_about, "ai_art": d.ai_art, "twitch": d.twitch}, **h.body_json()})
+    if any(t["name"].lower() == f["name"].lower() and t["id"] != tid for t in subject.types_for(h.uid)):
+        raise ValueError("You already have a type with that name.")
+    CategoryType.objects(id=tid).update(**{f"set__{k}": v for k, v in f.items()})
+    h.send_json(200, subject.get_type(tid))
+
+
+def h_type_delete(h, tid):
+    from app.models import CategoryType
+    if Game.total(user_id=h.uid, kind=tid):
+        raise ValueError("Some of your categories use this type. Change their type first.")
+    n = CategoryType.objects(id=tid, user_id=h.uid).delete()
+    h.send_json(200 if n else 404, {"ok": bool(n)} if n else {"error": "That type was not found."})
+
+
 ROUTES = [
+    (r"/api/category-types", "GET", h_types),
+    (r"/api/category-types", "POST", h_type_create),
+    (r"/api/category-types/([a-z0-9-]{1,40})", "PATCH", h_type_patch),
+    (r"/api/category-types/([a-z0-9-]{1,40})", "DELETE", h_type_delete),
     (r"/api/games/ai-fill", "POST", h_game_ai_start),
     (r"/api/games/ai-fill/([0-9a-f]{20})", "GET", h_game_ai_poll),
     (r"/api/games", "GET", h_games),

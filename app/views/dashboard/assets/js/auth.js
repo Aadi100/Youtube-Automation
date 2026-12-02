@@ -49,7 +49,7 @@ async function refreshTokens() {
 }
 async function boot() {
   try { ME = (await api("/api/me")).user; } catch (e) { return; }   // not logged in: showAuth() is already open
-  buildShell();
+  buildShell(); addFacelessMenu();
   refreshTokens(); setInterval(refreshTokens, 20000);
   const q = new URLSearchParams(location.search);   // back from Google sign-in
   if (q.get("yt")) { toast(q.get("yt") === "ok" ? `YouTube connected: ${q.get("msg")}` : `YouTube sign-in failed: ${q.get("msg") || ""}`, q.get("yt") !== "ok"); history.replaceState(null, "", location.pathname + location.hash); }

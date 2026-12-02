@@ -17,6 +17,53 @@ def _sets(fields: Dict) -> Dict:
 
 
 # ---- games ---------------------------------------------------------------
+class CategoryType(Doc):
+    """A type a person defined for their categories (besides the built-in Video game and Any other topic): how an AI prompt should describe it and its pictures."""
+    id = StringField(primary_key=True)            # slug-xxxxxx
+    name = StringField()
+    user_id = StringField()
+    ai_about = StringField()                      # how a prompt names a category of this type; {name} is the category
+    ai_art = StringField()                        # the picture style sentence; {name} is the category
+    twitch = BooleanField(default=False)          # does this type have Twitch categories to search?
+    created_at = DateTimeField()
+    meta = {"collection": "category_types", "indexes": ["user_id"]}
+
+
+class ChannelPlan(Doc):
+    """A faceless channel (beta): one niche and one kind of video, made again and again from a list of approved topics."""
+    user_id = StringField()
+    name = StringField()
+    niche = StringField()                         # any topic, in the owner's words: "space facts", "cooking tips", "scary stories"
+    format = StringField(default="facts")         # facts | story | explainer | tips
+    genre = StringField(default="history")        # the story genre that sets the narrator's mood
+    tone = StringField(default="friendly")
+    style = StringField(default="cartoon3d")      # the picture style of every scene
+    voice = StringField(default="")               # a narrator id; empty = chosen from the genre
+    language = StringField(default="en")
+    seconds = IntField(default=40)
+    per_week = IntField(default=2)
+    auto_make = BooleanField(default=False)       # make the next approved topic by itself (never for sensitive niches)
+    status = StringField(default="active")        # active | paused
+    sensitive = StringField(default="")           # why this niche needs a human check (health, money, law, news ...), or empty
+    created_at = DateTimeField()
+    last_made_at = DateTimeField()
+    meta = {"collection": "channel_plans", "indexes": [("user_id", "-created_at")]}
+
+
+class PlanTopic(Doc):
+    """One video idea of a channel plan and where it stands."""
+    plan_id = StringField()
+    user_id = StringField()
+    title = StringField()
+    angle = StringField()
+    status = StringField(default="proposed")      # proposed | approved | rejected | making | done | failed
+    story_id = StringField()                      # the story job that makes it
+    error = StringField()
+    created_at = DateTimeField()
+    made_at = DateTimeField()
+    meta = {"collection": "plan_topics", "indexes": [("plan_id", "created_at"), ("user_id", "status")]}
+
+
 class Game(Doc):
     """One doc per category you cover (a video game or any other topic): where to find its clips and how to brand its videos."""
     id = StringField(primary_key=True)            # slug
