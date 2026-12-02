@@ -184,7 +184,7 @@ def store(uid) -> Dict:
     u = User.find_one(id=oid(str(uid))) or {}
     _expire()
     mine = PaymentOrder.find_all(user_id=str(uid), order=("-created_at",), limit=30)
-    return {"ready": not why, "why": why, "owner": u.get("role") == "owner", "balance": tokens.balance(uid), "rate": s["rate"], "valid_hours": s["valid_hours"], "payee_name": s["payee_name"], "payee_id": s["payee_id"],
+    return {"ready": not why, "why": why, "owner": u.get("role") == "owner", "balance": tokens.balance(uid), "rate": s["rate"], "valid_hours": s["valid_hours"], "max_attempts": s["max_attempts"], "payee_name": s["payee_name"], "payee_id": s["payee_id"],
             "instructions": s["instructions"], "qr_version": s["qr_version"], "packages": [package_view(p, s["rate"]) for p in packages(True)], "orders": [view(o) for o in mine]}
 
 

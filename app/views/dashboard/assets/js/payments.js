@@ -4,55 +4,94 @@ const payUsd = n => "$" + Number(n).toFixed(2), payRs = n => "Rs " + Number(n).t
 const payBadge = s => `<span class="badge ${({approved: "uploaded", review: "pending", checking: "running", awaiting_receipt: "pending", rejected: "failed", cancelled: "declined", expired: "declined", reversed: "failed"})[s] || ""}">${esc({awaiting_receipt: "not paid yet", review: "waiting for the owner", checking: "reading the receipt"}[s] || s)}</span>`;
 
 /* ------------------------------------------------------------ a member buys tokens */
+const PAY_ICON = {
+  up: '<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+};
 async function buy() {
   let st = null, active = location.hash.split("/")[2] || "", pollT = null;
-  $("#main").innerHTML = `<h1>Buy tokens</h1><p class="lede">Pick a package, pay with the QR code in your NayaPay (or any Raast) app, then upload the receipt. The owner confirms it and the tokens are added to your account.</p><div id="by_body"><p class="muted">Loading…</p></div>`;
+  $("#main").innerHTML = `<div class="buyhead"><div><h1>Buy tokens</h1><p class="lede">Choose a package, pay with the QR code in NayaPay (or any Raast app), then upload your receipt. Your tokens are added as soon as the owner confirms the payment.</p></div><div id="by_bal"></div></div><div id="by_body"><p class="muted">Loading…</p></div>`;
   const stop = () => { if (pollT) clearTimeout(pollT); pollT = null; };
+  const copy = async txt => { try { await navigator.clipboard.writeText(txt); toast("Copied"); } catch (e) { toast("Select the text and copy it by hand", true); } };
   const draw = guard(async () => {
     st = await api("/api/payments/store");
     const open = st.orders.find(o => o.id === active) || null;
-    const pk = p => `<div class="card pkg"><div class="pkgn">${esc(p.name)}</div><div class="pkgt">${p.total.toLocaleString()}<span> tokens</span></div>
-      ${p.bonus ? `<div class="pkgb">${p.tokens.toLocaleString()} + <b>${p.bonus.toLocaleString()} bonus</b> (+${p.bonus_pct}%)</div>` : `<div class="pkgb muted">${p.tokens.toLocaleString()} tokens</div>`}
-      <div class="pkgp"><span>${payUsd(p.usd)}</span><span class="muted">· ${payRs(p.rs)}</span></div><div class="muted" style="font-size:12px;margin-bottom:12px">about $${p.usd_per_token.toFixed(3)} per token</div>
-      <button class="pri by_pick" data-id="${p.id}" ${st.ready && !st.owner ? "" : "disabled"}>Buy</button></div>`;
-    $("#by_body").innerHTML = `${st.owner ? `<div class="card" style="margin-bottom:14px">You are the owner, so you are never charged. This is how members see this page. Set the packages and the QR code in Money → Packages.</div>` : ""}
-      ${!st.ready && !st.owner ? `<div class="card sobanner warn" style="margin-bottom:14px"><span class="sodot"></span><div><b>${esc(st.why)}</b></div></div>` : ""}
-      <div class="toolbar"><span class="muted">You have <b>${Number(st.balance).toLocaleString()}</b> tokens. One dollar is about Rs ${Number(st.rate).toLocaleString()}.</span></div>
-      <div class="pkgrid">${st.packages.map(pk).join("") || `<p class="muted">No packages yet.</p>`}</div>
+    $("#by_bal").innerHTML = `<div class="buybal"><div><b>${Number(st.balance).toLocaleString()}</b><span>tokens in your account</span></div></div>`;
+    const many = st.packages.length > 1, bestId = many ? st.packages.reduce((a, b) => b.usd_per_token < a.usd_per_token ? b : a).id : "";
+    const pk = p => `<div class="card bpk ${p.id === bestId ? "best" : ""}">${p.id === bestId ? `<span class="bptag">Best value</span>` : ""}
+      <div class="bpn">${esc(p.name)}</div>
+      <div class="bpt"><b>${p.total.toLocaleString()}</b><span>tokens</span></div>
+      ${p.bonus ? `<div class="bpb">+${p.bonus.toLocaleString()} bonus tokens <span>(+${p.bonus_pct}%)</span></div>` : `<div class="bpb none">No bonus</div>`}
+      <div class="bpline"></div>
+      <div class="bpp"><b>${payUsd(p.usd)}</b><span>${payRs(p.rs)}</span></div>
+      <div class="bpper">about $${p.usd_per_token.toFixed(3)} per token</div>
+      <button class="pri by_pick" data-id="${p.id}" ${st.ready && !st.owner ? "" : "disabled"}>Buy ${esc(p.name)}</button></div>`;
+    $("#by_body").innerHTML = `${st.owner ? `<div class="card sobanner warn" style="margin-bottom:18px"><span class="sodot"></span><div><b>You are the owner, so you are never charged.</b><div class="muted">This is how members see this page. Set the packages and the QR code in Money → Packages.</div></div></div>` : ""}
+      ${!st.ready && !st.owner ? `<div class="card sobanner warn" style="margin-bottom:18px"><span class="sodot"></span><div><b>${esc(st.why)}</b></div></div>` : ""}
+      <div class="bpgrid">${st.packages.map(pk).join("") || `<p class="muted">No packages yet.</p>`}</div>
+      <p class="muted bpnote">Rupee prices use today's rate of Rs ${Number(st.rate).toLocaleString()} for one dollar.</p>
       <div id="by_order"></div>
-      <section class="card" style="margin-top:18px"><div class="sechead"><h2>My payments</h2></div>${st.orders.length ? `<table><thead><tr><th>Order</th><th>Package</th><th>Tokens</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody>${st.orders.map(o => `
-        <tr><td><b>${esc(o.code)}</b><div class="muted">${when(o.created_at)}</div></td><td>${esc(o.package)}</td><td>${o.total.toLocaleString()}${o.bonus ? ` <span class="muted">(${o.bonus} bonus)</span>` : ""}</td><td>${payUsd(o.usd)}<div class="muted">${payRs(o.rs)}</div></td>
-        <td>${payBadge(o.status)}${o.note ? `<div class="muted" style="max-width:260px">${esc(o.note)}</div>` : ""}</td>
-        <td style="text-align:right;white-space:nowrap">${["awaiting_receipt", "rejected", "review", "checking"].includes(o.status) ? `<button class="by_open" data-id="${o.id}">${o.can_upload ? "Continue" : "Open"}</button>` : ""}${o.can_cancel ? ` <button class="by_cancel" data-id="${o.id}">Cancel</button>` : ""}</td></tr>`).join("")}</tbody></table>` : `<p class="muted" style="margin:0">Nothing bought yet.</p>`}</section>`;
-    document.querySelectorAll(".by_pick").forEach(b => b.onclick = guard(async () => { b.disabled = true; const o = await api("/api/payments", {method: "POST", body: {package_id: b.dataset.id}}); active = o.id; history.replaceState(null, "", "#/buy/" + o.id); draw(); }));
-    document.querySelectorAll(".by_open").forEach(b => b.onclick = () => { active = b.dataset.id; history.replaceState(null, "", "#/buy/" + active); draw(); scrollTo({top: $("#by_order").offsetTop - 80, behavior: "smooth"}); });
+      <section class="card byhist"><div class="sechead"><h2>My payments</h2></div>${st.orders.length ? st.orders.map(o => `
+        <div class="byrow"><div class="byl"><b>${esc(o.code)}</b><span class="muted">${when(o.created_at)}</span></div>
+          <div class="bym"><b>${esc(o.package)}</b><span class="muted">${o.total.toLocaleString()} tokens${o.bonus ? ` (${o.bonus} bonus)` : ""}</span></div>
+          <div class="byp"><b>${payUsd(o.usd)}</b><span class="muted">${payRs(o.rs)}</span></div>
+          <div class="bys">${payBadge(o.status)}${o.note ? `<span class="muted">${esc(o.note)}</span>` : ""}</div>
+          <div class="bya">${["awaiting_receipt", "rejected", "review", "checking"].includes(o.status) ? `<button class="by_open" data-id="${o.id}">${o.can_upload ? "Continue" : "Open"}</button>` : ""}${o.can_cancel ? `<button class="by_cancel" data-id="${o.id}">Cancel</button>` : ""}</div></div>`).join("") : `<div class="byempty"><b>Nothing bought yet</b><span class="muted">Your payments and their status will show here.</span></div>`}</section>`;
+    document.querySelectorAll(".by_pick").forEach(b => b.onclick = guard(async () => { b.disabled = true; const o = await api("/api/payments", {method: "POST", body: {package_id: b.dataset.id}}); active = o.id; history.replaceState(null, "", "#/buy/" + o.id); await draw(); const t = $("#by_order"); if (t) scrollTo({top: t.offsetTop - 70, behavior: "smooth"}); }));
+    document.querySelectorAll(".by_open").forEach(b => b.onclick = () => { active = b.dataset.id; history.replaceState(null, "", "#/buy/" + active); draw().then(() => scrollTo({top: $("#by_order").offsetTop - 70, behavior: "smooth"})); });
     document.querySelectorAll(".by_cancel").forEach(b => b.onclick = guard(async () => { if (!confirm("Cancel this order?")) return; await api(`/api/payments/${b.dataset.id}/cancel`, {method: "POST"}); if (active === b.dataset.id) active = ""; draw(); }));
     if (open) orderPanel(open);
   });
   const orderPanel = o => {
     const box = $("#by_order");
     const payable = o.status === "awaiting_receipt" || (o.status === "rejected" && o.can_upload);
-    box.innerHTML = `<section class="card" style="margin-top:18px"><div class="sechead"><h2>Order ${esc(o.code)}: ${esc(o.package)}</h2><span>${payBadge(o.status)}</span></div>
-      <p style="margin:0 0 12px"><b>${o.total.toLocaleString()} tokens</b>${o.bonus ? ` (${o.tokens.toLocaleString()} + ${o.bonus.toLocaleString()} bonus)` : ""} for <b>${payUsd(o.usd)}</b> = <b>${payRs(o.rs)}</b></p>
-      ${payable ? `<div class="paysteps"><div><div class="paystep"><b>1</b> Pay <b>${payRs(o.rs)}</b></div><img class="payqr" src="/api/payments/qr?v=${st.qr_version}" alt="Payment QR code">
-          <div class="muted" style="margin-top:8px">Scan it with NayaPay, or any app that reads Raast QR codes. Pay <b>exactly ${payRs(o.rs)}</b>.</div>
-          ${st.payee_name || st.payee_id ? `<div style="margin-top:8px">Pay to: <b>${esc(st.payee_name)}</b>${st.payee_id ? ` · ${esc(st.payee_id)}` : ""}</div>` : ""}
-          ${st.instructions ? `<div class="muted" style="margin-top:8px">${esc(st.instructions)}</div>` : ""}</div>
-        <div><div class="paystep"><b>2</b> Upload the receipt</div>
-          <p class="muted" style="margin:0 0 10px">A screenshot of the payment receipt from the app. It must show the amount, the transaction number and the date. Upload within ${st.valid_hours} hours of paying.</p>
-          <input type="file" id="by_file" accept="image/png,image/jpeg,image/webp"><div id="by_prev" style="margin:10px 0"></div>
-          <button class="pri" id="by_up" disabled>Send the receipt</button> <span class="muted" id="by_msg"></span>
-          ${o.attempts ? `<div class="muted" style="margin-top:8px">Tries used: ${o.attempts}</div>` : ""}</div></div>`
-      : `<p style="margin:0">${esc(o.status_text)}</p>${o.note ? `<p class="muted" style="margin:6px 0 0">${esc(o.note)}</p>` : ""}${o.status === "checking" ? `<div class="muted" style="margin-top:8px" id="by_wait">This takes a few seconds…</div>` : ""}`}
-      ${o.status === "rejected" && o.note ? `<p class="muted" style="margin:10px 0 0">Owner's words: ${esc(o.note)}</p>` : ""}</section>`;
+    const at = {awaiting_receipt: 1, rejected: 1, checking: 2, review: 3, approved: 4}[o.status] || 0;       // the step the member is on
+    const steps = ["Pay with the QR code", "Send the receipt", "Owner confirms"];
+    const stepper = `<div class="costeps">${steps.map((s, i) => `<div class="costep ${at > i + 1 ? "done" : at === i + 1 ? (o.status === "rejected" ? "bad" : "on") : ""}"><i>${at > i + 1 ? PAY_ICON.check : i + 1}</i><span>${s}</span></div>`).join("")}</div>`;
+    const head = `<div class="cohead"><div><div class="muted" style="font-size:12.5px">Order ${esc(o.code)}</div><h2>${esc(o.package)} · ${o.total.toLocaleString()} tokens</h2>
+      <div class="muted">${o.bonus ? `${o.tokens.toLocaleString()} + ${o.bonus.toLocaleString()} bonus · ` : ""}<b>${payUsd(o.usd)}</b> · <b>${payRs(o.rs)}</b></div></div><div class="cohr">${payBadge(o.status)}${o.can_cancel ? `<button class="by_cancel2 linkbtn">Cancel order</button>` : ""}</div></div>`;
+    const row = (label, val) => `<div class="corow"><span class="muted">${label}</span><b>${esc(val)}</b><button type="button" class="cp" data-copy="${esc(val)}">Copy</button></div>`;
+    let body;
+    if (payable) {
+      body = `${o.status === "rejected" ? `<div class="coalert"><b>This receipt was not accepted.</b> ${o.note ? esc(o.note) : ""} You can send a better one (try ${o.attempts + 1} of ${st.max_attempts}).</div>` : ""}
+        <div class="cogrid"><div class="copanel card"><div class="cotitle">1 · Pay</div>
+            <div class="coamt">${payRs(o.rs)} <small>exactly</small></div>
+            <div class="qrframe"><img class="payqr" src="/api/payments/qr?v=${st.qr_version}" alt="Payment QR code"></div>
+            <div class="muted" style="margin-bottom:10px">Scan it with NayaPay, or any app that reads Raast QR codes.</div>
+            ${st.payee_name ? row("Account name", st.payee_name) : ""}${st.payee_id ? row("NayaPay ID / phone", st.payee_id) : ""}
+            ${st.instructions ? `<div class="conote">${esc(st.instructions)}</div>` : ""}</div>
+          <div class="copanel card"><div class="cotitle">2 · Send the receipt</div>
+            <p class="muted" style="margin:0 0 14px">A screenshot of the receipt from your app. It must show the amount, the transaction number and the date. Send it within ${st.valid_hours} hours of paying.</p>
+            <label class="drop" id="by_drop"><input type="file" id="by_file" accept="image/png,image/jpeg,image/webp"><span class="dic">${PAY_ICON.up}</span><b>Drop your receipt here</b><span class="muted">or click to choose a picture (JPG, PNG or WEBP, up to 8 MB)</span></label>
+            <div id="by_prev"></div>
+            <button class="pri cobtn" id="by_up" disabled>Send the receipt</button><div class="muted" id="by_msg" style="margin-top:8px"></div>
+            <div class="coprivacy">${PAY_ICON.lock}<span>Private: only you and the owner can see your receipt.</span></div></div></div>`;
+    } else {
+      const icon = {checking: '<div class="spin"></div>', review: PAY_ICON.clock, approved: PAY_ICON.check, rejected: PAY_ICON.x, reversed: PAY_ICON.x, cancelled: PAY_ICON.x, expired: PAY_ICON.x}[o.status] || PAY_ICON.clock;
+      const tone = {approved: "ok", rejected: "bad", reversed: "bad", checking: "run"}[o.status] || "wait";
+      const text = {checking: ["Reading your receipt…", "This takes a few seconds."], review: ["Waiting for the owner to confirm", "Your receipt was received and checked. Your tokens are added as soon as the owner confirms the payment."],
+        approved: [`${o.total.toLocaleString()} tokens added`, "Thank you! They are in your account now."]}[o.status] || [o.status_text, o.note || ""];
+      body = `<div class="costate ${tone}"><div class="costic">${icon}</div><div><b>${esc(text[0])}</b>${text[1] ? `<div class="muted">${esc(text[1])}</div>` : ""}${o.status === "review" || o.status === "approved" ? `<div class="muted" style="margin-top:6px;font-size:12.5px">${o.status === "approved" ? "" : `Order ${esc(o.code)} · ${esc(o.status_text)}`}</div>` : ""}</div></div>`;
+    }
+    box.innerHTML = `<section class="card co">${head}${stepper}${body}</section>`;
+    box.querySelectorAll(".cp").forEach(b => b.onclick = () => copy(b.dataset.copy));
+    if ($(".by_cancel2", box)) $(".by_cancel2", box).onclick = guard(async () => { if (!confirm("Cancel this order?")) return; await api(`/api/payments/${o.id}/cancel`, {method: "POST"}); active = ""; history.replaceState(null, "", "#/buy"); draw(); });
     const f = $("#by_file");
     if (f) {
-      f.onchange = () => { const x = f.files[0]; $("#by_up").disabled = !x; $("#by_prev").innerHTML = x ? `<img src="${URL.createObjectURL(x)}" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--line)">` : ""; };
+      const choose = x => { $("#by_up").disabled = !x; $("#by_prev").innerHTML = x ? `<div class="dropprev"><img src="${URL.createObjectURL(x)}" alt=""><div><b>${esc(x.name)}</b><div class="muted">${(x.size / 1024).toFixed(0)} KB</div></div></div>` : ""; };
+      f.onchange = () => choose(f.files[0]);
+      const dz = $("#by_drop");
+      ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+      ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+      dz.addEventListener("drop", e => { const x = e.dataTransfer.files[0]; if (x) { try { const dt = new DataTransfer(); dt.items.add(x); f.files = dt.files; } catch (err) {} choose(x); } });
       $("#by_up").onclick = guard(async () => {
         const x = f.files[0]; if (!x) return;
         if (x.size > 8 * 1024 * 1024) throw new Error("The picture must be smaller than 8 MB.");
-        $("#by_up").disabled = true; $("#by_msg").textContent = "Sending…";
-        try { await api(`/api/payments/${o.id}/receipt`, {method: "POST", body: x, raw: true}); } catch (e) { $("#by_up").disabled = false; $("#by_msg").textContent = ""; throw e; }
+        $("#by_up").disabled = true; $("#by_up").textContent = "Sending…";
+        try { await api(`/api/payments/${o.id}/receipt`, {method: "POST", body: x, raw: true}); } catch (e) { $("#by_up").disabled = false; $("#by_up").textContent = "Send the receipt"; throw e; }
         toast("Receipt sent. Reading it…"); await draw(); poll(o.id, 0);
       });
     } else if (o.status === "checking") poll(o.id, 0);
