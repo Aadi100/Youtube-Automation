@@ -40,7 +40,7 @@ Object.assign(ICON, {aiusage: '<rect x="6" y="6" width="12" height="12" rx="2"/>
 Object.assign(ICON, {studio: ICON.overview, members: ICON.users, money: ICON.usage, ai: ICON.aiusage, emails: ICON.mail, setup: ICON.settings});
 function buildShell() {
   const owner = ME.role === "owner";
-  const NAV = [["", [["overview", "Home"], ["create", "Create"], ["videos", "My videos"], ["schedule", "Schedule"], ["editor", "Editor"], ["research", "Find ideas"], ["social", "Other platforms"]]]]
+  const NAV = [["", [["overview", "Home"], ["create", "Create"], ["videos", "My videos"], ["games", "Games"], ["schedule", "Schedule"], ["editor", "Editor"], ["research", "Find ideas"], ["social", "Other platforms"]]]]
     .concat(owner ? [["Studio (owner)", [["studio", "Overview"], ["members", "Members"], ["money", "Money"], ["ai", "AI"], ["emails", "Emails"], ["setup", "Setup"]]]] : []);
   const navLink = ([r, t]) => `<a href="#/${r}" data-r="${r}">${svg(r)}<span>${t}</span></a>`;
   const navHtml = NAV.map(([g, items, fold]) => fold
@@ -130,7 +130,7 @@ function editorTabs(active) {
 function nav() {
   stopTimer();
   const r = (location.hash.replace("#/", "") || "overview").split("/")[0];
-  const at = {reports: "money", aiusage: "ai", users: "members", refunds: "members", access: "members", payments: "money", buy: "usage", stories: "create", games: "create", projects: "editor", twitch: "social"}[r] || r;
+  const at = {reports: "money", aiusage: "ai", users: "members", refunds: "members", access: "members", payments: "money", buy: "usage", stories: "create", projects: "editor", twitch: "social"}[r] || r;
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.r === at));
   const chip = document.getElementById("userchip"); if (chip) chip.classList.toggle("on", ["settings", "profile", "usage", "buy"].includes(r));
   const fold = document.getElementById("navmore"); if (fold && fold.querySelector(`a[data-r="${r}"]`)) fold.open = true;
