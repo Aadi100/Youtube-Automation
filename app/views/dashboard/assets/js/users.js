@@ -20,6 +20,7 @@ async function users() {
     <details class="card crt-more" style="margin-bottom:18px"><summary><b>Limits and rules</b><span class="muted">what members may do themselves, story video limits</span></summary>
       <div class="cols2" style="padding:18px 20px"><section id="udiy"></section><section><div class="sechead"><h2>Story video limits</h2></div><div id="storyrules" class="muted">Loading…</div></section></div></details>
     <div class="card" id="ulist"></div><div class="row" id="upager" style="margin-top:14px;justify-content:center"></div>`;
+  api("/api/admin/access?status=pending").then(d => { if (d.waiting && $("#ac_tab")) $("#ac_tab").innerHTML = `YouTube requests <i>${d.waiting}</i>`; }).catch(() => {});
   api("/api/admin/refunds?status=pending").then(d => { if (d.waiting && $("#rf_tab")) $("#rf_tab").innerHTML = `Refund requests <i>${d.waiting}</i>`; }).catch(() => {});
   storyRules($("#storyrules")).catch(e => { $("#storyrules").textContent = e.message; });
   let page = 1;

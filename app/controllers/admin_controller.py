@@ -72,7 +72,7 @@ def h_tokens(h):
     h.send_json(200, {"balance": tokens.balance(h.uid), "owner": h.is_owner(), "pricing": p if h.is_owner() else {}, "ledger": tokens.ledger(h.uid),
                       "reserve": {"short": tokens.cost("auto-short"), "compilation": tokens.cost("auto-compilation")},
                       "upload_fee": {"short": tokens.upload_fee("short"), "compilation": tokens.upload_fee("compilation")},
-                      "daily_uploads": lim, "uploaded_today": tokens.uploads_today(h.uid)})
+                      "daily_uploads": lim, "uploaded_today": tokens.uploads_today(h.uid), "free": tokens.is_free(h.user)})
 
 
 def h_admin_tokens(h, uid):

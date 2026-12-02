@@ -1,7 +1,7 @@
 /* Refund requests (owner): members who say a video or story was not made well, and your answer. A tab of Members. */
 "use strict";
 function membersTabs(active) {
-  return `<div class="aitabs" role="tablist"><a class="${active === "people" ? "on" : ""}" href="#/members">People</a><a class="${active === "refunds" ? "on" : ""}" href="#/refunds" id="rf_tab">Refund requests</a></div>`;
+  return `<div class="aitabs" role="tablist"><a class="${active === "people" ? "on" : ""}" href="#/members">People</a><a class="${active === "refunds" ? "on" : ""}" href="#/refunds" id="rf_tab">Refund requests</a><a class="${active === "access" ? "on" : ""}" href="#/access" id="ac_tab">YouTube requests</a></div>`;
 }
 async function refunds() {
   let filter = "pending";

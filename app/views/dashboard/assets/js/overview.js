@@ -4,13 +4,15 @@
 async function overview() {
   const hr = new Date().getHours(), hello = hr < 5 ? "Working late" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
   $("#main").innerHTML = `<section class="hero2"><div><div class="eyebrow2">${hello}</div><h1>Hi ${esc((ME.name || "").split(" ")[0] || "there")}</h1>
-      <div class="hero2act"><button class="pri" id="hero_create">Make a video</button></div></div></section><div id="getstarted"></div><div id="ytprompt"></div><div id="banner"></div><div class="kpis" id="kpis"></div>
+      <div class="hero2act"><button class="pri" id="hero_create">Make a video</button>${ME.role === "owner" ? "" : `<button id="hero_buy">Buy tokens</button>`}</div></div></section><div id="getstarted"></div><div id="ytprompt"></div><div id="banner"></div><div class="kpis" id="kpis"></div>
     <div class="cols"><div><div id="approvals"></div>
       <section class="card"><div class="sechead"><h2>Latest videos</h2><a href="#/videos">View all</a></div><div id="latest"></div></section></div>
       <aside><section class="card nextup"><div class="sechead"><h2>Next up</h2><a href="#/schedule">Schedule</a></div><div id="nextup"></div></section>
         ${ME.role === "owner" ? `<section class="card"><div class="sechead"><h2>Studio</h2><a href="#/studio">Overview</a></div><div id="setup"></div></section>` : ""}</aside></div>`;
   $("#hero_create").onclick = () => { location.hash = "#/create"; };
+  if ($("#hero_buy")) $("#hero_buy").onclick = () => { location.hash = "#/buy"; };
   const load = async () => {
+    const payWait = ME.role === "owner" ? api("/api/admin/payments?status=open").catch(() => null) : Promise.resolve(null);
     const [h, s, v, jobs, sc, yt, storyList] = await Promise.all([api("/api/health"), api("/api/stats"), api("/api/videos"), api("/api/jobs"), api("/api/schedule/overview"), api("/api/youtube/status").catch(() => null), api("/api/stories").catch(() => ({stories: []}))]);
     if (false) {
       $("#ytprompt").innerHTML = `<section class="card" style="border-color:var(--warn);display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
@@ -29,11 +31,14 @@ async function overview() {
     const tourPending = ME.role !== "owner" && !(ME.prefs || {}).tour;          // a new member is shown the tour first, then this checklist
     if (gs) gs.innerHTML = tourPending || steps.every(x => x[2]) ? "" : `<section class="gs"><h2>Get started in ${steps.length} steps</h2><p>Each step ticks by itself when it is done. You can skip any step and come back later.${ME.role !== "owner" ? ` <a href="#" id="gs_tour">Take the tour</a>` : ""}</p><ol class="gsl">${steps.map((x, i) => `<li class="${x[2] ? "done" : ""}"><span class="no">${x[2] ? "✓" : i + 1}</span><div class="tx"><b>${x[0]}</b><span>${x[1]}</span></div>${x[2] ? "" : x[4] === "yt" ? `<button class="pri" id="gs_yt">${x[3]}</button>` : `<a class="btn" href="${x[4]}">${x[3]}</a>`}</li>`).join("")}</ol></section>`;
     if ($("#gs_tour")) $("#gs_tour").onclick = e => { e.preventDefault(); startTour(true); };
-    if ($("#gs_yt")) $("#gs_yt").onclick = guard(async () => { const r = await api("/api/youtube/connect", {method: "POST"}); location.href = r.url; });
+    if ($("#gs_yt")) $("#gs_yt").onclick = guard(async () => { const a = await api("/api/youtube/status"); if (a.access && a.access.gate && !a.access.allowed) { location.hash = "#/profile/connections"; return; } const r = await api("/api/youtube/connect", {method: "POST"}); location.href = r.url; });
     const waiting = v.filter(x => x.status === "uploaded" || x.status === "rendered").length;
     const kpi = (ic, tone, n, l, href) => `<${href ? `a href="${href}"` : "div"} class="card kpi"><span class="ic ${tone}">${svg(ic)}</span><div><div class="n">${n}</div><div class="l">${l}</div></div></${href ? "a" : "div"}>`;
+    const pw = await payWait, low = !(TOK && TOK.owner) && TOK && TOK.balance < 20;
+    const tokKpi = ME.role === "owner" ? (pw && pw.waiting ? kpi("usage", "warn", pw.waiting, "Payments waiting for you", "#/payments") : "")
+      : TOK ? kpi("usage", low ? "warn" : "ok", Number(TOK.balance).toLocaleString(), low ? "Tokens left: buy more" : "Tokens left", "#/buy") : "";
     $("#kpis").innerHTML = kpi("inbox", waiting ? "warn" : "ok", waiting, "Waiting for your decision", "#/videos") + kpi("globeok", "ok", vs.public || 0, "Live on YouTube", "#/videos") +
-      kpi("film", "info", tot, "Videos made", "#/videos") + kpi("alert", (s.jobs_by_status.failed || 0) ? "bad" : "ok", s.jobs_by_status.failed || 0, "Failed runs", "#/create");
+      tokKpi + kpi("film", "info", tot, "Videos made", "#/videos") + kpi("alert", (s.jobs_by_status.failed || 0) ? "bad" : "ok", s.jobs_by_status.failed || 0, "Failed runs", "#/create");
     const run = jobs.find(j => j.status === "running");
     $("#banner").innerHTML = run ? `<div class="banner"><div class="spin"></div><div>Working now: <b>${esc(run.mode.replace("auto-", ""))}</b> ${sc.running && sc.running.game ? "· " + esc(sc.running.game) : ""}</div><a href="#" id="seeprog" style="margin-left:auto">See progress</a></div>` : "";
     if ($("#seeprog")) $("#seeprog").onclick = e => { e.preventDefault(); openProgress(run.id); };

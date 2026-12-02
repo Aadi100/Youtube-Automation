@@ -24,6 +24,17 @@ const ICON = {
 };
 const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 let ME = null;
+/* The banner for members who have never bought tokens: they are on the free version. */
+function paintFreeBar() {
+  const el = document.getElementById("freebar"); if (!el) return;
+  let hidden = false; try { hidden = sessionStorage.getItem("freebar") === "1"; } catch (e) {}
+  const on = !!(ME && ME.role !== "owner" && typeof TOK !== "undefined" && TOK && TOK.free && !hidden && !location.hash.startsWith("#/buy"));
+  el.hidden = !on;
+  if (!on) return;
+  el.innerHTML = `<div class="fbtxt"><b>You are on the free version.</b> Upgrade to get more tokens and make more videos.</div><a class="btn pri" href="#/buy">Upgrade</a><button type="button" class="fbx" id="fb_x" aria-label="Hide for now" title="Hide for now">×</button>`;
+  document.getElementById("fb_x").onclick = () => { try { sessionStorage.setItem("freebar", "1"); } catch (e) {} paintFreeBar(); };
+}
+addEventListener("hashchange", () => paintFreeBar());
 Object.assign(ICON, {aiusage: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/><path d="M10 10h4v4h-4z"/>', usage: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9"/><path d="M14.5 9.5h-3.2a1.6 1.6 0 0 0 0 3.2h1.4a1.6 1.6 0 0 1 0 3.2H9.5"/>', reports: '<path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5c2.2.3 3.6 1.8 4 4.5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/>', logout: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>'});
 Object.assign(ICON, {studio: ICON.overview, members: ICON.users, money: ICON.usage, ai: ICON.aiusage, emails: ICON.mail, setup: ICON.settings});
@@ -119,13 +130,13 @@ function editorTabs(active) {
 function nav() {
   stopTimer();
   const r = (location.hash.replace("#/", "") || "overview").split("/")[0];
-  const at = {reports: "money", aiusage: "ai", users: "members", refunds: "members", payments: "money", buy: "usage", stories: "create", games: "create", projects: "editor", twitch: "social"}[r] || r;
+  const at = {reports: "money", aiusage: "ai", users: "members", refunds: "members", access: "members", payments: "money", buy: "usage", stories: "create", games: "create", projects: "editor", twitch: "social"}[r] || r;
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.r === at));
   const chip = document.getElementById("userchip"); if (chip) chip.classList.toggle("on", ["settings", "profile", "usage", "buy"].includes(r));
   const fold = document.getElementById("navmore"); if (fold && fold.querySelector(`a[data-r="${r}"]`)) fold.open = true;
   const run = (routes[r] || overview)();
   if (r === "progress") setTimeout(() => openProgress(), 400);
-  const h1 = $("#main h1"); if (h1 && !$("#main .lede") && SUBS[r] && !["studio", "members", "money", "ai", "setup", "emails", "payments", "buy", "reports", "aiusage", "users", "refunds"].includes(r)) h1.insertAdjacentHTML("afterend", `<p class="lede">${SUBS[r]}</p>`);
+  const h1 = $("#main h1"); if (h1 && !$("#main .lede") && SUBS[r] && !["studio", "members", "money", "ai", "setup", "emails", "payments", "access", "buy", "reports", "aiusage", "users", "refunds"].includes(r)) h1.insertAdjacentHTML("afterend", `<p class="lede">${SUBS[r]}</p>`);
   run.catch(e => { $("#main").innerHTML = `<div class="card">Error: ${esc(e.message)}</div>`; });
 }
 addEventListener("hashchange", nav);

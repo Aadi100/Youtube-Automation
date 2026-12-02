@@ -162,6 +162,12 @@ picture fingerprint stay, so a receipt can never be reused.
 **Money -> Packages** holds the payment setup (QR picture, account name and ID that receipts are checked against, rate, how long a receipt is valid, limits, a note) and the package list. Members can buy only when a QR code, the receiver and at least one package are set.
 Whop will be a second `method` on the same orders (its confirmation replaces the receipt check). Code: `app/services/payment_service.py`, `app/controllers/payment_controller.py`, model `PaymentOrder`, endpoints `/api/payments*` and `/api/admin/payments*`.
 
+## Free version banner and YouTube requests
+
+Members who have never had a payment approved are on the **free version** (the welcome tokens from Money -> Prices, `signup_bonus`, are their free tokens). They see a banner on every page, "You are on the free version. Upgrade ...", with an Upgrade button to Buy tokens; it can be hidden for the session and is not shown on the Buy page. The first approved payment removes it for good. The owner never sees it (`token_service.is_free`, flag `free` on `/api/tokens`).
+
+**Members -> YouTube requests** (owner) has one switch: *Members must be approved before they can connect YouTube*. Off (default): nothing changes. On: a member cannot connect their channel until the owner approves a request they send from My profile -> Connections (`/api/youtube/connect` refuses them). The owner answers by hand with Approve, or Reject with a reason, and can take an approval back; the member is told in the bell and by email. Members who already have a channel connected, and the owner, are not locked out, and everything else in the studio keeps working. Separate from "New sign-ups" (Members -> People). Code: `app/services/access_service.py`, `app/controllers/access_controller.py`, model `AccessRequest`, endpoints `/api/access/youtube*` and `/api/admin/access*`.
+
 ## Packages from GitHub (requirements.txt)
 
 Some of the AI work is done by small separate packages, each in its own repository and installed by `pip install -r requirements.txt` (the server needs `git`):

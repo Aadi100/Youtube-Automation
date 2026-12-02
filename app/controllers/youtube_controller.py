@@ -22,11 +22,16 @@ def h_yt_status(h):
     if h.is_owner():
         st.update(redirect_uri=_redirect_uri(h), quota_used=youtube_api.quota_used(), quota_total=youtube_api.daily_units(),
                       uploads_used=youtube_api.uploads_used(), uploads_total=youtube_api.daily_uploads())
+    from app.services import access_service
+    st["access"] = access_service.yt_state(h.uid)
     st["queued_uploads"] = Video.total(user_id=h.uid, upload_status__in=["queued", "uploading"])
     h.send_json(200, st)
 
 
 def h_yt_connect(h):
+    from app.services import access_service
+    if not access_service.yt_allowed(h.uid):
+        raise ValueError("The owner has to approve your YouTube connection first. Open My profile -> Connections and send a request.")
     if not youtube_api.configured():
         raise ValueError("The owner has not set up Google sign-in yet (Setup -> Clips and sign-in -> Google client ID / secret).")
     state = pysecrets.token_urlsafe(24)

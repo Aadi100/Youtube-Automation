@@ -45,7 +45,7 @@ let TOK = null;
 let DIY = null;
 async function getDiy() { if (!DIY) DIY = await api("/api/diy"); return DIY; }
 async function refreshTokens() {
-  try { TOK = await api("/api/tokens"); const el = $("#whoSub"); if (el) el.textContent = TOK.owner ? "Owner · free" : `${TOK.balance} tokens · ${TOK.uploaded_today}/${TOK.daily_uploads} uploads today`; } catch (e) {}
+  try { TOK = await api("/api/tokens"); const el = $("#whoSub"); if (el) el.textContent = TOK.owner ? "Owner · free" : `${TOK.balance} tokens · ${TOK.uploaded_today}/${TOK.daily_uploads} uploads today`; paintFreeBar(); } catch (e) {}
 }
 async function boot() {
   try { ME = (await api("/api/me")).user; } catch (e) { return; }   // not logged in: showAuth() is already open

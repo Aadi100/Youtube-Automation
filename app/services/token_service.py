@@ -138,6 +138,14 @@ def cost(mode: str, source: str = "") -> int:
     return _up(p["hold_compilation"] if "compilation" in mode else p["hold_short"])
 
 
+def is_free(user) -> bool:
+    """A member who has never had a payment approved is on the free version (the owner never is)."""
+    if not user or user.get("role") == "owner":
+        return False
+    from app.models import PaymentOrder
+    return PaymentOrder.total(user_id=str(user["_id"]), status__in=["approved", "reversed"]) == 0
+
+
 def balance(uid) -> int:
     u = User.objects(id=oid(str(uid))).only("tokens").first()
     return int(u.tokens or 0) if u else 0

@@ -59,6 +59,18 @@ class EmailLog(Doc):
     meta = {"collection": "email_log", "indexes": [("-t",), ("ok", "-t"), {"fields": ["t"], "expireAfterSeconds": 90 * 86400}]}
 
 
+class AccessRequest(Doc):
+    """A member asking the owner for something that needs approval (now: connecting their YouTube channel), and the owner's answer."""
+    user_id = StringField()
+    kind = StringField(default="youtube")
+    status = StringField(default="pending")       # pending | approved | rejected | cancelled | revoked
+    note = StringField()                          # the owner's words to the member
+    created_at = DateTimeField()
+    decided_at = DateTimeField()
+    decided_by = StringField()
+    meta = {"collection": "access_requests", "indexes": [("user_id", "kind", "-created_at"), ("status", "created_at")]}
+
+
 class Notification(Doc):
     """One message in a member's bell: what happened, a link to where to look, and whether it was read."""
     user_id = StringField()

@@ -26,6 +26,7 @@ KINDS: Dict[str, tuple] = {
     "story": ("A story video is ready", True, False, "all"),
     "refund": ("Refunds: a member asked for one (owner), or my request was answered", True, True, "all"),
     "payment": ("Payments: a receipt is waiting for review (owner), or my payment was answered", True, True, "all"),
+    "access": ("Access requests: a member asks to connect YouTube (owner), or my request was answered", True, True, "all"),
     "account": ("My account and sign-in security", True, True, "all"),
     "signup": ("A new member is waiting for approval", True, True, "owner"),
     "system": ("Server problems (disk, repeated failures, workers)", True, True, "owner"),

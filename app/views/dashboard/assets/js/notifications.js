@@ -45,6 +45,14 @@ function toggleNotifPanel(e) {
 document.addEventListener("click", e => { const b = $("#npanel"); if (b && !b.hidden && !b.contains(e.target) && !e.target.closest("#bell")) closeNotifPanel(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeNotifPanel(); });
 
+const ytLocked = yt => !!(yt.access && yt.access.gate && !yt.access.allowed);
+function ytAccessBox(a) {
+  if (!a || !a.gate || a.allowed) return "";
+  const r = a.request || {};
+  if (r.status === "pending") return `<div class="coalert" style="margin:16px 0 0;background:var(--warn-soft);border-color:var(--warn)"><b style="color:var(--warn)">Waiting for the owner's approval.</b> You will be told here and in the bell as soon as you can connect. You can still make videos meanwhile.<div style="margin-top:8px"><button id="ac_cancel" class="linkbtn">Cancel the request</button></div></div>`;
+  return `<div class="coalert" style="margin:16px 0 0;background:var(--info-soft);border-color:var(--line)">${r.status === "rejected" ? `<b style="color:var(--bad)">Your last request was not approved.</b> ${esc(r.note || "")}<br>` : r.status === "revoked" ? `<b style="color:var(--bad)">Your approval was taken back.</b> ${esc(r.note || "")}<br>` : ""}Connecting YouTube needs the owner's approval. Send a request and you can connect as soon as it is approved.<div style="margin-top:10px"><button id="ac_ask" class="pri">Request approval</button></div></div>`;
+}
+
 async function profile() {
   const tabs = [["profile", "Profile"], ["security", "Security"], ["notifications", "Notifications"], ["connections", "Connections"]];
   let tab = location.hash.split("/")[2]; if (!tabs.some(t => t[0] === tab)) tab = "profile";
@@ -103,7 +111,9 @@ async function profile() {
     const yt = await api("/api/youtube/status").catch(() => null);
     T.innerHTML = `<section class="card"><div class="row" style="gap:16px;align-items:center"><span class="edsi" style="width:48px;height:48px;border-radius:16px">${svg("videos")}</span><div style="flex:1;min-width:200px"><h2 style="margin:0">YouTube</h2>
       <div class="muted">${!yt ? "Could not read the connection." : yt.connected ? `Connected to <b>${esc(yt.channel_title || "your channel")}</b>. Videos go to this channel as Unlisted first.` : yt.configured ? "Not connected. Connect your channel so your videos can be uploaded." : "The owner has not finished setting up YouTube sign-in yet."}</div></div>
-      ${yt && yt.connected ? '<button class="dng" id="yt_off">Disconnect</button>' : yt && yt.configured ? '<button class="pri" id="yt_on">Connect YouTube</button>' : ""}</div></section>`;
+      ${yt && yt.connected ? '<button class="dng" id="yt_off">Disconnect</button>' : yt && yt.configured && ytLocked(yt) ? "" : yt && yt.configured ? '<button class="pri" id="yt_on">Connect YouTube</button>' : ""}</div>${yt && !yt.connected && yt.configured ? ytAccessBox(yt.access) : ""}</section>`;
+    if ($("#ac_ask")) $("#ac_ask").onclick = guard(async () => { await api("/api/access/youtube", {method: "POST"}); toast("Request sent to the owner"); profile(); });
+    if ($("#ac_cancel")) $("#ac_cancel").onclick = guard(async () => { await api("/api/access/youtube/cancel", {method: "POST"}); profile(); });
     if ($("#yt_on")) $("#yt_on").onclick = guard(async () => { const r = await api("/api/youtube/connect", {method: "POST"}); location.href = r.url; });
     if ($("#yt_off")) $("#yt_off").onclick = guard(async () => { if (!confirm("Disconnect this channel? Videos stop uploading until you connect again.")) return; await api("/api/youtube/disconnect", {method: "POST"}); toast("Disconnected"); profile(); });
   }
