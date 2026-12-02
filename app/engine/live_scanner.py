@@ -43,7 +43,7 @@ def _log(msg: str) -> None:
 def twitch_live_streams(game: Dict, limit: int = 20) -> List[Dict]:
     cats = D.split_terms(game.get("twitch_category", ""))
     if not cats:
-        raise RuntimeError("this game has no Twitch category")
+        raise RuntimeError("this category is not set up for Twitch (YouTube is still searched)")
     hdr = D._twitch_headers()
     out, seen = [], set()
     for cat in cats[:4]:

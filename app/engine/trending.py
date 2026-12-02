@@ -76,7 +76,8 @@ def theme(game_name: str, top: List[Dict]) -> Optional[Dict]:
     if not top:
         return None
     titles = "\n".join(f"- {str(c.get('title') or '')[:110]} ({int(c.get('views') or 0)} views, {c.get('trend', {}).get('vph', 0)} per hour)" for c in top[:12])
-    prompt = (f"These are the fastest growing clips and videos about the game {game_name} right now:\n{titles}\n\n"
+    from app.engine import subject
+    prompt = (f"These are the fastest growing clips and videos about {subject.about(game_name)} right now:\n{titles}\n\n"
               'What is trending about this game at the moment? Return JSON: {"theme": "one short sentence", "keywords": ["3 to 6 single words or short phrases that appear in what is trending"]}')
     try:
         from app.engine import llm

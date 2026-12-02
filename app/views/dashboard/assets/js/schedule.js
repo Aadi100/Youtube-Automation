@@ -18,14 +18,14 @@ async function schedule() {
     const now = new Date(o.now).getTime();
     const r = o.running, nxt = o.upcoming[0];
     const stateCard = r
-      ? `<div class="card"><h2><span class="dot ok"></span>Working now</h2><div style="font-size:18px"><b>${esc(r.game || "choosing game…")}</b> · ${kindName(r.kind)}</div>
+      ? `<div class="card"><h2><span class="dot ok"></span>Working now</h2><div style="font-size:18px"><b>${esc(r.game || "choosing category…")}</b> · ${kindName(r.kind)}</div>
          <p class="muted">Started ${at(r.started)} · running ${span(now - new Date(r.started))}${r.scheduled ? " · scheduled run" : " · started by hand"}</p>
          <p class="muted">${esc(r.last_line || "starting…")}</p><button id="seeprog2">See live progress</button></div>`
       : `<div class="card"><h2><span class="dot"></span>Idle</h2><p class="muted" style="margin:0">Nothing is rendering right now.</p></div>`;
     const nextCard = nxt
       ? `<div class="card"><h2>Next run</h2><div style="font-size:18px"><b>${esc(nxt.creator ? nxt.creator + " (creator)" : nxt.game || "-")}</b> · ${kindName(nxt.kind)}</div>
          <p class="muted">${at(nxt.at)} (${tz}) · in ${span(new Date(nxt.at) - now)}</p>
-         <p class="muted" style="margin-bottom:0">${nxt.creator ? "Your saved creators take turns." : "Games take turns: the one used longest ago goes next."}</p></div>`
+         <p class="muted" style="margin-bottom:0">${nxt.creator ? "Your saved creators take turns." : "Categories take turns: the one used longest ago goes next."}</p></div>`
       : `<div class="card"><h2>Next run</h2><p class="muted" style="margin:0">Nothing scheduled - turn a schedule on below.</p></div>`;
     const off = Object.entries(o.enabled).filter(([, v]) => !v).map(([k]) => k === "shorts" ? "Shorts" : "Compilations");
     const up = o.upcoming.map(u => `<tr><td>${at(u.at)}</td><td class="muted">in ${span(new Date(u.at) - now)}</td><td>${kindName(u.kind)}</td><td><b>${esc(u.creator ? u.creator + " (creator)" : u.game || "-")}</b></td></tr>`).join("");
@@ -36,11 +36,11 @@ async function schedule() {
     $("#schov").innerHTML = `<div class="grid g2">${stateCard}${nextCard}</div>
       ${off.length ? `<p class="muted">⏸ ${off.join(" and ")} switched off - nothing will be made for them.</p>` : ""}
       <div class="card" style="margin-top:14px"><h2>Coming up (${tz} time)</h2>
-        ${up ? `<table><tr><th>When</th><th></th><th>Type</th><th>Game</th></tr>${up}</table>` : `<div class="empty">Nothing scheduled.</div>`}
+        ${up ? `<table><tr><th>When</th><th></th><th>Type</th><th>Category</th></tr>${up}</table>` : `<div class="empty">Nothing scheduled.</div>`}
         <div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="muted">Don't want to wait?</span>
           <button id="rn1">Make a Short now</button><button id="rn2">Make a Compilation now</button></div></div>
       <div class="card" style="margin-top:14px"><h2>Recent runs</h2>
-        ${hist ? `<table><tr><th>Started</th><th>Type</th><th>Game</th><th>How</th><th>Result</th><th>Took</th><th>Video</th></tr>${hist}</table>` : `<div class="empty">No runs yet.</div>`}</div>`;
+        ${hist ? `<table><tr><th>Started</th><th>Type</th><th>Category</th><th>How</th><th>Result</th><th>Took</th><th>Video</th></tr>${hist}</table>` : `<div class="empty">No runs yet.</div>`}</div>`;
     const go = (mode, extra) => guard(async () => {
       await api("/api/jobs", {method: "POST", body: {mode, game_id: "auto", source: "all", audio_mode: "default", ...extra}});
       toast("Started"); refresh();
@@ -71,7 +71,7 @@ async function scheduleEditor() {
       <div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="muted">Quick fill: every</span>
       ${kinds.find(x => x[0] === k)[2].map(n => `<button data-fill="${k}:${n}">${n}h</button>`).join("")}</div>
       ${cr.allowed ? `<label>Take clips from (optional)</label>${cr.creators.length ? `<div class="tschips" style="margin:4px 0 6px">${cr.creators.map(c => `<label class="tschip ${(s[k].creators || []).includes(c.id) ? "on" : ""}" style="margin:0"><input type="checkbox" data-cr="${k}" value="${esc(c.id)}" ${(s[k].creators || []).includes(c.id) ? "checked" : ""} style="display:none">${c.platform === "twitch" ? "Twitch" : "YouTube"} · ${esc(c.label)}</label>`).join("")}</div>
-        <p class="help" style="margin:0 0 8px">Pick none to search by game. Pick several and each run uses the next one in turn.</p>` : `<p class="help">Save creators on the Create page first, then choose them here.</p>`}` : ""}
+        <p class="help" style="margin:0 0 8px">Pick none to search by category. Pick several and each run uses the next one in turn.</p>` : `<p class="help">Save creators on the Create page first, then choose them here.</p>`}` : ""}
       <p class="muted" style="margin-bottom:0">Next runs: ${s.next[k].length ? s.next[k].map(fmt).join(" · ") : "-"}</p></div>`).join("");
     document.querySelectorAll("input[data-cr]").forEach(i => i.onchange = () => i.parentElement.classList.toggle("on", i.checked));
     document.querySelectorAll("button[data-fill]").forEach(b => b.onclick = () => {

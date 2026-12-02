@@ -22,7 +22,7 @@ _URL = re.compile(r"https?://\S+|www\.\S+", re.I)
 GUIDE = """You write the image prompt for FLUX, an AI image model that draws a YouTube thumbnail. Write ONE prompt made for THIS video, not a generic one.
 
 Rules for a prompt that works:
-- Start with the main subject doing the main action, in plain concrete words (who or what, doing what, where). Name the game's real look: its vehicles, characters, weapons, world.
+- Start with the main subject doing the main action, in plain concrete words (who or what, doing what, where). For a video game, name its real look: its vehicles, characters, weapons, world. For any other topic, show real, recognisable things of that topic (its objects, places, tools).
 - Then the camera and composition (for example low angle close-up, over-the-shoulder, wide establishing shot), what is in the foreground and what is behind.
 - Then the light and the colours. Choose them to fit this moment's mood: funny = bright playful colours; scary = dark teal shadows and cold light; epic = golden rim light and haze;
   rage or chaos = hot reds and oranges with sparks; news or trailers = clean cinematic blue and white. Add one or two accent colours that pop.
@@ -40,7 +40,8 @@ def enabled() -> bool:
 
 
 def _facts(ctx: Dict, analysis: Optional[Dict], headline: str) -> str:
-    rows = [f"Game: {ctx.get('game') or 'a video game'}", f"Kind of video: {ctx.get('content_type') or 'gaming moment'}"]
+    from app.engine import subject
+    rows = [f"{subject.noun(ctx.get('game') or '')}: {ctx.get('game') or 'a video game'}", f"Kind of video: {ctx.get('content_type') or 'moment'}"]
     if ctx.get("title"):
         rows.append(f"Video title: {str(ctx['title'])[:120]}")
     what = str(ctx.get("hook") or ctx.get("topic") or "")[:260]

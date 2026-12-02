@@ -26,7 +26,7 @@ from app.engine import content_ai, gemini_util
 from app.engine.thumb_styles import STYLE_IDS, valid_color
 
 CF_MODEL = "@cf/black-forest-labs/flux-1-schnell"
-SYSTEM = ("You are the art director of a YouTube gaming channel. You design thumbnails that get clicked: one clear subject, a face or action in the "
+SYSTEM = ("You are the art director of a YouTube channel (games and other topics). You design thumbnails that get clicked: one clear subject, a face or action in the "
           "middle of the picture, 2 to 4 punchy words, strong contrast, and never a promise the video does not keep.")
 _usage = threading.local()          # Gemini tokens of the call this thread just made
 
@@ -244,11 +244,13 @@ def prompt_for(ctx: Dict, scene: str, headline: str, mode: str, with_text: bool,
 
 def build_prompt(game: str, scene: str, headline: str, mode: str, with_text: bool, leave_corner: str = "") -> str:
     """The built-in template (the fallback)."""
+    from app.engine import subject
+    kind_text = subject.art_style(game, cleaned=re.sub(r"[^\w\s\-:&'.]", "", game or "video game")[:60])
     game = re.sub(r"[^\w\s\-:&'.]", "", game or "video game")[:60]
     scene = re.sub(r"[^\w\s,.\-']", "", scene or "")[:260].strip()
     shape = ("square composition, the subject centred and every word fully inside the picture with a clear margin on all four sides (it is placed in a tall frame)" if mode == "9:16"
              else "wide landscape composition, keep the subject and every word in the middle band")
-    base = (f"Dramatic cinematic YouTube gaming thumbnail in the style of the video game {game}: {scene}. {shape}. "
+    base = (f"Dramatic cinematic YouTube gaming thumbnail {kind_text}: {scene}. {shape}. "
             "Bold teal-and-orange colour grade with neon pink and cyan accents, extremely vivid saturated colours, high contrast, glowing epic lighting, strong depth, high detail.")
     if leave_corner:
         base += f" Keep the lower {leave_corner} corner of the picture calm and empty (a face will be placed there) and put any headline in the top half."

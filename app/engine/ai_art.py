@@ -31,13 +31,15 @@ def enabled() -> bool:
 
 
 def build_prompt(game_name: str, mood: Optional[str] = None, scene: str = "") -> str:
+    from app.engine import subject
     game = re.sub(r"[^\w\s\-:&'.]", "", game_name or "video game")[:60]
+    style = subject.art_style(game_name, cleaned=game)
     scene = re.sub(r"[^\w\s,.\-']", "", scene or "")[:200].strip()
     if scene:
-        return (f"dramatic cinematic YouTube thumbnail background art in the style of the video game {game}: {scene}. "
+        return (f"dramatic cinematic YouTube thumbnail background art {style}: {scene}. "
                 "bold teal-and-orange colour grade with neon pink and cyan accents, extremely vivid saturated colours, high contrast, glowing epic lighting, strong depth, bold composition, high detail, "
                 "no text, no letters, no logo, no watermark, no real people")
-    return (f"dramatic cinematic YouTube thumbnail background art in the style of the video game {game}, {mood or random.choice(MOODS)}, "
+    return (f"dramatic cinematic YouTube thumbnail background art {style}, {mood or random.choice(MOODS)}, "
             "bold teal-and-orange colour grade with neon pink and cyan accents, extremely vivid saturated colours, high contrast, glowing epic lighting, strong depth, bold composition, high detail, "
             "no text, no letters, no logo, no watermark, no real people")
 

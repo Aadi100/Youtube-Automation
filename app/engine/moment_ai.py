@@ -17,7 +17,7 @@ from typing import Dict, List, Optional, Tuple
 
 from clip_moment_finder import MomentFinder
 
-from app.engine import clipcfg
+from app.engine import clipcfg, subject
 
 MIN_SCORE = 60            # moments below this are not worth a Short
 CHUNK_S, OVERLAP_S = 1200, 60
@@ -40,10 +40,11 @@ def _gemini_json(prompt: str, timeout: int = 90, task: str = "scoring"):
 # ------------------------------------------------------------------ scoring ready-made clips (live moments)
 def score_clips(items: List[Tuple[str, str, str]], game_name: str) -> Dict[str, Dict]:
     """items: [(id, title, transcript)] -> {id: {score, hook, reason, safe}}. Empty dict if the AI is unavailable."""
+    from app.engine import subject
     if not items:
         return {}
     listing = "\n".join(f'- id "{i}": title "{t[:90]}"; spoken words: "{(tr or "(no speech detected)")[:500]}"' for i, t, tr in items)
-    prompt = (f"You pick clips for a YouTube Shorts channel about the video game {game_name}. Score each candidate clip (about 40 seconds) "
+    prompt = (f"You pick clips for a YouTube Shorts channel about {subject.about(game_name)}. Score each candidate clip (about 40 seconds) "
               f"from 0 to 100 for how likely it is to perform as a Short. {clipcfg.criteria_text()} "
               "If there is no speech, judge from the title and give 50 when unsure. Be critical: most clips should score 40-75. "
               'Reply with JSON only: a list of {"id": string, "score": integer, "hook": "max 8 words", "reason": "max 14 words", "safe": boolean}. '
@@ -121,7 +122,7 @@ def rank_transcript(segs: List[Dict], duration: float, want: int, game_name: str
         min_score = clipcfg.load()["min_score"]
     if not segs:
         return []
-    criteria = f"This is for a YouTube Shorts channel about the video game {game_name}. Judge the viral potential. {clipcfg.criteria_text()}"
+    criteria = f"This is for a YouTube Shorts channel about {subject.about(game_name)}. Judge the viral potential. {clipcfg.criteria_text()}"
     finder = MomentFinder(_moments_llm, window_seconds=CHUNK_S, overlap_seconds=OVERLAP_S, max_windows=MAX_CHUNKS, criteria=criteria,
                           workers=3, time_budget=TIME_BUDGET_S, top_up=False)      # only moments the AI picked: the callers have their own plan B
     found = finder.find(segs, duration, count=want, min_seconds=20, max_seconds=58, hints=events, min_score=min_score)

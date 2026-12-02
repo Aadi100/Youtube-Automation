@@ -18,9 +18,10 @@ def _sets(fields: Dict) -> Dict:
 
 # ---- games ---------------------------------------------------------------
 class Game(Doc):
-    """One doc per game you cover: where to find its clips and how to brand its videos."""
+    """One doc per category you cover (a video game or any other topic): where to find its clips and how to brand its videos."""
     id = StringField(primary_key=True)            # slug
     name = StringField()
+    kind = StringField(default="game")            # game | topic (older categories have none and count as games)
     user_id = StringField()
     enabled = BooleanField(default=True)
     created_at = DateTimeField()
@@ -76,7 +77,7 @@ class Game(Doc):
         if game_id and game_id != "auto":
             g = cls.get_for(game_id, uid)
             if not g:
-                raise ValueError(f"Game '{game_id}' not found. Add it on the Games tab.")
+                raise ValueError(f"Game '{game_id}' not found. Add it on the Categories page.")
             return g
         enabled = [g for g in cls.list_for(uid) if g.get("enabled", True)]
         if not enabled:

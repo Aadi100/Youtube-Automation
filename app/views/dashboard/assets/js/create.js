@@ -8,11 +8,11 @@ async function create() {
     <section class="card crt-sec"><div class="crt-h"><span class="crt-n">1</span><div><h2>What are you making?</h2><p>Pick the kind of video.</p></div></div>
       <div class="choices crt-kind" id="kind"><button class="choice on" data-v="auto-short"><span class="kart">${edIcon("phone")}</span><b>Short</b><span class="kd">Under 60 seconds, vertical 9:16. Fast and easy to make.</span></button>
         <button class="choice" data-v="auto-compilation"><span class="kart">${edIcon("film")}</span><b>Compilation</b><span class="kd">An 8–10 minute video joined from about 14 clips.</span></button></div></section>
-    <section class="card crt-sec"><div class="crt-h"><span class="crt-n">2</span><div><h2>Which game?</h2><p>Used to find the clips, and for the title and thumbnail. <a href="#/games">Edit games</a></p></div></div>
+    <section class="card crt-sec"><div class="crt-h"><span class="crt-n">2</span><div><h2>Which category?</h2><p>Used to find the clips, and for the title and thumbnail. <a href="#/games">Edit categories</a></p></div></div>
       <div class="pkchips" id="pk_game"></div></section>
     <details class="card crt-more" id="crt_more"><summary><b>More options</b><span class="muted">where the clips come from, kind of moment, voice, what happens after, do it yourself</span></summary>
-    <section class="crt-sub"><div class="crt-h"><div><h2>Where should the clips come from?</h2><p>Search by game, or take clips from one creator.</p></div>
-        <div class="seg crt-seg" id="srcmode" style="margin-left:auto"><button class="on" data-m="game" type="button">By game</button><button data-m="creator" type="button">One creator</button></div></div>
+    <section class="crt-sub"><div class="crt-h"><div><h2>Where should the clips come from?</h2><p>Search by category, or take clips from one creator.</p></div>
+        <div class="seg crt-seg" id="srcmode" style="margin-left:auto"><button class="on" data-m="game" type="button">By category</button><button data-m="creator" type="button">One creator</button></div></div>
       <div id="pn_game"><label class="crt-l" id="l_source">Look for clips on</label><div class="pkgrid" id="pk_source"></div>
         <div id="mode_box"><label class="crt-l">How to search</label>
           <div class="pkbar" id="pk_mode" role="group"><button type="button" class="pkc on" data-mode="normal" role="radio">Normal</button><button type="button" class="pkc" data-mode="trending" id="mode_trend" role="radio">Trending</button><button type="button" class="pkc" data-mode="cc" role="radio">Creative Commons</button></div>
@@ -22,7 +22,7 @@ async function create() {
         <div class="edsearch"><div class="pkmini" id="cr_tiles"></div><input id="cr_name" class="grow" autocomplete="off" placeholder="Name, or a link to their channel"><button id="cr_check" type="button" class="edgo" title="Check who this is">→</button></div>
         <div class="row" style="margin-top:10px"><button id="cr_save" type="button">Save to my list</button><span class="muted" id="cr_info" style="flex:1;min-width:200px">Only this creator's own recent clips or videos are used. The creator is credited, the clip is yours alone, and it still goes through the safety check.</span></div>
         <div class="pkchips" id="cr_saved" style="margin:10px 0 0"></div>
-        <div class="help" style="margin-top:12px">The game you pick under “By game” is used for the title and thumbnail. With Auto and a Twitch creator, it is taken from the clip itself.</div></div></div></section>
+        <div class="help" style="margin-top:12px">The category you pick under “By category” is used for the title and thumbnail. With Auto and a Twitch creator, it is taken from the clip itself.</div></div></div></section>
     <section class="crt-sub"><div class="crt-h"><div><h2>What kind of moment?</h2><p>Say exactly what you want this time, or leave it on any moment.</p></div></div>
       <div class="pkchips" id="pk_want"></div>
       <div class="help" id="want_desc" style="margin-top:8px"></div>
@@ -53,9 +53,9 @@ async function create() {
         <div id="shortOpts"><label>Layout</label><select id="layout"><option value="blur">Blurred background</option><option value="split">Facecam on top + gameplay</option></select></div>
         <div id="compOpts" hidden><label>Clips to download</label><input id="count" type="number" min="1" max="40" value="14">
           <label>Target length (minutes)</label><input id="target" type="number" min="1" max="30" step="0.5" value="8">
-          <label>Title (optional)</label><input id="title" placeholder="blank = '&lt;game&gt; Best Streamer Moments'"></div></details></section>
+          <label>Title (optional)</label><input id="title" placeholder="blank = '&lt;category&gt; Best Moments'"></div></details></section>
     </details>
-    <div hidden id="pkdata"><select id="game"><option value="auto">Auto: take turns across all enabled games</option></select><select id="source"><option value="all">Everything (clips + live streams)</option><option value="both">Twitch + YouTube clips and videos</option><option value="live">Live streams only</option><option value="twitch">Twitch clips only</option><option value="youtube">YouTube only</option></select><select id="audio"><option value="default">Use my default (Settings)</option><option value="replace">Replace: AI commentary + music, original muted (safest)</option><option value="bed">Bed: original ducked under music</option><option value="original">Original: untouched (high claim risk)</option></select><select id="after"><option value="">Use my setting (Settings)</option><option value="auto">Upload it automatically as Unlisted</option><option value="hold">Wait for me: I check it and choose the audio before it goes to YouTube</option></select><select id="cr_plat"><option value="twitch">Twitch</option><option value="youtube">YouTube</option></select></div>
+    <div hidden id="pkdata"><select id="game"><option value="auto">Auto: take turns across all enabled categories</option></select><select id="source"><option value="all">Everything (clips + live streams)</option><option value="both">Twitch + YouTube clips and videos</option><option value="live">Live streams only</option><option value="twitch">Twitch clips only</option><option value="youtube">YouTube only</option></select><select id="audio"><option value="default">Use my default (Settings)</option><option value="replace">Replace: AI commentary + music, original muted (safest)</option><option value="bed">Bed: original ducked under music</option><option value="original">Original: untouched (high claim risk)</option></select><select id="after"><option value="">Use my setting (Settings)</option><option value="auto">Upload it automatically as Unlisted</option><option value="hold">Wait for me: I check it and choose the audio before it goes to YouTube</option></select><select id="cr_plat"><option value="twitch">Twitch</option><option value="youtube">YouTube</option></select></div>
    </div>
    <aside class="crt-side">
     <div class="card crt-sum"><h2>Your video</h2><div class="sumrows" id="sumrows"></div>
@@ -108,16 +108,17 @@ async function create() {
   $("#v_listen").onclick = () => { const v = $("#voice").value; if (!v || v === "default" || v === "random") return toast("Pick one voice to listen to it"); new Audio("/api/voices/preview?voice=" + encodeURIComponent(v)).play().catch(() => toast("Could not play the sample", true)); };
   const optText = id => { const o = $("#" + id).selectedOptions[0]; return o ? o.textContent.replace(/^(Use my default|Use my setting).*/, "My default").split(":")[0].split(" (")[0] : ""; };
   const sum = () => {
+    if (!document.querySelector("#kind .choice.on") || !$("#sumrows")) return;                 // the page was left while this was waiting
     const kindName = document.querySelector("#kind .choice.on").dataset.v === "auto-short" ? "Short · vertical" : "Compilation · 8–10 min";
     const srcName = crMode === "creator" ? `${$("#cr_plat").value === "twitch" ? "Twitch" : "YouTube"} · ${$("#cr_name").value.trim() || "choose a creator"}` : ({all: "Everything", both: "Twitch + YouTube", live: "Live now", twitch: "Twitch clips", youtube: "YouTube"})[$("#source").value];
     const game = $("#game").selectedOptions[0] ? ($("#game").value === "auto" ? "Auto" : $("#game").selectedOptions[0].textContent) : "Auto";
     const aud = ({default: "My default", replace: "AI commentary", bed: "Original under music", original: "Original only"})[$("#audio").value];
     const aft = ({"": "My setting", auto: "Upload by itself", hold: "Wait for me"})[$("#after").value];
-    $("#sumrows").innerHTML = [["Type", kindName], ["Clips from", srcName], ["Game", game], ["Moment", wantName()], ["Sound", aud], ["Then", aft]].map(([k, v]) => `<div class="sumrow"><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+    $("#sumrows").innerHTML = [["Type", kindName], ["Clips from", srcName], ["Category", game], ["Moment", wantName()], ["Sound", aud], ["Then", aft]].map(([k, v]) => `<div class="sumrow"><span>${k}</span><b>${esc(v)}</b></div>`).join("");
   };
   ["change", "input", "click"].forEach(ev => $("#main").addEventListener(ev, () => setTimeout(sum, 0)));
   const _dg = drawGames; setTimeout(() => { _dg(); sum(); }, 0);
-  api("/api/games").then(gs => { $("#game").innerHTML = `<option value="auto">Auto: take turns across all enabled games</option>` +
+  api("/api/games").then(gs => { $("#game").innerHTML = `<option value="auto">Auto: take turns across all enabled categories</option>` +
     gs.map(g => `<option value="${esc(g.id)}">${esc(g.name)}${g.enabled ? "" : " (disabled)"}</option>`).join(""); $("#game").dispatchEvent(new Event("change")); }).catch(() => {});
   api("/api/voices").then(vs => { $("#voice").insertAdjacentHTML("beforeend", vs.map(v => `<option value="${esc(v.id)}">${esc(v.name)} · ${esc(v.locale.replace("en-", ""))} · ${esc(v.gender.toLowerCase())}</option>`).join("")); }).catch(() => {});
   const showCost = async () => {
@@ -145,7 +146,7 @@ async function create() {
       `You pay only for what the video really uses (AI, images …).${est} ${n} tokens are reserved now and the unused part comes back; a failed video costs nothing. You have ${TOK.balance}.`;
   };
   /* How to search: Normal, Trending or Creative Commons is ONE choice. It sets the two switches the request code already reads (kept hidden). */
-  const MODE_HELP = {normal: "The newest and most viewed videos for the game.", trending: "Ranks clips and videos by how fast they are growing and takes the best live stream too. Charged only when the video is made.",
+  const MODE_HELP = {normal: "The newest and most viewed videos for the category.", trending: "Ranks clips and videos by how fast they are growing and takes the best live stream too. Charged only when the video is made.",
                      cc: "Only YouTube videos whose creator licensed them Creative Commons (CC BY). Twitch clips and live streams are left out. The licence is written in the description. No extra cost."};
   const modes = new Set();                                   // Trending and Creative Commons can be on together; none on = Normal
   const setMode = (m, flip) => {

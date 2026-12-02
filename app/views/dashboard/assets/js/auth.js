@@ -11,7 +11,7 @@ async function showAuth() {
   let mode = first || (/[?&]signup=1/.test(location.search) && st.signup !== "closed") ? "signup" : "login";
   const draw = (msg, ok) => {
     const signup = mode === "signup";
-    ov.innerHTML = `<div class="authwrap"><div class="authhero"><h2>Turn game clips into <em>channel growth</em>.</h2>
+    ov.innerHTML = `<div class="authwrap"><div class="authhero"><h2>Turn clips into <em>channel growth</em>.</h2>
       <p>Find the best moments, edit them into videos, make the thumbnail and upload to your own YouTube channel.</p>
       <ul><li>Finds clips from Twitch and YouTube for you</li><li>Edits, adds voice, captions and thumbnails</li><li>You pay only for what each video really uses</li></ul></div>
       <div class="authbox"><div class="brand" style="margin:0 0 6px"><div class="logo">${svg("videos")}</div><div>CLIP <span>STUDIO</span></div></div>

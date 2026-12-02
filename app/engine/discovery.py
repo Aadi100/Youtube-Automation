@@ -169,7 +169,7 @@ def split_terms(text: str, limit: int = 8) -> List[str]:
 def twitch_candidates(category: str, hours: int, min_views: int, min_s: int, max_s: int) -> List[Dict]:
     cats = split_terms(category)
     if not cats:
-        raise RuntimeError("this game has no Twitch category")
+        raise RuntimeError("this category is not set up for Twitch (YouTube is still searched)")
     out, seen, errs = [], set(), []
     for c in cats:
         try:
@@ -188,11 +188,11 @@ def twitch_candidates(category: str, hours: int, min_views: int, min_s: int, max
 
 def _twitch_candidates_one(category: str, hours: int, min_views: int, min_s: int, max_s: int) -> List[Dict]:
     if not category:
-        raise RuntimeError("this game has no Twitch category")
+        raise RuntimeError("this category is not set up for Twitch (YouTube is still searched)")
     hdr = _twitch_headers()
     gid = twitch_category_id(category, hdr)
     if not gid:
-        raise RuntimeError(f"Twitch has no category named '{category}'. Fix it on the Games tab.")
+        raise RuntimeError(f"Twitch has no category named '{category}'. Fix it on the Categories page.")
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
     r = requests.get(f"{HELIX}/clips", headers=hdr, timeout=30,
                      params={"game_id": gid, "started_at": since, "first": 100})

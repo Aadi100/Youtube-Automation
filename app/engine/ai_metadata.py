@@ -10,11 +10,11 @@ from video_title_writer import TitleWriter
 from app.config import CONTACT_EMAIL
 
 
-def _disclaimer(game_name: str) -> str:
+def _disclaimer(game_name: str, kind: str = "game") -> str:
     contact = (f"\nIf you are a featured creator and want a clip removed or credited differently, contact: {CONTACT_EMAIL}"
                if CONTACT_EMAIL else "")
     return (f"Clips are shown with original commentary for commentary/entertainment purposes.\n"
-            f"All rights belong to their respective owners ({game_name} publisher and the featured creators).{contact}")
+            f"All rights belong to their respective owners ({game_name + ' publisher and ' if kind == 'game' else ''}the featured creators).{contact}")
 
 
 def _llm(prompt: str, *, system: Optional[str] = None, images=None, json: bool = False, max_tokens=None, temperature=None) -> str:
@@ -42,7 +42,7 @@ def generate_seo_metadata(
     """Title, description (hook, story, comment question, credits + links), tags and thumbnail text/scene for one video.
     `context` = what really happens in the clip (AI hook + spoken words) so the packaging is specific, never invented."""
     game = game or {}
-    gname = game.get("name") or "Gaming"
+    gname = game.get("name") or "Videos"
     label = (game.get("thumb_label") or gname).upper()[:20]
     game_tags = [t.lstrip("#") for t in game.get("hashtags", []) if t]
     detail = (context or "").strip()[:900] or topic
@@ -52,7 +52,7 @@ def generate_seo_metadata(
     own_about = (os.environ.get("DIY_DESCRIPTION") or "").strip()[:1500]
     have_ai = bool(api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"))
     facts = {"topic": gname, "kind": video_type, "what_happens": own_about or detail, "creator": list(streamers or []) or None, "language": "en",
-             "keywords": [gname], "hashtags": game_tags, "chapters": list(chapters or []), "disclaimer": _disclaimer(gname),
+             "keywords": [gname], "hashtags": game_tags, "chapters": list(chapters or []), "disclaimer": _disclaimer(gname, game.get("kind") or "game"),
              "call_to_action": f"Subscribe for daily {gname} moments, new videos every day!"}
     writer = TitleWriter(_llm if (have_ai and not own_title) else None, examples=list(extra_examples or []))
     r = writer.package(facts, credits=credits or [], thumbnail=True)

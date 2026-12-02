@@ -20,6 +20,9 @@ def _game_fields(d: dict, partial: bool = False) -> dict:
         if not 1 <= len(name) <= 60:
             raise ValueError("Game name is required (max 60 characters).")
         out["name"] = name
+    if "kind" in d or not partial:
+        k = str(d.get("kind") or "game").strip().lower()
+        out["kind"] = k if k in ("game", "topic") else "game"
     if "twitch_category" in d:
         out["twitch_category"] = "\n".join(l.strip() for l in str(d["twitch_category"]).splitlines() if l.strip())[:400]
     if "youtube_query" in d:
@@ -32,8 +35,10 @@ def _game_fields(d: dict, partial: bool = False) -> dict:
     if "enabled" in d:
         out["enabled"] = bool(d["enabled"])
     if not partial:  # sensible defaults for a new game
-        out.setdefault("twitch_category", out["name"])
-        out.setdefault("youtube_query", f"{out['name']} gameplay highlights")
+        topic = out.get("kind") == "topic"
+        if not topic:                                  # a topic is often not on Twitch: no category means Twitch is skipped
+            out.setdefault("twitch_category", out["name"])
+        out.setdefault("youtube_query", f"{out['name']} best moments" if topic else f"{out['name']} gameplay highlights")
         out.setdefault("hashtags", [re.sub(r"[^A-Za-z0-9]", "", out["name"])] if re.sub(r"[^A-Za-z0-9]", "", out["name"]) else [])
         out.setdefault("thumb_label", out["name"].upper()[:20])
         out.setdefault("enabled", True)
@@ -96,9 +101,9 @@ def _fill_run(jid: str, uid: str, name: str) -> None:
 def h_game_ai_start(h):
     name = str(h.body_json().get("name") or "").strip()
     if len(name) < 2:
-        raise ValueError("Type the name of the game first.")
+        raise ValueError("Type the name of the category first.")
     if not rate_ok(f"gamefill:{h.uid}", 8, 600):
-        raise ValueError("Slow down: you can fill in 8 games with AI every 10 minutes.")
+        raise ValueError("Slow down: you can fill in 8 categories with AI every 10 minutes.")
     from app.services import token_service as tokens
     why = tokens.small_shortfall(h.uid, "game_fill")
     if why:

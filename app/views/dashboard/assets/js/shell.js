@@ -40,7 +40,7 @@ Object.assign(ICON, {aiusage: '<rect x="6" y="6" width="12" height="12" rx="2"/>
 Object.assign(ICON, {studio: ICON.overview, members: ICON.users, money: ICON.usage, ai: ICON.aiusage, emails: ICON.mail, setup: ICON.settings});
 function buildShell() {
   const owner = ME.role === "owner";
-  const NAV = [["", [["overview", "Home"], ["create", "Create"], ["videos", "My videos"], ["games", "Games"], ["schedule", "Schedule"], ["editor", "Editor"], ["research", "Find ideas"], ["social", "Other platforms"]]]]
+  const NAV = [["", [["overview", "Home"], ["create", "Create"], ["videos", "My videos"], ["games", "Categories"], ["schedule", "Schedule"], ["editor", "Editor"], ["research", "Find ideas"], ["social", "Other platforms"]]]]
     .concat(owner ? [["Studio (owner)", [["studio", "Overview"], ["members", "Members"], ["money", "Money"], ["ai", "AI"], ["emails", "Emails"], ["setup", "Setup"]]]] : []);
   const navLink = ([r, t]) => `<a href="#/${r}" data-r="${r}">${svg(r)}<span>${t}</span></a>`;
   const navHtml = NAV.map(([g, items, fold]) => fold
@@ -80,7 +80,7 @@ const SUBS = {
   notifications: "What happened with your videos, uploads and tokens.",
   editor: "Cut a stream replay, a YouTube video or your own file, choose the screen shape, add captions and text, and save it to your Videos.",
   overview: "",
-  games: "Add every game you want to cover, each with its own clip sources and branding. Runs pick one game, or take turns through all enabled games (Auto).",
+  games: "Add every category you want to cover (a game or any other topic), each with its own clip sources and branding. Runs pick one category, or take turns through all enabled categories (Auto).",
   create: "Pick what to make, where the clips come from, and press Start. You can watch it being made.",
   videos: "Every video made for you. Open one to watch it, change it, approve it or throw it away.",
   stories: "Make short story videos: the studio finds what is trending, writes (or uses your) story, draws the scenes, adds a narrator and builds a project you can edit.",

@@ -20,7 +20,7 @@ from app.models import ResearchLead, ResearchRun, now, oid
 
 SCOPES = {
     "world": ("Worldwide", "Creators and programmes anywhere that allow or pay for clipping their content"),
-    "game": ("One game", "Who allows clipping of this game or category, and what they want"),
+    "game": ("One category", "Who allows clipping of this game or topic, and what they want"),
     "creator": ("One creator", "Does this creator allow clipping? Is there a programme?"),
     "marketplace": ("Programmes and marketplaces", "Platforms and campaigns that connect creators with clippers and pay per view"),
 }
@@ -33,7 +33,7 @@ MAX_LEADS = 14
 TOKENS_PER_SEARCH = 4500          # about what one search adds to the conversation (results are read by Claude): used for the estimate only
 
 SYSTEM = (
-    "You are a careful research analyst for a YouTube channel that clips gaming and streaming content. You use web search to find which creators and programmes ALLOW "
+    "You are a careful research analyst for a YouTube channel that clips videos and live streams (games and any other topic). You use web search to find which creators and programmes ALLOW "
     "clipping, whether a clipping programme or campaign exists (who runs it, how it pays, how to join), what kind of clips are wanted (which games, categories or video types, "
     "length, rules, which platforms are allowed), and whether clips can earn on the clipper's own YouTube channel.\n"
     "Rules you must follow:\n"

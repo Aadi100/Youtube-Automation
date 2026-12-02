@@ -24,7 +24,7 @@ async function overview() {
     const vs = s.videos_by_status, tot = Object.values(vs).reduce((a, b) => a + b, 0);
     const steps = [["Connect your YouTube channel", yt && !yt.configured ? "The owner has not finished setting up YouTube yet. You can still make videos." : "So your videos can go to your channel by themselves.", !!(!yt || yt.connected || !yt.configured), "Connect", "yt"],
                    ["Choose your voice and look", "Your narrator, thumbnail style and logo.", !!((ME.prefs || {}).tts_voice), "Choose", "#/settings/prefs"],
-                   ["Make your first video", "Pick a game and press Start. It takes a few minutes.", tot > 0, "Make a video", "#/create"],
+                   ["Make your first video", "Pick a category and press Start. It takes a few minutes.", tot > 0, "Make a video", "#/create"],
                    ["Make a story video", "Pick a genre and the AI writes it scene by scene.", (storyList.stories || []).length > 0, "Story videos", "#/stories"],
                    ["Let it run by itself", "Choose times and the studio makes videos for you.", sc.upcoming.length > 0, "Set a schedule", "#/schedule"]];
     const gs = $("#getstarted");

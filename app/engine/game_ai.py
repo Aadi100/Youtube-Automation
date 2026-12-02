@@ -1,4 +1,4 @@
-"""Fill in the "Add a game" form from a game name: the AI searches the web for what is current and popular for that game and suggests the thumbnail label,
+"""Fill in the "Add a category" form from a name (a video game or any other topic): the AI searches the web for what is current and popular for that game and suggests the thumbnail label,
 the exact Twitch categories, the YouTube searches and the hashtags. Nothing it says is trusted: every field is cleaned in code, and the Twitch category names
 are checked against Twitch itself when the Twitch keys are saved.
 
@@ -10,19 +10,19 @@ from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 
 SYSTEM = (
-    "You set up a game for a YouTube channel that clips gaming and streaming moments. You use web search to find what is CURRENT for the game: the latest season, patch, update or "
-    "release, what streamers and viewers are clipping and searching for right now, and the hashtags people really use. Only use what the pages say; never invent a name. "
+    "You set up a category for a YouTube channel that clips videos and live streams. A category is either a video game or any other topic (cooking, space, fitness, music, news, ...). "
+    "You use web search to find what is CURRENT for it: for a game the latest season, patch, update or release; for a topic the latest news, trends and popular formats; and what viewers are watching and searching for right now, and the hashtags people really use. Only use what the pages say; never invent a name. "
     "Never put streamer names, web addresses or @handles in the searches or hashtags.")
 
 
 def _request(name: str) -> str:
-    return (f'Today is {datetime.utcnow().strftime("%Y-%m-%d")}. The game is "{name}". Search the web for its latest news, season or update, what is trending around it this month, and the exact name '
+    return (f'Today is {datetime.utcnow().strftime("%Y-%m-%d")}. The category is "{name}": a video game or any other topic. Decide which it is. Search the web for its latest news, season or update, what is trending around it this month, and, if it is on Twitch, the exact name '
             "of its category on Twitch (as listed on twitch.tv/directory).\nAnswer with ONE JSON object and nothing else:\n"
-            '{"game": "the official name of the game", "thumb_label": "a short punchy label for thumbnails, ALL CAPS, at most 20 characters (usually the short name of the game)", '
-            '"twitch_categories": ["the exact Twitch category name(s), at most 3, only names you saw on Twitch or a reliable page"], '
-            '"youtube_searches": ["4 to 6 different YouTube searches (3 to 8 words each) that find fresh, popular clips of this game: funny moments, best plays, fails, and what is new right now such as the current season or update"], '
+            '{"type": "game" or "topic", "game": "the official name of the game or topic", "thumb_label": "a short punchy label for thumbnails, ALL CAPS, at most 20 characters (usually the short name)", '
+            '"twitch_categories": ["the exact Twitch category name(s), at most 3, only names you saw on Twitch or a reliable page; an empty list when the topic has no Twitch category"], '
+            '"youtube_searches": ["4 to 6 different YouTube searches (3 to 8 words each) that find fresh, popular videos of this category: for a game funny moments, best plays, fails and what is new (season, update); for a topic the best, most watched and newest videos"], '
             '"hashtags": ["6 to 10 hashtags without the # sign: the game\'s own tags and the ones that trend with it"], '
-            '"trending": "ONE sentence: what is current for this game right now (season, patch, event) and what clips are popular"}')
+            '"trending": "ONE sentence: what is current right now (season, patch, event, news) and what videos are popular"}')
 
 
 def _json(text: str) -> Dict:
@@ -58,7 +58,8 @@ def clean(d: Dict, name: str) -> Dict:
         if 2 <= len(t) <= 30 and t.lower() not in [o.lower() for o in tags]:
             tags.append(t)
     label = _line(d.get("thumb_label"), 20).upper() or name.upper()[:20]
-    return {"game": _line(d.get("game"), 60) or name, "thumb_label": label, "twitch_categories": many(d.get("twitch_categories"), 3, 60, 2),
+    kind = str(d.get("type") or d.get("kind") or "").strip().lower()
+    return {"kind": kind if kind in ("game", "topic") else "game", "game": _line(d.get("game"), 60) or name, "thumb_label": label, "twitch_categories": many(d.get("twitch_categories"), 3, 60, 2),
             "youtube_searches": many(d.get("youtube_searches"), 6, 70, 6), "hashtags": tags[:10], "trending": _line(d.get("trending"), 260)}
 
 
@@ -102,7 +103,7 @@ def _research(name: str) -> Tuple[str, str, int]:
         text, sources, _, _, _ = wr.gemini_search(SYSTEM, user, info["gemini"]["model"], 3000, 180)
         return text, "Gemini", len(sources)
     if pick == "deepseek":
-        text, sources, _, _, _ = wr.deepseek_research(SYSTEM, f'Find the latest season, update and trending clips for the game "{name}" and its exact Twitch category name.', user, 6, info["deepseek"]["model"], 3000, 180)
+        text, sources, _, _, _ = wr.deepseek_research(SYSTEM, f'Find the latest news, season or update and the trending videos for "{name}" (a video game or any topic) and its exact Twitch category name, if it has one.', user, 6, info["deepseek"]["model"], 3000, 180)
         return text, "DeepSeek", len(sources)
     from app.engine import llm
     return llm.generate("metadata", SYSTEM + "\n\n" + user, json_mode=True, timeout=90), "", 0
@@ -112,12 +113,15 @@ def fill(name: str) -> Dict:
     """The suggestions for one game name. Raises RuntimeError with a message the page can show."""
     name = _line(name, 60)
     if len(name) < 2:
-        raise RuntimeError("Type the name of the game first.")
+        raise RuntimeError("Type the name of the category first.")
     text, who, pages = _research(name)
     out = clean(_json(text), name)
     if not out["youtube_searches"] and not out["twitch_categories"]:
         raise RuntimeError("The AI found nothing usable for this name. Check the spelling, or fill the form by hand.")
-    cats, note = check_twitch(out["twitch_categories"], out["game"] if out["game"].lower() == name.lower() else name)
+    if out["kind"] == "topic" and not out["twitch_categories"]:
+        cats, note = [], "This topic is not on Twitch, so only YouTube will be searched."
+    else:
+        cats, note = check_twitch(out["twitch_categories"], out["game"] if out["game"].lower() == name.lower() else name)
     out["twitch_categories"] = cats
     notes = [note]
     notes.append(f"{who} read {pages} web page{'s' if pages != 1 else ''}." if who and pages else "No web search was available, so this comes from what the AI already knows: please check it." if not who else f"{who} answered.")

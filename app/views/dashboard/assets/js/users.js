@@ -47,7 +47,7 @@ async function users() {
       await api(`/api/admin/users/${b.dataset.tok}/tokens`, {method: "POST", body: {delta: parseInt(n, 10)}}); toast("Tokens updated"); load();
     }));
     document.querySelectorAll("[data-lim]").forEach(i => i.onchange = guard(async () => { await api(`/api/admin/users/${i.dataset.lim}/limit`, {method: "POST", body: {upload_limit: i.value === "" ? null : +i.value}}); toast("Upload limit saved"); load(); }));
-    document.querySelectorAll("[data-del]").forEach(b => b.onclick = guard(async () => { if (!confirm("Delete this account and all of their games, clips and jobs? This cannot be undone.")) return; await api(`/api/admin/users/${b.dataset.del}`, {method: "DELETE"}); toast("Deleted"); load(); }));
+    document.querySelectorAll("[data-del]").forEach(b => b.onclick = guard(async () => { if (!confirm("Delete this account and all of their categories, clips and jobs? This cannot be undone.")) return; await api(`/api/admin/users/${b.dataset.del}`, {method: "DELETE"}); toast("Deleted"); load(); }));
   });
   let tm = null;
   $("#usearch").oninput = () => { clearTimeout(tm); tm = setTimeout(() => { page = 1; load(); }, 300); };

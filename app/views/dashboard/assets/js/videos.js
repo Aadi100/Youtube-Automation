@@ -5,7 +5,7 @@ async function videos() {
   $("#main").innerHTML = `<h1>My videos</h1>
     <div class="toolbar"><div class="seg" id="vtabs"><button data-t="" class="on">All</button><button data-t="wait">Waiting</button><button data-t="public">Public</button><button data-t="declined">Declined</button></div>
       <select id="fk"><option value="">All types</option><option value="short">Shorts</option><option value="compilation">Compilations</option></select>
-      <select id="fg"><option value="">All games</option></select><input type="search" id="fq" placeholder="Search titles"></div>
+      <select id="fg"><option value="">All categories</option></select><input type="search" id="fq" placeholder="Search titles"></div>
     <div id="vlist"></div>`;
   let all = [], tab = "";
   const draw = () => {
@@ -18,7 +18,7 @@ async function videos() {
   const load = guard(async () => {
     all = await api("/api/videos");
     const names = [...new Set(all.map(v => v.game_name).filter(Boolean))];
-    $("#fg").innerHTML = `<option value="">All games</option>` + names.map(n => `<option>${esc(n)}</option>`).join(""); draw();
+    $("#fg").innerHTML = `<option value="">All categories</option>` + names.map(n => `<option>${esc(n)}</option>`).join(""); draw();
   });
   document.querySelectorAll("#vtabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; document.querySelectorAll("#vtabs button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
   $("#fk").onchange = $("#fg").onchange = draw; $("#fq").oninput = draw; await load();

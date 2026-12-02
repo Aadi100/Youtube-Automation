@@ -16,7 +16,7 @@
     {title: "Connect your YouTube channel", route: "profile/connections", check: "yt", sel: "#ptab section.card", place: "bottom",
      text: () => `Press <b>Connect YouTube</b> and sign in with Google. Videos are uploaded to your channel as <b>Unlisted</b> first. You look at them, and only then do they go Public. You can disconnect at any time.`},
     {title: "Create a video", route: "create", check: "video", sel: ".crt-sum", place: "left",
-     text: () => `Choose Short or compilation and a game, and press <b>Start making it</b>. The <b>price</b> is shown first. Everything else is under <b>More options</b>. Use <b>A story</b> at the top for AI story videos.`},
+     text: () => `Choose Short or compilation and a category, and press <b>Start making it</b>. The <b>price</b> is shown first. Everything else is under <b>More options</b>. Use <b>A story</b> at the top for AI story videos.`},
     {title: "My videos", route: "videos", check: "mine", sel: "#main h1", place: "bottom",
      text: () => `Finished videos wait here. Open one to watch it, change the title or thumbnail, approve it or upload it. Nothing becomes Public until you say so.`},
     {title: "You are ready", route: "overview", summary: true,
