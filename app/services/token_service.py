@@ -51,6 +51,8 @@ DEFAULT_PRICING = {
     "server_per_video": 1.0,         # the server itself (CPU, disk, bandwidth, email service, domain, certificate): charged for every video made
     "finder_scan": 0.5,              # one Clip Finder scan (CPU and bandwidth)
     "editor_render": 0.3,            # one render in the Editor
+    "faceless_check": 0.3,           # faceless channels (beta): the AI reads a written script for safety, quality and wrong facts (charged only when it ran)
+    "faceless_research": 3.0,        # faceless channels (beta): one web research for ideas with sources (charged only when it worked)
     "faceless_topics": 1.0,          # faceless channels (beta): the AI suggests a batch of video topics (charged only when it worked)
     "game_fill": 0.1,                # "Fill with AI" on the Games page: the AI researches a game and fills in the form (charged only when it worked)
     "research_run": 4.0,             # one clipping-research run (the search costs more than normal AI text)
@@ -318,6 +320,8 @@ ACTIONS = {   # price key -> (usage kind, provider, ledger reason, what to call 
     "research_run": ("research", "run", "Research run", "A research run"),
     "game_fill": ("research", "game", "AI game setup (Games page)", "Filling in a game with AI"),
     "faceless_topics": ("research", "topics", "AI video topics (faceless channel)", "Suggesting video topics"),
+    "faceless_research": ("research", "faceless", "Research with sources (faceless channel)", "A research with sources"),
+    "faceless_check": ("research", "check", "Script check (faceless channel)", "A script check"),
     "email_send": ("email", "send", "Email sent to you", "An email"),
     "social_caption": ("social", "caption", "AI caption for another platform", "An AI caption"),
     "story_script": ("story", "script", "Story script", "A story script"),

@@ -23,6 +23,7 @@ TEXT_TASKS = {   # id -> (what it is, what it does)
     "social-caption": ("Social captions", "Rewrites the TikTok, Instagram or Facebook caption when someone presses 'Rewrite with AI' (Other platforms page)."),
     "story-ideas": ("Story ideas", "Turns what is trending into original story ideas (Story videos)."),
     "story-script": ("Story script", "Writes (or splits) the script of a story video into scenes, with the picture and the camera for each scene."),
+    "faceless-check": ("Faceless script check", "Reads the script of a faceless-channel video for safety, writing quality and facts that the source does not support, before the video is made."),
     "trending-theme": ("Trending theme", "Reads the titles of the fastest growing clips of a game and says what is hot right now (Trending mode)."),
 }
 VISION_TASKS = {   # Gemini only: these look at pictures

@@ -39,7 +39,7 @@ def h_plan_create(h):
 @_beta
 def h_plan_get(h, pid):
     p = svc.plan_view(svc.get_plan(h.uid, pid))
-    h.send_json(200, {"plan": p, "topics": svc.list_topics(h.uid, pid)})
+    h.send_json(200, {"plan": p, "topics": svc.list_topics(h.uid, pid), "health": svc.plan_health(h.uid, pid)})
 
 
 @_beta
@@ -59,6 +59,54 @@ def h_propose(h, pid):
 
 
 @_beta
+def h_calendar(h, pid):
+    d = h.body_json()
+    h.send_json(200, svc.calendar(h.uid, pid, int(d.get("weeks") or 4), bool(d.get("research"))))
+
+
+@_beta
+def h_research(h, pid):
+    h.send_json(202, svc.start_research(h.uid, pid))
+
+
+@_beta
+def h_idea_use(h, pid, iid):
+    h.send_json(201, svc.use_idea(h.uid, pid, iid))
+
+
+@_beta
+def h_idea_drop(h, pid, iid):
+    svc.drop_idea(h.uid, pid, iid)
+    h.send_json(200, {"ok": True})
+
+
+@_beta
+def h_budget(h, pid):
+    h.send_json(200, svc.plan_budget(h.uid, pid))
+
+
+@_beta
+def h_results(h, pid):
+    h.send_json(200, svc.plan_results(h.uid, pid))
+
+
+@_beta
+def h_results_refresh(h, pid):
+    r = svc.refresh_results(h.uid, pid)
+    h.send_json(200, {"refresh": r, "results": svc.plan_results(h.uid, pid)})
+
+
+@_beta
+def h_approve_all(h, pid):
+    h.send_json(200, svc.approve_all(h.uid, pid))
+
+
+@_beta
+def h_topic_slot(h, tid):
+    h.send_json(200, svc.set_slot(h.uid, tid, str(h.body_json().get("slot") or "")))
+
+
+@_beta
 def h_topic_add(h, pid):
     d = h.body_json()
     h.send_json(201, svc.add_topic(h.uid, pid, str(d.get("title") or ""), str(d.get("angle") or "")))
@@ -72,6 +120,17 @@ def h_topic_status(h, tid):
 @_beta
 def h_topic_make(h, tid):
     h.send_json(202, svc.make_topic(h.uid, tid))
+
+
+@_beta
+def h_topic_script(h, tid):
+    d = h.body_json()
+    h.send_json(202, svc.approve_script(h.uid, tid, d.get("text") if "text" in d else None))
+
+
+@_beta
+def h_topic_rewrite(h, tid):
+    h.send_json(200, svc.rewrite_script(h.uid, tid))
 
 
 @_beta
@@ -93,8 +152,19 @@ ROUTES = [
     (r"/api/faceless/plans/([0-9a-f]{24})", "DELETE", h_plan_delete),
     (r"/api/faceless/plans/([0-9a-f]{24})/propose", "POST", h_propose),
     (r"/api/faceless/plans/([0-9a-f]{24})/topics", "POST", h_topic_add),
+    (r"/api/faceless/plans/([0-9a-f]{24})/calendar", "POST", h_calendar),
+    (r"/api/faceless/plans/([0-9a-f]{24})/approve-all", "POST", h_approve_all),
+    (r"/api/faceless/plans/([0-9a-f]{24})/research", "POST", h_research),
+    (r"/api/faceless/plans/([0-9a-f]{24})/budget", "GET", h_budget),
+    (r"/api/faceless/plans/([0-9a-f]{24})/results", "GET", h_results),
+    (r"/api/faceless/plans/([0-9a-f]{24})/results/refresh", "POST", h_results_refresh),
+    (r"/api/faceless/plans/([0-9a-f]{24})/ideas/([0-9a-f]{8})/use", "POST", h_idea_use),
+    (r"/api/faceless/plans/([0-9a-f]{24})/ideas/([0-9a-f]{8})", "DELETE", h_idea_drop),
+    (r"/api/faceless/topics/([0-9a-f]{24})", "PATCH", h_topic_slot),
     (r"/api/faceless/topics/([0-9a-f]{24})/status", "POST", h_topic_status),
     (r"/api/faceless/topics/([0-9a-f]{24})/make", "POST", h_topic_make),
+    (r"/api/faceless/topics/([0-9a-f]{24})/script", "POST", h_topic_script),
+    (r"/api/faceless/topics/([0-9a-f]{24})/rewrite", "POST", h_topic_rewrite),
     (r"/api/faceless/topics/([0-9a-f]{24})", "DELETE", h_topic_delete),
     (r"/api/admin/faceless/settings", "PUT", h_admin_mode),
 ]

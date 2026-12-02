@@ -5,7 +5,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from mongoengine import BooleanField, DateTimeField, FloatField, IntField, StringField
+from mongoengine import BooleanField, DateTimeField, DictField, FloatField, IntField, ListField, StringField
 from mongoengine.errors import NotUniqueError
 
 from app.config import TWITCH_GAME_NAME, YOUTUBE_QUERY
@@ -34,7 +34,9 @@ class ChannelPlan(Doc):
     user_id = StringField()
     name = StringField()
     niche = StringField()                         # any topic, in the owner's words: "space facts", "cooking tips", "scary stories"
-    format = StringField(default="facts")         # facts | story | explainer | tips
+    format = StringField(default="facts")         # the main format: facts | story | explainer | tips
+    formats = ListField(StringField())            # the formats the calendar rotates through (the main one first)
+    days = ListField(IntField())                  # the weekdays a video is planned for (0 = Monday)
     genre = StringField(default="history")        # the story genre that sets the narrator's mood
     tone = StringField(default="friendly")
     style = StringField(default="cartoon3d")      # the picture style of every scene
@@ -47,6 +49,11 @@ class ChannelPlan(Doc):
     sensitive = StringField(default="")           # why this niche needs a human check (health, money, law, news ...), or empty
     created_at = DateTimeField()
     last_made_at = DateTimeField()
+    weekly_budget = IntField(default=0)           # tokens the plan may spend each week (Monday to Sunday); 0 = no limit
+    pause_on_bad = BooleanField(default=True)     # stop automatic making when views fall or the channel looks mass-produced
+    control = StringField(default="topics")       # careful | topics | auto: how much a person checks (see faceless_checks)
+    research = DictField()                        # the last research: summary, themes, and the bank of sourced ideas
+    research_state = DictField()                  # {status: running | done | error, error, started}
     meta = {"collection": "channel_plans", "indexes": [("user_id", "-created_at")]}
 
 
@@ -57,11 +64,35 @@ class PlanTopic(Doc):
     title = StringField()
     angle = StringField()
     status = StringField(default="proposed")      # proposed | approved | rejected | making | done | failed
+    slot = DateTimeField()                        # the day it is planned for (the calendar)
+    series_id = StringField()                     # topics of one series share this
+    series_title = StringField()
+    part = IntField(default=0)
+    parts = IntField(default=0)
+    format = StringField()                        # this video's format (the plan's main one when empty)
+    hook = StringField()                          # the first line of the video
+    thumb_idea = StringField()                    # the words on the thumbnail
+    script_title = StringField()                  # the written script, kept while a person has to look at it
+    script_text = StringField()
+    checks = DictField()                          # the verdict of the checks: ok, reasons, warnings, quality, risk
+    sources = ListField(DictField())              # [{url, note}] the pages this topic comes from (research)
+    verified = BooleanField(default=False)        # has a source page the AI really opened
     story_id = StringField()                      # the story job that makes it
     error = StringField()
     created_at = DateTimeField()
     made_at = DateTimeField()
     meta = {"collection": "plan_topics", "indexes": [("plan_id", "created_at"), ("user_id", "status")]}
+
+
+class PlanSpend(Doc):
+    """One cost of a channel plan, in tokens at the studio's prices (topic ideas, research, a script check, a video)."""
+    plan_id = StringField()
+    user_id = StringField()
+    t = DateTimeField()
+    kind = StringField()                          # topics | research | check | video
+    amount = FloatField(default=0)
+    ref = StringField()                           # the topic a video line belongs to
+    meta = {"collection": "plan_spend", "indexes": [("plan_id", "-t"), ("plan_id", "kind", "ref")]}
 
 
 class Game(Doc):
