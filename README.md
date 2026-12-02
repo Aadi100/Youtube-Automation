@@ -159,6 +159,8 @@ the transaction number was never used, the picture was never used, and no sign o
 receipt, up to N tries). An approved payment can be taken back. If the AI is unavailable the receipt still goes to the owner with a warning. Receipt pictures are private (the member and the owner) and deleted after 90 days; the transaction number and
 picture fingerprint stay, so a receipt can never be reused.
 
+**Tokens you buy expire** (default 60 days after the owner approves the payment; Money -> Packages -> "Bought tokens expire after", 0 = never). Each approved payment makes a *lot* (`TokenLot`, `app/services/token_lots.py`): spending takes from the lot that ends first, tokens given back (refunds, the unused part of a reserve) go back into the lots they came from, and free tokens (welcome gift, owner grants) never expire. The member is told 7 days before and again when it happens; the maintenance worker removes what is left of an ended lot and writes "Tokens expired" in the token history. Members see how many expire and when on Buy tokens and Tokens and usage.
+
 **Money -> Packages** holds the payment setup (QR picture, account name and ID that receipts are checked against, rate, how long a receipt is valid, limits, a note) and the package list. Members can buy only when a QR code, the receiver and at least one package are set.
 Whop will be a second `method` on the same orders (its confirmation replaces the receipt check). Code: `app/services/payment_service.py`, `app/controllers/payment_controller.py`, model `PaymentOrder`, endpoints `/api/payments*` and `/api/admin/payments*`.
 

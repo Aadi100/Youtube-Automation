@@ -19,7 +19,7 @@ async function buy() {
   const draw = guard(async () => {
     st = await api("/api/payments/store");
     const open = st.orders.find(o => o.id === active) || null;
-    $("#by_bal").innerHTML = `<div class="buybal"><div><b>${Number(st.balance).toLocaleString()}</b><span>tokens in your account</span></div></div>`;
+    $("#by_bal").innerHTML = `<div class="buybal"><div><b>${Number(st.balance).toLocaleString()}</b><span>tokens in your account</span>${st.expiry && st.expiry.expiring ? `<span style="display:block;color:var(--warn);margin-top:4px">${Number(st.expiry.expiring).toLocaleString()} expire on ${new Date(st.expiry.next).toLocaleDateString([], {day: "numeric", month: "short", year: "numeric"})}</span>` : ""}</div></div>`;
     const many = st.packages.length > 1, bestId = many ? st.packages.reduce((a, b) => b.usd_per_token < a.usd_per_token ? b : a).id : "";
     const pk = p => `<div class="card bpk ${p.id === bestId ? "best" : ""}">${p.id === bestId ? `<span class="bptag">Best value</span>` : ""}
       <div class="bpn">${esc(p.name)}</div>
@@ -32,7 +32,7 @@ async function buy() {
     $("#by_body").innerHTML = `${st.owner ? `<div class="card sobanner warn" style="margin-bottom:18px"><span class="sodot"></span><div><b>You are the owner, so you are never charged.</b><div class="muted">This is how members see this page. Set the packages and the QR code in Money → Packages.</div></div></div>` : ""}
       ${!st.ready && !st.owner ? `<div class="card sobanner warn" style="margin-bottom:18px"><span class="sodot"></span><div><b>${esc(st.why)}</b></div></div>` : ""}
       <div class="bpgrid">${st.packages.map(pk).join("") || `<p class="muted">No packages yet.</p>`}</div>
-      <p class="muted bpnote">Rupee prices use today's rate of Rs ${Number(st.rate).toLocaleString()} for one dollar.</p>
+      <p class="muted bpnote">Rupee prices use today's rate of Rs ${Number(st.rate).toLocaleString()} for one dollar.${st.expiry_days ? ` Tokens you buy are valid for ${st.expiry_days} days after the payment is confirmed.` : ""}</p>
       <div id="by_order"></div>
       <section class="card byhist"><div class="sechead"><h2>My payments</h2></div>${st.orders.length ? st.orders.map(o => `
         <div class="byrow"><div class="byl"><b>${esc(o.code)}</b><span class="muted">${when(o.created_at)}</span></div>
@@ -169,6 +169,7 @@ async function payPackages() {
           <div><label>A receipt is valid for (hours)</label><input id="pk_hours" type="number" min="1" max="720" value="${s.valid_hours}"><div class="help">How long after the order a payment may be made.</div></div>
           <div><label>Unfinished orders per member</label><input id="pk_open" type="number" min="1" max="20" value="${s.max_open}"></div>
           <div><label>Receipt tries per order</label><input id="pk_tries" type="number" min="1" max="10" value="${s.max_attempts}"></div>
+          <div><label>Bought tokens expire after (days)</label><input id="pk_exp" type="number" min="0" max="3650" value="${s.expiry_days}"><div class="help">Counted from the day you confirm the payment. 60 days is about two months. 0 = they never expire. Free tokens (welcome gift, tokens you give) never expire.</div></div>
           <div style="grid-column:1/-1"><label>A note shown on the payment step (optional)</label><input id="pk_ins" value="${esc(s.instructions)}" maxlength="600" placeholder="Write your order number in the payment note."></div></div></div></section>
       <section class="card"><div class="sechead"><h2>Packages</h2><span class="muted">Dollars are the real price. One token is worth about <b id="pk_tokusd"></b>.</span></div>
         <table class="pktable"><thead><tr><th>Name</th><th>Tokens</th><th>Bonus tokens</th><th>Price ($)</th><th>Price (Rs)</th><th>Per token</th><th>On sale</th><th></th></tr></thead><tbody id="pk_rows"></tbody></table>
@@ -197,7 +198,7 @@ async function payPackages() {
     if ($("#pk_qr_rm")) $("#pk_qr_rm").onclick = guard(async () => { if (!confirm("Remove the QR code? Members cannot buy until you add one.")) return; d = await api("/api/admin/payments/qr", {method: "DELETE"}); paint(); });
     $("#pk_save").onclick = guard(async () => {
       const g = id => $(id).value;
-      d = await api("/api/admin/payments/setup", {method: "PUT", body: {settings: {payee_name: g("#pk_name"), payee_id: g("#pk_id"), rate: g("#pk_rate"), valid_hours: g("#pk_hours"), max_open: g("#pk_open"), max_attempts: g("#pk_tries"), instructions: g("#pk_ins")},
+      d = await api("/api/admin/payments/setup", {method: "PUT", body: {settings: {payee_name: g("#pk_name"), payee_id: g("#pk_id"), rate: g("#pk_rate"), valid_hours: g("#pk_hours"), max_open: g("#pk_open"), max_attempts: g("#pk_tries"), expiry_days: g("#pk_exp"), instructions: g("#pk_ins")},
         packages: rows.map(r => ({id: r.id, name: r.name, tokens: r.tokens, bonus: r.bonus, usd: r.usd, on: r.on}))}});
       rows = d.packages.map(p => ({...p})); toast("Saved"); paint();
     });

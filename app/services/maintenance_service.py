@@ -91,6 +91,13 @@ def maintenance() -> None:
                 if st["videos_cleaned"] or st["inputs_removed"] or st["temp_removed"]:
                     print(f"[studio] cleanup: {st}")
                 try:
+                    from app.services import token_lots
+                    ended = token_lots.expire_due()
+                    if ended:
+                        print(f"[studio] {ended} purchased token lot(s) expired")
+                except Exception as e:
+                    print(f"[studio] token expiry failed: {type(e).__name__}")
+                try:
                     from app.services import payment_service
                     gone = payment_service.purge_receipts()
                     if gone:

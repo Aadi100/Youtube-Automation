@@ -26,7 +26,7 @@ RECEIPT_DIR = STATE_DIR / "receipts"
 MAX_RECEIPT = 8 * 1024 * 1024
 MAX_QR = 4 * 1024 * 1024
 OPEN = ("awaiting_receipt", "checking", "review")
-DEFAULTS = {"rate": 280.0, "valid_hours": 24, "max_open": 3, "max_attempts": 3, "payee_name": "", "payee_id": "", "instructions": ""}
+DEFAULTS = {"rate": 280.0, "valid_hours": 24, "max_open": 3, "max_attempts": 3, "expiry_days": 60, "payee_name": "", "payee_id": "", "instructions": ""}
 DEFAULT_PACKAGES = [{"id": "starter", "name": "Starter", "tokens": 100, "bonus": 0, "usd": 3.0, "on": True},
                     {"id": "basic", "name": "Basic", "tokens": 350, "bonus": 25, "usd": 10.5, "on": True},
                     {"id": "pro", "name": "Pro", "tokens": 1000, "bonus": 100, "usd": 30.0, "on": True}]
@@ -56,7 +56,7 @@ def settings() -> Dict:
 
 def set_settings(data: Dict) -> Dict:
     upd = {}
-    rules = {"rate": (float, 1, 100000), "valid_hours": (int, 1, 720), "max_open": (int, 1, 20), "max_attempts": (int, 1, 10)}
+    rules = {"rate": (float, 1, 100000), "valid_hours": (int, 1, 720), "max_open": (int, 1, 20), "max_attempts": (int, 1, 10), "expiry_days": (int, 0, 3650)}
     for k, (typ, lo, hi) in rules.items():
         if k in data and data[k] not in (None, ""):
             try:
@@ -185,7 +185,7 @@ def store(uid) -> Dict:
     _expire()
     mine = PaymentOrder.find_all(user_id=str(uid), order=("-created_at",), limit=30)
     return {"ready": not why, "why": why, "owner": u.get("role") == "owner", "balance": tokens.balance(uid), "rate": s["rate"], "valid_hours": s["valid_hours"], "max_attempts": s["max_attempts"], "payee_name": s["payee_name"], "payee_id": s["payee_id"],
-            "instructions": s["instructions"], "qr_version": s["qr_version"], "packages": [package_view(p, s["rate"]) for p in packages(True)], "orders": [view(o) for o in mine]}
+            "expiry": __import__("app.services.token_lots", fromlist=["x"]).summary(uid, tokens.balance(uid)), "instructions": s["instructions"], "expiry_days": s["expiry_days"], "qr_version": s["qr_version"], "packages": [package_view(p, s["rate"]) for p in packages(True)], "orders": [view(o) for o in mine]}
 
 
 def create(uid, package_id: str) -> Dict:
@@ -486,7 +486,9 @@ def decide(owner_uid, oid_: str, approve: bool, note: str = "") -> Dict:
     total = int(cur.get("tokens") or 0) + int(cur.get("bonus") or 0)
     if approve:
         try:
-            tokens.adjust(cur["user_id"], total, f"Bought {cur.get('package_name')} ({cur.get('code')})", str(cur["_id"]))
+            tokens.adjust(cur["user_id"], total, f"Bought {cur.get('package_name')} ({cur.get('code')})", str(cur["_id"]), lots=False)
+            from app.services import token_lots
+            token_lots.grant(cur["user_id"], total, str(cur["_id"]), cur.get("code") or "", settings()["expiry_days"])      # purchased tokens expire (Packages -> setup)
         except Exception as e:                                       # the tokens could not be added: the order waits again, nothing is lost
             PaymentOrder.objects(id=cur["_id"]).update_one(set__status=frm, unset__decided_at=True)
             raise ValueError(f"The tokens could not be added ({str(e)[:80]}). The payment is still waiting.")
@@ -510,6 +512,8 @@ def reverse(owner_uid, oid_: str, note: str = "") -> Dict:
     total = int(cur.get("tokens") or 0) + int(cur.get("bonus") or 0)
     take = min(total, tokens.balance(cur["user_id"]))
     if take > 0:
-        tokens.adjust(cur["user_id"], -take, f"Payment taken back ({cur.get('code')})", str(cur["_id"]))
+        tokens.adjust(cur["user_id"], -take, f"Payment taken back ({cur.get('code')})", str(cur["_id"]), lots=False)
+        from app.services import token_lots
+        token_lots.consume(cur["user_id"], take, prefer_order=str(cur["_id"]))
     _tell_member(cur["user_id"], "A payment was taken back", f"{cur.get('code')}: {note}", "warn")
     return {**view(PaymentOrder.find_one(id=cur["_id"]), True), "taken": take, "short": total - take}

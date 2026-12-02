@@ -155,8 +155,9 @@ def _ledger(uid, delta: int, after: int, reason: str, ref: Optional[str]) -> Non
     TokenLedger(user_id=str(uid), delta=delta, balance=after, reason=reason, ref=ref, t=now()).save()
 
 
-def adjust(uid, delta: int, reason: str, ref: Optional[str] = None) -> int:
-    """Add (or remove) tokens atomically. A removal that would go below zero raises ValueError. Returns the new balance."""
+def adjust(uid, delta: int, reason: str, ref: Optional[str] = None, lots: bool = True) -> int:
+    """Add (or remove) tokens atomically. A removal that would go below zero raises ValueError. Returns the new balance.
+    lots=False is for tokens that do not belong to a purchase lot (a welcome gift, a grant by the owner, a payment itself, an expiry)."""
     delta = int(delta)
     flt = {"id": oid(str(uid))}
     if delta < 0:
@@ -165,6 +166,12 @@ def adjust(uid, delta: int, reason: str, ref: Optional[str] = None) -> int:
     if not u:
         raise ValueError("Not enough tokens.")
     _ledger(uid, delta, int(u.tokens), reason, ref)
+    if lots:
+        try:
+            from app.services import token_lots
+            token_lots.consume(uid, -delta) if delta < 0 else token_lots.restore(uid, delta)      # purchased tokens are spent first-to-expire first, and given back to the same lots
+        except Exception as e:
+            print(f"[tokens] lot bookkeeping failed: {e}", flush=True)
     if delta < 0 and u.role != "owner" and int(u.tokens) < LOW_TOKENS <= int(u.tokens) - delta:
         from app.services import notification_service as notes
         notes.notify(str(uid), "tokens", "Your token balance is low", f"You have {int(u.tokens)} tokens left. Buy more so your videos keep running.", "#/buy", "warn", key="lowtok")

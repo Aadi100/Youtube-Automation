@@ -151,6 +151,20 @@ class PaymentOrder(Doc):
     meta = {"collection": "payment_orders", "indexes": [("user_id", "-created_at"), ("status", "created_at"), "txn_id", "receipt_hash"]}
 
 
+class TokenLot(Doc):
+    """The part of a member's balance that was bought with one payment, and when it runs out (see services/token_lots.py)."""
+    user_id = StringField()
+    order_id = StringField()
+    code = StringField()
+    amount = IntField(default=0)                  # tokens + bonus that were added
+    remaining = IntField(default=0)               # what is left of them (spending takes from the lot that expires first)
+    created_at = DateTimeField()
+    expires_at = DateTimeField()
+    warned = BooleanField(default=False)          # the 7-day warning was sent
+    expired = BooleanField(default=False)
+    meta = {"collection": "token_lots", "indexes": [("user_id", "expires_at"), ("expired", "expires_at")]}
+
+
 class AiCache(Doc):
     """An AI answer worth keeping: the same question (same video, same moments, same clip file) is never paid for twice."""
     id = StringField(primary_key=True)            # sha256 of what was asked

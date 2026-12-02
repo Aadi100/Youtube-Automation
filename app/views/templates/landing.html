@@ -118,38 +118,104 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
 }
 @media (max-width:560px){.clips,.cards4{grid-template-columns:1fr}.thumbs{grid-template-columns:1fr 1fr}.arena{zoom:.62}.btn.big{width:100%;justify-content:center}.wrap{padding-left:18px;padding-right:18px}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.arena .bar i,.stage,.bar2 i{animation:none}html{scroll-behavior:auto}}
+
+
+
+
+
+/* ---- added for the detailed home page */
+.navl{display:flex;gap:4px;margin-left:28px;flex:1}.navl a{padding:8px 13px;border-radius:99px;color:var(--muted);font-size:14.5px;font-weight:600}.navl a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.ph{position:relative;border-radius:26px;overflow:hidden;border:1px solid rgba(255,140,60,.22);box-shadow:0 40px 90px -40px rgba(255,106,0,.45),0 0 0 1px rgba(0,0,0,.4);background:var(--panel2)}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}.ph.tint::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,8,6,0) 45%,rgba(12,8,6,.7));pointer-events:none}
+.herophoto{aspect-ratio:4/3.3}.herophoto img{object-position:50% 40%}
+.fl{position:absolute;z-index:2;display:flex;gap:9px;align-items:center;padding:10px 15px;border-radius:14px;background:rgba(22,16,12,.9);backdrop-filter:blur(8px);border:1px solid rgba(255,140,60,.32);font-size:13.5px;font-weight:700;box-shadow:0 14px 40px -12px rgba(0,0,0,.7);animation:bob 7s ease-in-out infinite}
+.fl i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(52,211,153,.18);color:var(--ok);font-style:normal;font-size:12px}.fl.o i{background:rgba(255,122,24,.2);color:var(--accent2)}
+.fl.f1{left:-18px;top:16%}.fl.f2{right:-16px;top:46%;animation-delay:-2.2s}.fl.f3{left:8%;bottom:-16px;animation-delay:-4.4s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-top:6px;padding-bottom:30px}.stat{padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.stat b{display:block;font-size:26px;letter-spacing:-1px;color:var(--accent2)}.stat span{color:var(--muted);font-size:14px}
+.sechead{text-align:center;max-width:46em;margin:0 auto;padding:70px 0 8px}.sechead p{color:var(--muted);font-size:18px;margin:0}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:26px 0 20px}
+.fc{padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.008)),var(--panel);transition:transform .2s,border-color .2s}.fc:hover{transform:translateY(-3px);border-color:rgba(255,140,60,.45)}
+.fc .ic{width:42px;height:42px;border-radius:12px;background:rgba(255,122,24,.16);color:var(--accent2);display:grid;place-items:center;margin-bottom:14px}.fc .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fc b{display:block;font-size:17px;margin-bottom:5px}.fc span{color:var(--muted);font-size:14.5px}
+.band{position:relative;border-radius:34px;overflow:hidden;min-height:380px;display:grid;align-items:center;margin:30px 0;border:1px solid rgba(255,140,60,.22)}
+.band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.band::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,8,6,.94) 8%,rgba(12,8,6,.62) 52%,rgba(12,8,6,.15))}
+.band .in2{position:relative;z-index:2;padding:48px 56px;max-width:560px}.band.r::before{background:linear-gradient(270deg,rgba(12,8,6,.94) 8%,rgba(12,8,6,.62) 52%,rgba(12,8,6,.15))}.band.r .in2{margin-left:auto}
+.band h2{margin-top:8px}.band p{color:#dccbbb;font-size:17px;margin:0 0 14px}
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.scene{border-radius:12px;aspect-ratio:9/13;padding:9px;display:flex;align-items:flex-end;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 6px #000}
+.s1{background:linear-gradient(160deg,#1c2b4a,#ff7a18)}.s2{background:linear-gradient(160deg,#35103a,#ff4d1a)}.s3{background:linear-gradient(160deg,#0f3d3a,#ffb15c)}.s4{background:linear-gradient(160deg,#2b1f16,#e11d1d)}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 0}.pills span{padding:6px 13px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--muted)}.pills span.on{border-color:var(--accent);color:var(--text);background:rgba(255,122,24,.12)}
+.tl{display:grid;gap:8px;margin-top:14px}.tl div{height:34px;border-radius:9px;position:relative;background:var(--panel2);border:1px solid var(--line);overflow:hidden}.tl i{position:absolute;top:4px;bottom:4px;border-radius:6px;background:linear-gradient(90deg,var(--ember),var(--accent))}.tl .t2 i{background:linear-gradient(90deg,#3b82f6,#7c3aed)}.tl .t3 i{background:linear-gradient(90deg,#10b981,#34d399)}
+.tl span{position:absolute;left:10px;top:7px;font-size:12px;font-weight:700;color:#fff;z-index:1}
+.pk3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pk{position:relative;padding:18px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}.pk.best{border-color:var(--accent)}
+.pk em{position:absolute;top:-10px;left:14px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;background:var(--accent);color:var(--onaccent);padding:2px 9px;border-radius:99px}
+.pk small{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.8px;font-size:11.5px}.pk b{display:block;font-size:26px;letter-spacing:-.8px;margin:4px 0 2px}.pk .bn{color:var(--ok);font-size:12.5px;font-weight:700}.pk .pr{margin-top:10px;font-weight:800}.pk .pr span{color:var(--muted);font-weight:600;font-size:13px}
+.owl{display:grid;gap:10px}.ow{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);font-size:14px}.ow b{flex:1}.ow .bd{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,122,24,.16);color:var(--accent2)}.ow .bd.ok{background:rgba(52,211,153,.16);color:var(--ok)}
+.faq{max-width:820px;margin:0 auto;padding:10px 0 60px;display:grid;gap:10px}.faq details{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:2px 20px}.faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:700;display:flex;justify-content:space-between;gap:12px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";color:var(--accent2);font-size:22px;line-height:1}.faq details[open] summary::after{content:"–"}.faq p{color:var(--muted);margin:0 0 16px}
+.final.img{position:relative;overflow:hidden}.final.img>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28}.final.img>*:not(img){position:relative}
+.credit{font-size:12.5px;color:var(--muted);opacity:.8;width:100%}
+@media (max-width:940px){.navl{display:none}.stats{grid-template-columns:1fr 1fr}.fgrid{grid-template-columns:1fr 1fr}.band .in2{padding:34px 26px}.band::before,.band.r::before{background:rgba(12,8,6,.78)}.fl.f1{left:4px}.fl.f2{right:4px}}
+@media (max-width:560px){.fgrid,.pk3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.scenes{grid-template-columns:1fr 1fr}.fl{font-size:12px;padding:8px 11px}}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}}
+.herophoto{overflow:visible;background:none;border:0;box-shadow:none}.herophoto img{border-radius:26px;border:1px solid rgba(255,140,60,.22);box-shadow:0 40px 90px -40px rgba(255,106,0,.45)}.herophoto.tint::after{border-radius:26px}
+.ticks li{display:block;position:relative;padding-left:28px}.ticks li::before{position:absolute;left:0;top:4px;margin:0}.ticks li b{color:var(--text)}.stat b{font-size:22px}
 </style>
 <noscript><style>.rv{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
 <header><div class="wrap">
   <a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div>CLIP <span>STUDIO</span></div></a>
+  <nav class="navl" aria-label="Page"><a href="#features">Features</a><a href="#how">How it works</a><a href="#stories">Stories</a><a href="#pay">Pricing</a><a href="#faq">FAQ</a></nav>
   <div class="navr"><a class="btn ghost" href="/app">Sign in</a><a class="btn pri" href="/app?signup=1">Get started</a></div>
 </div></header>
 
 <main>
 <section class="wrap hero">
-  <div class="arena" id="arena" aria-hidden="true"><div class="halo"></div><div class="core"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></div></div>
   <div>
     <h1>Turn game clips into <em>channel growth.</em></h1>
-    <p class="sub">Clip Studio finds the best moments on Twitch and YouTube, edits them into videos with voice, captions and a thumbnail, and uploads them to your own YouTube channel.</p>
-    <div class="cta"><a class="btn pri big" href="/app?signup=1">Get started</a><a class="btn ghost big" href="#how">See how it works</a><a class="btn ghost big" href="#pay">How tokens work</a></div>
+    <p class="sub">Clip Studio finds the best moments on Twitch and YouTube, edits them into Shorts, compilations and story videos with a voice, captions and a thumbnail, and uploads them to your own YouTube channel.</p>
+    <div class="cta"><a class="btn pri big" href="/app?signup=1">Start free</a><a class="btn ghost big" href="#how">See how it works</a></div>
     <div class="works">Works with
       <span class="chip tw" title="Twitch"><svg viewBox="0 0 24 24"><path d="M4 3h17v11l-5 5h-4l-3 3v-3H4zm2 2v12h4v2l2-2h4l3-3V5zm5 3h2v5h-2zm5 0h2v5h-2z"/></svg></span>
-      <span class="chip yt" title="YouTube"><svg viewBox="0 0 24 24"><path d="M10 8.5v7l6-3.5z"/><path fill-rule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15.5v-7l6 3.5z"/></svg></span>
+      <span class="chip yt" title="YouTube"><svg viewBox="0 0 24 24"><path d="M10 8.5v7l6-3.5z"/><path fill-rule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8C22 15.2 22 12 22 12s0-3.2-.4-4.8zM10 8.5l6 3.5-6 3.5z"/></svg></span>
       <span class="chip up" title="Your own channel"><svg viewBox="0 0 24 24"><path d="M12 4l5 5h-3.5v6h-3V9H7zM5 18h14v2H5z"/></svg></span>
     </div>
   </div>
+  <div class="ph herophoto tint"><img src="/assets/img/setup.jpg" width="1024" height="768" alt="A dark gaming room with a powerful computer and two monitors"><span class="fl f1"><i>✓</i>Safety check passed</span><span class="fl f2 o"><i>▶</i>Uploaded as Unlisted</span><span class="fl f3"><i>★</i>Best moment found: 0:34</span></div>
+</section>
+
+<section class="wrap stats rv">
+  <div class="stat"><b>Twitch + YouTube</b><span>clips, long videos and live streams</span></div>
+  <div class="stat"><b>Shorts · Long · Story</b><span>three kinds of video from one studio</span></div>
+  <div class="stat"><b>Pay per use</b><span>failed videos cost nothing</span></div>
+  <div class="stat"><b>You approve</b><span>nothing goes public without you</span></div>
 </section>
 
 <section class="state wrap rv"><p>A stream is hours long. The best part is <b>seconds</b>. Clip Studio finds it, <b>makes the video</b> and posts it for you.</p></section>
 
+<section class="wrap" id="features">
+  <div class="sechead rv"><div class="eyebrow">Everything in one place</div><h2>One studio for the whole channel.</h2><p>From the first search to the upload, and the money behind it.</p></div>
+  <div class="fgrid rv">
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><b>Find the moment</b><span>Search by game or creator on Twitch and YouTube. Normal, Trending or Creative Commons mode.</span></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div><b>Shorts and compilations</b><span>A vertical Short, or many clips joined into one long video, with fades and effects.</span></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h14v12H8l-3 3z"/><path d="M9 9h6M9 12h4"/></svg></div><b>Story videos</b><span>Pick a genre and the AI writes the story, draws the scenes and narrates it.</span></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></div><b>Thumbnails</b><span>Eight styles, your own colours, font and logo, and your streamer's face from the webcam.</span></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><b>Voice and captions</b><span>An AI narrator in the voice you choose, burned-in captions, and music from your own library.</span></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 5l6 6M5 11l6-6"/><circle cx="14" cy="16" r="3"/><path d="M16 14l4-5"/></svg></div><b>Editor</b><span>Cut a stream replay, a YouTube video or your own file. Or build a project on a timeline.</span></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div><b>Schedule</b><span>Choose the times and the studio makes videos for you, with no clicking.</span></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg></div><b>Other platforms</b><span>A caption for TikTok, Instagram, Facebook and Twitch, written for each one.</span></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>Protection and growth</b><span>A safety check on every clip, a reused-content warning, spike alerts and YouTube results.</span></div>
+  </div>
+</section>
+
 <section class="wrap row rv" id="how">
   <div class="txt"><div class="eyebrow">1 · Find</div><h2>Pick a game, or a creator.</h2>
-    <p>Choose a game and the studio searches Twitch and YouTube for fresh, popular clips. Or type the name of one creator and take clips only from them.</p>
-    <ul class="ticks"><li>Every clip credits its creator and links the original</li><li>Clips you use are yours alone: nobody else gets the same one</li><li>Region and safety checks run on every clip</li></ul></div>
+    <p>Choose a game and the studio searches Twitch and YouTube for fresh, popular clips. Or type the name of one creator and take clips only from them. Give it a long video and it picks the best moments by itself.</p>
+    <ul class="ticks"><li><b>Trending mode:</b> start from what is growing fastest for the game right now</li><li><b>Creative Commons mode:</b> only videos you are allowed to reuse</li><li>Long videos: moments are found from the captions, the sound and YouTube's most-replayed curve</li><li>Choose which countries and languages of creators you want</li><li>Every clip credits its creator and links the original, and a clip you use is yours alone</li></ul></div>
   <div class="panel"><h4>Create a video</h4><p class="hint">Clips from one creator (optional)</p>
     <div class="field on"><span class="seg">Twitch</span> Creator name or channel link</div>
+    <div class="pills"><span class="on">Trending</span><span class="on">Creative Commons</span><span>Short</span><span>Compilation</span></div>
     <div class="found"><span class="dot"></span>Found: <b>Your favourite creator</b>. Clips will come only from them.</div>
     <div class="clips">
       <div class="clip"><div class="th g1" data-d="0:34"></div><div class="m"><b>Clutch finish</b>1.2K views</div></div>
@@ -169,58 +235,99 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
       </div><div class="bar2"><i></i></div></div></div></div>
   <div class="txt"><div class="eyebrow">2 · Make</div><h2>From clip to finished video.</h2>
     <p>The studio cuts the moment into a vertical Short or joins many into a long compilation, adds an AI voice and burned-in captions, and writes the title, description and tags.</p>
-    <ul class="ticks"><li>Choose AI commentary over music, or keep the original sound</li><li>Write the title or commentary yourself to save tokens</li><li>A content-safety check always runs first</li></ul></div>
+    <ul class="ticks"><li>Choose AI commentary over music, keep the creator's sound quietly underneath, or keep it exactly as is</li><li>Pick your narrator from a list, or let each video have a different one</li><li>Write the title or commentary yourself to save tokens</li><li>A content-safety check always runs first and can't be skipped</li></ul></div>
 </section>
 
-<section class="wrap row rv">
-  <div class="txt"><div class="eyebrow">3 · Look</div><h2>Thumbnails that don't all look the same.</h2>
-    <p>Eight styles, five bold fonts, your own colours and logo. Draw one AI picture or three to choose from, pick the exact moment, and edit the text in your browser.</p>
-    <ul class="ticks"><li>Compare three versions side by side</li><li>A full in-browser editor for the final touch</li></ul></div>
+<section class="wrap rv"><div class="band r"><img src="/assets/img/voice.jpg" width="960" height="640" alt="A studio microphone with a pop filter in front of a warm background" loading="lazy">
+  <div class="in2"><div class="eyebrow">Your voice, or ours</div><h2>Commentary that sounds like a channel.</h2><p>The AI writes short, punchy commentary and a narrator reads it over music from your own library. Choose a voice you like, listen to a sample first, and change it for any single video.</p><ul class="ticks"><li>Captions are burned into the video</li><li>Music is yours: only add tracks you have the licence for</li></ul></div></div></section>
+
+<section class="wrap row rv" id="stories">
+  <div class="txt"><div class="eyebrow">3 · Stories</div><h2>Story videos, written scene by scene.</h2>
+    <p>Pick a genre and the studio finds what is trending, turns it into an original story, draws every scene and narrates it. Or paste your own story and it does the rest.</p>
+    <ul class="ticks"><li>Characters stay the same from scene to scene</li><li>A narrator with real feelings: scared, sad or excited</li><li>Longer stories split into parts, each ending on a cliffhanger</li><li>The result is an editable project: change any picture, line or caption</li><li>A receipt shows exactly what the story cost</li></ul></div>
+  <div class="panel"><h4>Story video</h4><p class="hint">Genre · Horror</p>
+    <div class="pills"><span class="on">Horror</span><span>Mystery</span><span>Comedy</span><span>Sci-fi</span><span>Fantasy</span></div>
+    <div class="scenes"><div class="scene s1">Scene 1 · calm</div><div class="scene s2">Scene 2 · tense</div><div class="scene s3">Scene 3 · twist</div><div class="scene s4">Scene 4 · end</div></div>
+    <div class="field" style="margin-top:14px"><span class="seg">Narrator</span> Random: a new voice each time</div></div>
+</section>
+
+<section class="wrap row flip rv">
   <div class="panel"><h4>Thumbnail studio</h4><p class="hint">Three looks for the same video.</p>
     <div class="thumbs"><div class="tn a"><span>NO WAY!</span></div><div class="tn b"><span>Last second</span></div><div class="tn c"><span>INSANE</span></div></div>
     <div class="styles"><span class="on">Classic</span><span>Burst</span><span>Cinema</span><span>Split</span><span>Polaroid</span><span>Sticker</span><span>Bottom</span><span>Minimal</span></div></div>
+  <div class="txt"><div class="eyebrow">4 · Look</div><h2>Thumbnails that don't all look the same.</h2>
+    <p>Eight styles, five bold fonts, your own colours and logo. Choose the level: a quick Better thumbnail, or a Best one drawn for this exact video. The studio spells the headline for you, so it is never garbled.</p>
+    <ul class="ticks"><li>Your streamer's sharpest face from the webcam, placed in a free corner</li><li>Draw one AI picture or three to choose from</li><li>Pick the exact moment, and edit the text in your browser</li></ul></div>
 </section>
+
+<section class="wrap row rv">
+  <div class="txt"><div class="eyebrow">5 · Edit</div><h2>An editor for when you want to touch it.</h2>
+    <p><b>Quick cut</b> trims a stream replay, a YouTube video or your own file, picks the screen shape and adds captions and text. <b>Projects</b> put several clips on a timeline to trim, reorder and finish as one video. Your work saves by itself.</p></div>
+  <div class="ph tint" style="aspect-ratio:16/11"><img src="/assets/img/edit.jpg" width="1000" height="1000" alt="Video editing software on a monitor showing a timeline" loading="lazy"></div>
+</section>
+
+<section class="wrap rv"><div class="band"><img src="/assets/img/phone.jpg" width="960" height="640" alt="A hand holding a smartphone" loading="lazy">
+  <div class="in2"><div class="eyebrow">6 · Share</div><h2>Your channel first. Every other platform too.</h2><p>Videos go to your own YouTube channel through your own Google sign-in. For TikTok, Instagram, Facebook and Twitch the studio writes a caption made for each platform, and you post the video yourself.</p></div></div></section>
 
 <section class="wrap row flip rv">
   <div class="panel"><h4>You stay in charge</h4><p class="hint">Nothing reaches YouTube without your rules.</p>
     <div class="cards4">
       <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>Safety check</b><span>Every clip is reviewed first. It can't be skipped.</span></div>
-      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><b>Wait for me</b><span>Check the video and choose the audio before it uploads.</span></div>
-      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></div><b>Your own channel</b><span>Sign in with Google. Videos go to your channel, as Unlisted first.</span></div>
-      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div><b>Daily limit</b><span>Choose how many uploads a day, so nothing runs away.</span></div>
+      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><b>Unlisted first</b><span>Approve or decline from the dashboard or from the email.</span></div>
+      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg></div><b>Reused-content warning</b><span>A video that looks reused is held back for you to check.</span></div>
+      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg></div><b>Spike alerts</b><span>Get told when one of your clips starts taking off.</span></div>
     </div></div>
-  <div class="txt"><div class="eyebrow">4 · Control</div><h2>Fast, but never out of your hands.</h2>
-    <p>Upload automatically, or review each video first. Every member connects their own channel, and the owner sets the rules.</p></div>
+  <div class="txt"><div class="eyebrow">7 · Control</div><h2>Fast, but never out of your hands.</h2>
+    <p>Upload automatically, or hold every video until you have checked it and chosen the audio. Set a daily upload limit, see how your videos did on YouTube, and get a bell notification and an email only for what you care about.</p></div>
 </section>
 
-<section class="wrap row rv" id="pay">
-  <div class="txt"><div class="eyebrow">5 · Pay</div><h2>Pay only for what a video really uses.</h2>
-    <p>Tokens are charged from what was actually used: AI writing, pictures and the upload. A video that fails costs nothing, and every video comes with a receipt.</p>
-    <ul class="ticks"><li>Do parts yourself (title, commentary, thumbnail) and save tokens</li><li>Your usage page shows every token spent</li></ul></div>
-  <div class="panel"><h4>Receipt</h4><p class="hint">Example only. The owner sets the real prices.</p>
-    <table class="rc"><tr><td>AI writing and checks</td><td>8 tokens</td></tr><tr><td>1 AI picture</td><td>1 token</td></tr><tr><td>Voice and captions</td><td>free</td></tr><tr><td>Upload</td><td>5 tokens</td></tr><tr class="t"><td>Total for this video</td><td>14 tokens</td></tr></table>
-    <div class="note">Unused tokens that were held for the run are returned.</div></div>
+<section class="wrap row rv">
+  <div class="txt"><div class="eyebrow">8 · Ideas</div><h2>Find who pays for clips.</h2>
+    <p>The research page searches the web for creators who allow clipping, clipping programmes and campaigns, what they want, and whether you can earn on your own channel. Every answer comes with proof you can open.</p></div>
+  <div class="panel"><h4>Find ideas</h4><p class="hint">What the research found</p>
+    <div class="owl"><div class="ow"><b>Creators that allow clipping</b><span class="bd ok">proof</span></div><div class="ow"><b>Clipping programmes and campaigns</b><span class="bd ok">proof</span></div><div class="ow"><b>Marketplaces that pay per view</b><span class="bd ok">proof</span></div></div></div>
 </section>
 
-<section class="wrap rv"><div class="final"><h2>Your next video starts with <em style="font-style:normal;color:var(--accent2)">one click.</em></h2>
+<section class="wrap row flip rv" id="pay">
+  <div class="panel"><h4>Token packages</h4><p class="hint">Example only. The owner sets the real packages and prices.</p>
+    <div class="pk3">
+      <div class="pk"><small>Starter</small><b>100</b><span class="bn" style="color:var(--muted)">tokens</span><div class="pr">$3.00 <span>· Rs 840</span></div></div>
+      <div class="pk"><small>Basic</small><b>375</b><span class="bn">+25 bonus</span><div class="pr">$10.50 <span>· Rs 2,940</span></div></div>
+      <div class="pk best"><em>Best value</em><small>Pro</small><b>1,100</b><span class="bn">+100 bonus</span><div class="pr">$30.00 <span>· Rs 8,400</span></div></div>
+    </div>
+    <table class="rc" style="margin-top:20px"><tr><td>AI writing and checks</td><td>8 tokens</td></tr><tr><td>1 AI picture</td><td>1 token</td></tr><tr><td>Voice and captions</td><td>free</td></tr><tr><td>Upload</td><td>5 tokens</td></tr><tr class="t"><td>Total for this video</td><td>14 tokens</td></tr></table>
+    <div class="note">An example receipt. Tokens held for a run and not used are returned.</div></div>
+  <div class="txt"><div class="eyebrow">9 · Pay</div><h2>Start free. Pay only for what a video really uses.</h2>
+    <p>New members get free tokens to try the studio. Tokens are charged from what was actually used: AI writing, pictures and the upload. A video that fails costs nothing, and every video and story comes with an itemised receipt.</p>
+    <ul class="ticks"><li><b>Buy more any time:</b> pick a package, pay the exact amount with the QR code in NayaPay (or any Raast app) and upload your receipt</li><li>The studio reads and checks the receipt, the owner confirms it, and your tokens (and any bonus) are added</li><li>Not happy with a video? Ask for a refund from the video itself</li><li>Do parts yourself (title, commentary, thumbnail), or switch on the AI saver, and spend fewer tokens</li><li>Tokens you buy are valid for 60 days. Free tokens never expire</li><li>Your usage page shows every token spent. More ways to pay are coming</li></ul></div>
+</section>
+
+<section class="wrap"><div class="sechead rv" id="faq"><div class="eyebrow">Questions</div><h2>Good to know.</h2></div>
+  <div class="faq rv">
+    <details><summary>Is it free to start?</summary><p>You can create an account and try the studio with the free tokens a new member gets. When they run out you can buy a package.</p></details>
+    <details><summary>Do I need a YouTube channel?</summary><p>No. You can make videos without one. To upload by itself the studio needs you to sign in with Google and allow it to post to your channel. The owner may ask you to request approval before you can connect.</p></details>
+    <details><summary>Will my videos be public straight away?</summary><p>No. They go up as Unlisted first. You check them and approve, from the dashboard or from the email, and only then do they become Public.</p></details>
+    <details><summary>What about copyright?</summary><p>Every clip credits its creator and links the original. Use only clips you are allowed to use. Creative Commons mode searches only videos that allow reuse, and a video that looks like reused content is held back for you to check.</p></details>
+    <details><summary>Which games and platforms work?</summary><p>Any game you add. Clips come from Twitch and YouTube, and finished videos go to your YouTube channel. For TikTok, Instagram, Facebook and Twitch the studio writes the caption and you post.</p></details>
+    <details><summary>How do I pay?</summary><p>Buy a token package by scanning the owner's NayaPay QR code and uploading your receipt. The owner confirms it and the tokens are added. More ways to pay are coming.</p></details>
+    <details><summary>Do tokens expire?</summary><p>Tokens you buy are valid for 60 days after the payment is confirmed, and you are reminded a week before. Free tokens never expire.</p></details>
+    <details><summary>What if a video comes out wrong?</summary><p>A failed video costs nothing. If a finished video is not what you wanted, ask for a refund from the video and the owner answers.</p></details>
+  </div></section>
+
+<section class="wrap rv"><div class="final img"><img src="/assets/img/pad.jpg" width="960" height="700" alt="" loading="lazy"><h2>Your next video starts with <em style="font-style:normal;color:var(--accent2)">one click.</em></h2>
   <p>Create your account and make your first video today.</p>
   <div class="cta" style="justify-content:center"><a class="btn pri big" href="/app?signup=1">Get started</a><a class="btn ghost big" href="/app">Sign in</a></div></div></section>
 </main>
 
 <footer><div class="wrap"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div>CLIP <span>STUDIO</span></div></div>
-  <div>Creators are always credited. Use only clips you are allowed to use.</div></div></footer>
+  <div>Creators are always credited. Use only clips you are allowed to use.</div>
+  <div class="credit">Photographs on this page are public domain (CC0). Prices shown are examples.</div></div></footer>
 
 <script>
 (function () {
-  var a = document.getElementById("arena"), N = 56, h = "";
-  for (var i = 0; i < N; i++) {
-    var ang = (360 / N) * i, hue = 22 + Math.round(14 * Math.abs(Math.sin(i / N * Math.PI * 2)));
-    h += '<div class="bar" style="--a:' + ang.toFixed(2) + 'deg;--d:' + (-(i % 14) * 0.19).toFixed(2) + 's;--c:hsl(' + hue + ',100%,52%)"><i></i></div>';
-  }
-  a.insertAdjacentHTML("afterbegin", h);
   var els = document.querySelectorAll(".rv");
   if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
-  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, {threshold: .12});
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, {threshold: .1});
   els.forEach(function (e) { io.observe(e); });
 })();
 </script>

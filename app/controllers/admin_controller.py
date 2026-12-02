@@ -67,12 +67,13 @@ def h_admin_system(h):
 
 # ---------------------------------------------------------------- tokens
 def h_tokens(h):
+    from app.services import token_lots
     p = tokens.pricing()
     lim = tokens.daily_limit(h.user)
     h.send_json(200, {"balance": tokens.balance(h.uid), "owner": h.is_owner(), "pricing": p if h.is_owner() else {}, "ledger": tokens.ledger(h.uid),
                       "reserve": {"short": tokens.cost("auto-short"), "compilation": tokens.cost("auto-compilation")},
                       "upload_fee": {"short": tokens.upload_fee("short"), "compilation": tokens.upload_fee("compilation")},
-                      "daily_uploads": lim, "uploaded_today": tokens.uploads_today(h.uid), "free": tokens.is_free(h.user)})
+                      "daily_uploads": lim, "uploaded_today": tokens.uploads_today(h.uid), "free": tokens.is_free(h.user), "expiry": token_lots.summary(h.uid, tokens.balance(h.uid))})
 
 
 def h_admin_tokens(h, uid):
@@ -83,7 +84,7 @@ def h_admin_tokens(h, uid):
     if not User.find_one(id=oid(uid)):
         return h.send_json(404, {"error": "user not found"})
     note = str(d.get("note") or ("Added by the owner" if delta > 0 else "Removed by the owner"))[:120]
-    tokens.adjust(uid, delta, note)
+    tokens.adjust(uid, delta, note, lots=False)
     from app.services import notification_service as notes
     notes.notify(uid, "tokens", f"{delta} tokens were added" if delta > 0 else f"{-delta} tokens were removed", note, "#/usage", "success" if delta > 0 else "info")
     h_admin_users(h)

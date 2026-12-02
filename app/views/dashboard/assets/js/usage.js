@@ -22,6 +22,9 @@ async function usage() {
       k("film", "info", num(t.videos), "Videos made", t.failed ? `${t.failed} failed (not charged)` : "") +
       k("globeok", "info", t.daily_uploads === null ? `${t.uploads_today}` : `${t.uploads_today} / ${t.daily_uploads}`, "Uploads today", t.daily_uploads === null ? "no limit" : "your daily upload limit") +
       k("inbox", "info", num(t.refunded_tokens), "Tokens refunded", "failed videos and uploads");
+    const ex = (TOK && TOK.expiry) || {};
+    if ($("#mexp")) $("#mexp").remove();
+    $("#mkpi").insertAdjacentHTML("afterend", ex.expiring && !r.owner ? `<div class="card sobanner warn" id="mexp" style="margin-bottom:18px"><span class="sodot"></span><div><b>${Number(ex.expiring).toLocaleString()} of your tokens expire on ${new Date(ex.next).toLocaleDateString([], {day: "numeric", month: "short", year: "numeric"})}</b><div class="muted">Tokens you buy are valid for a limited time. Use them before then, or <a href="#/buy">buy more</a>.</div></div></div>` : "");
     const mx = Math.max(1, ...r.daily.map(d => d.tokens));
     $("#mdaily").innerHTML = r.daily.some(d => d.tokens || d.videos)
       ? `<div style="display:flex;gap:${r.daily.length > 40 ? 2 : 6}px;align-items:flex-end;height:130px;overflow-x:auto;padding-top:6px">${r.daily.map(d => `

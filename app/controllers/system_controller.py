@@ -37,7 +37,7 @@ def h_ui_version(h):
     h.send_json(200, {"v": _ui_version()})
 
 
-ASSET_TYPES = {".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2"}
+ASSET_TYPES = {".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2"}
 
 
 def h_asset(h, kind, name):
@@ -107,7 +107,7 @@ ROUTES = [
     (r"/", "GET", h_index),
     (r"/app", "GET", h_app),
     (r"/healthz", "GET", h_healthz),
-    (r"/assets/(css|js)/([\w.-]+)", "GET", h_asset),
+    (r"/assets/(css|js|img)/([\w.-]+)", "GET", h_asset),
     (r"/api/ui-version", "GET", h_ui_version),
     (r"/api/health", "GET", h_health),
     (r"/api/stats", "GET", h_stats),

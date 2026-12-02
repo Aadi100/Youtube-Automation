@@ -133,7 +133,7 @@ def signup(email: str, name: str, password: str, ip: str, is_local: bool, setup_
         from app.services import token_service as tokens
         bonus = tokens.pricing()["signup_bonus"]
         if bonus > 0:
-            tokens.adjust(u["_id"], bonus, "Welcome bonus")
+            tokens.adjust(u["_id"], bonus, "Welcome bonus", lots=False)
     except Exception:
         pass
     return u, ("Account created. You can log in now." if status == "active" else "Account created. The owner has to approve it before you can log in.")
