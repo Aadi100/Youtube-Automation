@@ -95,6 +95,24 @@ class PlanSpend(Doc):
     meta = {"collection": "plan_spend", "indexes": [("plan_id", "-t"), ("plan_id", "kind", "ref")]}
 
 
+class KieJob(Doc):
+    """One video made by kie.ai (Video maker, beta): the model, the prompt, kie.ai's task id and where the finished video is."""
+    user_id = StringField()
+    model = StringField()
+    prompt = StringField()
+    options = DictField()
+    task_id = StringField()
+    status = StringField(default="waiting")       # waiting | queuing | generating | success | fail
+    video_url = StringField()
+    file = StringField()
+    error = StringField()
+    credits = FloatField()
+    asked_at = FloatField(default=0.0)
+    created_at = DateTimeField()
+    finished_at = DateTimeField()
+    meta = {"collection": "kie_jobs", "indexes": [("user_id", "-created_at")]}
+
+
 class Game(Doc):
     """One doc per category you cover (a video game or any other topic): where to find its clips and how to brand its videos."""
     id = StringField(primary_key=True)            # slug

@@ -10,7 +10,7 @@ async function settings(view = "me") {
      desc: "Connect your own YouTube channel. The studio then uploads your videos there for you, using your own channel's permission."},
     {id: "keys_setup", icon: "key", title: "Clips and sign-in",
      desc: "Where the studio finds clips (Twitch and YouTube) and how members sign in with Google. Secrets are saved only on this computer and never shown again.",
-     keys: ["TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "YOUTUBE_API_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "YT_DAILY_UPLOADS", "YT_DAILY_UNITS", "CONTACT_EMAIL"],
+     keys: ["TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "YOUTUBE_API_KEY", "KIE_API_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "YT_DAILY_UPLOADS", "YT_DAILY_UNITS", "CONTACT_EMAIL"],
      status: ["TWITCH_CLIENT_SECRET"]},
     {id: "keys_ai", icon: "key", title: "AI keys",
      desc: "The keys for every AI the studio uses: text, pictures, the narrator and research. All are optional, but at least one text AI is needed. Secrets are saved only on this computer and never shown again.",
@@ -47,6 +47,7 @@ async function settings(view = "me") {
   const GROUPS = {   // [title, hint, [keys], opened?]
     conn: [["Find clips", "Twitch and YouTube. Needed for clips and live streams.", ["TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "YOUTUBE_API_KEY"], true],
            ["AI that writes", "Titles, descriptions and commentary.", ["LLM_SPLIT", "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "ANTHROPIC_API_KEY", "TITLE_AI"], true],
+           ["Video maker (beta)", "kie.ai makes the videos of the Video maker page. Only the owner can use it for now.", ["KIE_API_KEY"], false],
            ["Best thumbnails", "FLUX on Cloudflare draws the Best thumbnail level.", ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], true],
            ["Story narrator with feelings (optional)", "Azure Speech makes the narrator of story videos sound scared, sad or excited. Without it the free voice is used.", ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"], false],
            ["Research search (optional)", "Only for the clipping research.", ["RESEARCH_PROVIDER", "TAVILY_API_KEY", "BRAVE_API_KEY"], false],
@@ -89,6 +90,7 @@ async function settings(view = "me") {
   if (V.owner && !isOwner) { $("#main").innerHTML = `<h1>${V.title}</h1><div class="card">Only the owner can open this page.</div>`; return; }
   { const all = SECTIONS.slice(); SECTIONS.splice(0, SECTIONS.length, ...V.ids.map(id => all.find(x => x.id === id)).filter(Boolean)); }
   const META = {
+    KIE_API_KEY: ["kie.ai API key", "From kie.ai (API Key page). Used only by the Video maker page."],
     TWITCH_CLIENT_ID: ["Twitch client ID", "Free at dev.twitch.tv/console. Needed for Twitch clips and live streams."],
     TWITCH_CLIENT_SECRET: ["Twitch client secret", ""],
     YOUTUBE_API_KEY: ["YouTube Data API key (optional)", "Better search results and channel countries. Works without it."],

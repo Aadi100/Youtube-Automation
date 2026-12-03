@@ -37,7 +37,7 @@ function paintFreeBar() {
 addEventListener("hashchange", () => paintFreeBar());
 Object.assign(ICON, {aiusage: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/><path d="M10 10h4v4h-4z"/>', usage: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9"/><path d="M14.5 9.5h-3.2a1.6 1.6 0 0 0 0 3.2h1.4a1.6 1.6 0 0 1 0 3.2H9.5"/>', reports: '<path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5c2.2.3 3.6 1.8 4 4.5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/>', logout: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>'});
-Object.assign(ICON, {faceless: '<circle cx="12" cy="9" r="4.5"/><path d="M5 21c1-4 3.5-6 7-6s6 2 7 6"/><path d="M4 4l16 16"/>', studio: ICON.overview, members: ICON.users, money: ICON.usage, ai: ICON.aiusage, emails: ICON.mail, setup: ICON.settings});
+Object.assign(ICON, {kie: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M10 9.2v5.6l5-2.8z"/>', faceless: '<circle cx="12" cy="9" r="4.5"/><path d="M5 21c1-4 3.5-6 7-6s6 2 7 6"/><path d="M4 4l16 16"/>', studio: ICON.overview, members: ICON.users, money: ICON.usage, ai: ICON.aiusage, emails: ICON.mail, setup: ICON.settings});
 function buildShell() {
   const owner = ME.role === "owner";
   const NAV = [["", [["overview", "Home"], ["create", "Create"], ["videos", "My videos"], ["games", "Categories"], ["schedule", "Schedule"], ["editor", "Editor"], ["research", "Find ideas"], ["social", "Other platforms"]]]]
