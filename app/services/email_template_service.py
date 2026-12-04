@@ -91,6 +91,46 @@ def effective(kind: str, override: Optional[Dict] = None, saved: Optional[Dict] 
     return out
 
 
+def ai_write(scope: str, idea: str = "") -> Dict:
+    """'Make with AI': the AI writes the subject, heading, message, button and footer for this template. Nothing is saved here."""
+    import json
+    from app.engine import llm
+    _scope_key(scope)
+    idea = " ".join(str(idea or "").split())[:400]
+    if scope in ("", "default", None):
+        which = "every notification email the studio sends (videos ready, uploads, payments, account notices, ...)"
+    else:
+        name = next((k["name"] for k in kinds() if k["id"] == scope), scope)
+        which = f'one kind of email only: "{name}"'
+    prompt = ("You write the email template of Clip Studio, a web app that makes YouTube Shorts and videos for its members.\n"
+              f"This template is used for {which}.\n"
+              "These words are replaced when the email is sent: {title} = what happened, in a few words; {body} = one or two sentences with the details; "
+              "{name} = the member's first name; {link} = the address of the studio. Use only these four, written exactly like that.\n"
+              "Rules: friendly, short and clear, simple English. The message MUST contain {body}. No made-up facts, prices or promises. No emojis in the subject.\n"
+              + (f"What the owner wants: {idea}\n" if idea else "")
+              + 'Answer with JSON only: {"subject": "max 120 characters", "heading": "max 120 characters", "message": "max 600 characters, may use line breaks", '
+              '"button": "max 30 characters", "footer": "max 200 characters"}')
+    text = llm.generate("metadata", prompt, json_mode=True, timeout=60)
+    a, b = (text or "").find("{"), (text or "").rfind("}")
+    try:
+        d = json.loads(text[a:b + 1]) if 0 <= a < b else {}
+    except ValueError:
+        d = {}
+    if not isinstance(d, dict) or not d:
+        raise RuntimeError("The AI answer could not be understood. Try again.")
+    out = {}
+    for key, _label, _help, limit, _big in FIELDS:
+        if key == "color":
+            continue
+        v = re.sub(r"\{(?!(?:title|body|name|link)\})[^{}]*\}", "", str(d.get(key) or "")).replace("\r", "").strip()   # drop any other {word}
+        if key not in ("message", "footer"):
+            v = " ".join(v.split())
+        out[key] = v[:limit].strip()
+    if "{body}" not in out["message"]:
+        out["message"] = (out["message"] + "\n\n{body}").strip()[:1500]
+    return out
+
+
 def _fill(text: str, vals: Dict[str, str], escape: bool) -> str:
     def sub(m):
         v = vals.get(m.group(1), m.group(0))

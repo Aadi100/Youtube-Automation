@@ -110,6 +110,20 @@ def h_tpl_delete(h):
     h.send_json(200, T.reset(h.q.get("scope") or "default"))
 
 
+def h_tpl_ai(h):
+    """'Make with AI': the AI writes the template's wording; the page shows it and nothing is saved until Save is pressed."""
+    from app.http import rate_ok
+    from app.services import email_template_service as T
+    b = h.body_json()
+    if not rate_ok(f"tplai:{h.uid}", 10, 600):
+        raise ValueError("Slow down: you can make 10 templates with AI every 10 minutes.")
+    try:
+        fields = T.ai_write(b.get("scope") or "default", b.get("idea") or "")
+    except RuntimeError as e:
+        raise ValueError(f"The AI could not write it: {str(e)[:200]}")
+    h.send_json(200, {"fields": fields})
+
+
 def h_tpl_preview(h):
     """What an email would look like with the fields typed now (nothing is saved or sent)."""
     from app.services import email_template_service as T
@@ -212,6 +226,7 @@ ROUTES = [
     (r"/api/email-templates", "PUT", h_tpl_put),
     (r"/api/email-templates", "DELETE", h_tpl_delete),
     (r"/api/email-templates/preview", "POST", h_tpl_preview),
+    (r"/api/email-templates/ai", "POST", h_tpl_ai),
     (r"/api/email-templates/test", "POST", h_tpl_test),
     (r"/api/thumb-best", "GET", h_thumbbest),
     (r"/api/thumb-best/test", "POST", h_thumbbest_test),
@@ -224,6 +239,6 @@ ROUTES = [
     (r"/api/music", "DELETE", h_music_delete),
 ]
 OWNER_ONLY.update({h_claude_models, h_settings,h_settings_put, h_email_test, h_music_upload, h_music_delete,
-                   h_ytaccess, h_ytaccess_proxy_delete, h_ytaccess_test, h_tpl, h_tpl_put, h_tpl_delete, h_tpl_preview, h_tpl_test, h_thumbbest, h_thumbbest_test, h_airoutes, h_airoutes_put, h_airoutes_delete, h_airoutes_test})
+                   h_ytaccess, h_ytaccess_proxy_delete, h_ytaccess_test, h_tpl, h_tpl_put, h_tpl_delete, h_tpl_preview, h_tpl_ai, h_tpl_test, h_thumbbest, h_thumbbest_test, h_airoutes, h_airoutes_put, h_airoutes_delete, h_airoutes_test})
 bp = Blueprint("settings", __name__)
 register(bp, ROUTES)
