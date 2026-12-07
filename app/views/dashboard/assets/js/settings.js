@@ -13,7 +13,7 @@ async function settings(view = "me") {
      keys: ["TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "YOUTUBE_API_KEY", "KIE_API_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "YT_DAILY_UPLOADS", "YT_DAILY_UNITS", "CONTACT_EMAIL"],
      status: ["TWITCH_CLIENT_SECRET"]},
     {id: "keys_ai", icon: "key", title: "AI keys",
-     desc: "The keys for every AI the studio uses: text, pictures, the narrator and research. All are optional, but at least one text AI is needed. Secrets are saved only on this computer and never shown again.",
+     desc: "The keys for every AI the studio uses: text, pictures, the narrator and web research. All are optional, but at least one text AI is needed. Secrets are saved only on this computer and never shown again.",
      keys: ["GEMINI_API_KEY", "GEMINI_MODEL", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "ANTHROPIC_RESEARCH_MODEL", "TITLE_AI", "ANTHROPIC_TITLE_MODEL", "RESEARCH_PROVIDER", "TAVILY_API_KEY", "BRAVE_API_KEY", "DEEPSEEK_API_KEY", "DEEPSEEK_MODEL", "LLM_SPLIT"],
      status: ["GEMINI_API_KEY"]},
     {id: "ytx", icon: "videos", title: "YouTube access",
@@ -50,7 +50,7 @@ async function settings(view = "me") {
            ["Video maker (beta)", "kie.ai makes the videos of the Video maker page. Only the owner can use it for now.", ["KIE_API_KEY"], false],
            ["Best thumbnails", "FLUX on Cloudflare draws the Best thumbnail level.", ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], true],
            ["Story narrator with feelings (optional)", "Azure Speech makes the narrator of story videos sound scared, sad or excited. Without it the free voice is used.", ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"], false],
-           ["Research search (optional)", "Only for the clipping research.", ["RESEARCH_PROVIDER", "TAVILY_API_KEY", "BRAVE_API_KEY"], false],
+           ["Web research search (optional)", "Only needed when DeepSeek does the web research.", ["RESEARCH_PROVIDER", "TAVILY_API_KEY", "BRAVE_API_KEY"], false],
            ["Members signing in with YouTube", "Google sign-in for members, and the daily upload allowance.", ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "YT_DAILY_UPLOADS", "YT_DAILY_UNITS", "CONTACT_EMAIL"], false],
            ["Advanced: model names", "Leave these alone unless a model is retired.", ["GEMINI_MODEL", "DEEPSEEK_MODEL", "ANTHROPIC_MODEL", "ANTHROPIC_RESEARCH_MODEL", "ANTHROPIC_TITLE_MODEL"], false]],
     aud: [["New accounts start with", "Until a member chooses their own creator countries and languages (Settings, Creators & languages). An account's own choice always wins.", ["CLIP_COUNTRIES", "CLIP_LANGUAGES"], true],
@@ -100,13 +100,13 @@ async function settings(view = "me") {
     AZURE_SPEECH_REGION: ["Azure Speech region", "From the same page, for example westeurope or eastus (lower case, no spaces)."],
     CLOUDFLARE_API_TOKEN: ["Cloudflare API token", "Create it on the same page with 'Create a Workers AI API token'. About 170 thumbnails a day are free, then a fraction of a cent each. It is saved only on this computer."],
     GEMINI_MODEL: ["Gemini model", "Leave as is unless a model is retired."],
-    ANTHROPIC_API_KEY: ["Claude API key", "Optional. Used to write titles and descriptions when Claude is the chosen writer, and for the clipping research. Get one at console.anthropic.com. It is saved only on this computer."],
-    ANTHROPIC_RESEARCH_MODEL: ["Claude model for research", "Optional. The clipping research can use a stronger model than thumbnails. Leave empty to use the Claude model above. Web search must be switched on for your Anthropic account."],
+    ANTHROPIC_API_KEY: ["Claude API key", "Optional. Used to write titles and descriptions when Claude is the chosen writer, and for web research. Get one at console.anthropic.com. It is saved only on this computer."],
+    ANTHROPIC_RESEARCH_MODEL: ["Claude model for web research", "Optional. Web research (Fill with AI, Faceless) can use a stronger model than thumbnails. Leave empty to use the Claude model above. Web search must be switched on for your Anthropic account."],
     TITLE_AI: ["AI that writes titles and descriptions", "Titles decide whether people click, so a stronger writer is worth the few cents. Auto: Claude when you have a Claude key, else Gemini, else DeepSeek (or the choice you made under 'How to share the work'). The others stay as backup."],
     ANTHROPIC_TITLE_MODEL: ["Claude model for titles", "Optional. Leave empty to use the Claude model above. A larger model costs more per title."],
     TAVILY_API_KEY: ["Search key: Tavily (for DeepSeek research)", "Optional. DeepSeek cannot browse the web, so it needs a search service to find pages. Tavily has a free plan (app.tavily.com). Gemini is not needed."],
     BRAVE_API_KEY: ["Search key: Brave Search (alternative)", "Optional. Used only when no Tavily key is set. Brave Search API has a free plan (brave.com/search/api)."],
-    RESEARCH_PROVIDER: ["AI for clipping research", "Which AI does the research by default. Claude and Gemini search the web themselves. DeepSeek cannot browse, so it writes the searches, a search service finds the pages (a free Tavily or Brave key, below), and DeepSeek reads them. Gemini is not needed. You can also pick per research on the Research page."],
+    RESEARCH_PROVIDER: ["AI for web research", "Which AI searches the web by default (Fill with AI, Faceless research). Claude and Gemini search the web themselves. DeepSeek cannot browse, so it writes the searches, a search service finds the pages (a free Tavily or Brave key, below), and DeepSeek reads them. Gemini is not needed."],
     ANTHROPIC_MODEL: ["Claude model","Used for thumbnails and everything else Claude does. The list is every model your Claude key can use. A larger model gives better results at a higher price. Remember to enter its rates under Reports."],
     DEEPSEEK_API_KEY: ["DeepSeek API key", "Optional. DeepSeek writes the commentary and reads transcripts, so Gemini's free limit lasts longer. Get one at platform.deepseek.com."],
     DEEPSEEK_MODEL: ["DeepSeek model", "deepseek-chat is the cheap, fast one."],
@@ -321,7 +321,7 @@ async function settings(view = "me") {
     ["Parts that run on your own computer (0 = free)", [["tts_per_1k_chars", "Voice, per 1,000 characters"], ["whisper_per_min", "Captions, per minute of speech"], ["safety_local_per_clip", "Local safety check, per clip"]]],
     ["Costs of finding and making a video (charged only when a video is made)", [["search_per_video", "Finding the clip"], ["render_short", "Rendering a Short"], ["render_compilation", "Rendering a compilation"], ["server_per_video", "Server usage (every video made)"], ["trend_short", "Trending mode: Short"], ["trend_compilation", "Trending mode: compilation"]]],
     ["Searching for clips: every clip found", [["youtube_source", "YouTube clip"], ["twitch_source", "Twitch clip"], ["kick_source", "Kick clip"]]],
-    ["Other actions", [["finder_scan", "Clip Finder scan"], ["editor_render", "Editor render"], ["research_run", "Research run"], ["game_fill", "Fill a category with AI"], ["faceless_topics", "Faceless (beta): suggest video topics"], ["faceless_research", "Faceless (beta): research with sources"], ["faceless_check", "Faceless (beta): script check"], ["email_send", "Each email sent to a member"], ["social_caption", "AI caption rewrite (Other platforms)"], ["story_script", "Story video: writing the script"], ["story_scene_video", "Story video: one scene made by AI video (costs real money)"], ["story_scene_motion", "Story video: one scene with camera movement"], ["tts_azure_per_1k_chars", "Story video: narrator with feelings (Azure), per 1,000 characters"], ["story_captions", "Story video: captions (each part)"], ["story_render", "Story video: finished video made for them (each part)"], ["story_redo_scene", "Story video: one picture made again"], ["story_music", "Story video: background music (each part)"], ["story_series_extra", "Story video: writing each extra part of a story"], ["storage_extra_gb_month", "Extra storage: per GB above the free part, per month"]]],
+    ["Other actions", [["finder_scan", "Clip Finder scan"], ["editor_render", "Editor render"], ["game_fill", "Fill a category with AI"], ["type_fill", "Make a category type with AI"], ["faceless_topics", "Faceless (beta): suggest video topics"], ["faceless_research", "Faceless (beta): research with sources"], ["faceless_check", "Faceless (beta): script check"], ["email_send", "Each email sent to a member"], ["social_caption", "AI caption rewrite (Other platforms)"], ["story_script", "Story video: writing the script"], ["story_scene_video", "Story video: one scene made by AI video (costs real money)"], ["story_scene_motion", "Story video: one scene with camera movement"], ["tts_azure_per_1k_chars", "Story video: narrator with feelings (Azure), per 1,000 characters"], ["story_captions", "Story video: captions (each part)"], ["story_render", "Story video: finished video made for them (each part)"], ["story_redo_scene", "Story video: one picture made again"], ["story_music", "Story video: background music (each part)"], ["story_series_extra", "Story video: writing each extra part of a story"], ["storage_extra_gb_month", "Extra storage: per GB above the free part, per month"]]],
     ["Uploading to YouTube, each", [["upload_short", "Short"], ["upload_compilation", "Compilation"]]],
     ["Reserve taken when a video starts (the unused part comes back)", [["hold_short", "Short"], ["hold_compilation", "Compilation"]]],
     ["Members", [["signup_bonus", "Welcome gift (tokens)"], ["daily_uploads", "Uploads per member per day"]]]];
@@ -334,7 +334,7 @@ async function settings(view = "me") {
     const ROWS = [
       {id: "gemini", title: "Gemini · AI text and safety review", kind: "text", plat: "gemini", use: "gemini", ik: "gemini_in_per_1m", ok: "gemini_out_per_1m"},
       {id: "deepseek", title: "DeepSeek · AI text", kind: "text", plat: "deepseek", use: "deepseek", ik: "deepseek_in_per_1m", ok: "deepseek_out_per_1m"},
-      {id: "claude", title: "Claude · thumbnails and research", kind: "text", plat: "claude", use: "claude", ik: "claude_in_per_1m", ok: "claude_out_per_1m"},
+      {id: "claude", title: "Claude · thumbnails and web research", kind: "text", plat: "claude", use: "claude", ik: "claude_in_per_1m", ok: "claude_out_per_1m"},
       {id: "gimg", title: "Gemini · one picture", kind: "image", plat: "gemini", use: "gemini_image", pk: "image_gemini_usd"},
       {id: "csearch", title: "Claude · one web search", kind: "search", plat: "claude", pk: "claude_search_usd"}];
     const opts = r => C.filter(x => x.kind === r.kind && x.platform === r.plat);
@@ -541,7 +541,7 @@ async function settings(view = "me") {
     const sel = k => S[k] === "all" ? [] : [...S[k]];
     const draw = () => {
       box.innerHTML = `<div class="audnote">${d.owner ? "As the owner you start with <b>All countries and all languages</b>." : "Until you choose, you get the studio's usual list (Europe, the US and Canada)."} Your choice is only for your own videos.</div>
-        <div class="pkbar audpre"><button type="button" class="pkc" data-pre="all">🌍 Everything: all countries, all languages</button><button type="button" class="pkc" data-pre="default">Europe + US + Canada</button><button type="button" class="pkc" data-pre="english">English-speaking only</button></div>
+        <div class="pkbar audpre"><button type="button" class="pkc" data-pre="all">Everything: all countries, all languages</button><button type="button" class="pkc" data-pre="default">Europe + US + Canada</button><button type="button" class="pkc" data-pre="english">English-speaking only</button></div>
         ${["countries", "languages"].map(k => {
           const items = cat[k], all = S[k] === "all", n = sel(k).length;
           return `<h3 class="audh">${WHAT[k][0]} <span class="audsum">${all ? "All" : n + " selected"}</span></h3><div class="help" style="margin:0 0 10px">${WHAT[k][1]}</div>

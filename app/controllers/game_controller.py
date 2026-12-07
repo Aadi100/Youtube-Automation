@@ -35,15 +35,19 @@ def _game_fields(d: dict, partial: bool = False, uid=None) -> dict:
         out["hashtags"] = [t for t in (re.sub(r"[^A-Za-z0-9_]", "", str(x)) for x in raw) if t][:10]
     if "thumb_label" in d:
         out["thumb_label"] = str(d["thumb_label"]).strip()[:20]
+    if "notes" in d:
+        from app.engine import subject
+        out["notes"] = subject.clean_notes(d["notes"])
     if "enabled" in d:
         out["enabled"] = bool(d["enabled"])
-    if not partial:  # sensible defaults for a new game
+    if not partial:  # sensible defaults for a new game: what its type starts with, else a plain default
         from app.engine import subject
         topic = not subject.get_type(out.get("kind"))["twitch"]
         if not topic:                                  # a type without Twitch categories (a topic): no category means Twitch is skipped
             out.setdefault("twitch_category", out["name"])
-        out.setdefault("youtube_query", f"{out['name']} best moments" if topic else f"{out['name']} gameplay highlights")
-        out.setdefault("hashtags", [re.sub(r"[^A-Za-z0-9]", "", out["name"])] if re.sub(r"[^A-Za-z0-9]", "", out["name"]) else [])
+        st_searches, st_tags = subject.starter(out["name"], out.get("kind"), uid)
+        out.setdefault("youtube_query", st_searches or (f"{out['name']} best moments" if topic else f"{out['name']} gameplay highlights"))
+        out.setdefault("hashtags", st_tags or ([re.sub(r"[^A-Za-z0-9]", "", out["name"])] if re.sub(r"[^A-Za-z0-9]", "", out["name"]) else []))
         out.setdefault("thumb_label", out["name"].upper()[:20])
         out.setdefault("enabled", True)
     return out
@@ -128,17 +132,50 @@ def h_game_ai_poll(h, jid):
 
 
 def _type_fields(d: dict) -> dict:
-    name = " ".join(str(d.get("name") or "").split())[:30]
+    """Validate and clean a type form (plain words only: it ends up inside AI prompts). Raises ValueError with a message the page can show."""
+    from app.engine import subject
+    name = subject.clean_tpl(d.get("name"), 30).replace("{name}", "").replace("{type}", "").strip()
     if len(name) < 2:
         raise ValueError("Give the type a name (at least 2 letters), for example Cooking or News.")
-    about = " ".join(str(d.get("ai_about") or "").split())[:120]
-    art = " ".join(str(d.get("ai_art") or "").split())[:160]
-    return {"name": name, "ai_about": about, "ai_art": art, "twitch": bool(d.get("twitch"))}
+    if name.lower() in {t["name"].lower() for t in subject.BUILTIN.values()}:
+        raise ValueError("That name is used by a built-in type. Choose another one.")
+    about = subject.clean_tpl(d.get("ai_about"), 120)
+    art = subject.clean_tpl(d.get("ai_art"), 160)
+    if about and "{name}" not in about:
+        raise ValueError("The line that describes a category needs {name} in it, for example: a cooking channel about {name}")
+    if art and "{name}" not in art:
+        raise ValueError("The picture style needs {name} in it, for example: about {name}, bright food photography")
+    return {"name": name, "description": subject.clean_tpl(d.get("description"), 200).replace("{name}", "").replace("{type}", "").strip(), "ai_about": about, "ai_art": art,
+            "twitch": bool(d.get("twitch")), "searches": subject.clean_searches(d.get("searches")), "hashtags": subject.clean_tags(d.get("hashtags"))}
 
 
 def h_types(h):
     from app.engine import subject
-    h.send_json(200, subject.types_for(h.uid))
+    out = subject.types_for(h.uid)
+    for t in out:                                       # how many of this member's categories use each type
+        t["uses"] = Game.total(user_id=h.uid, kind=t["id"]) if t["id"] != "game" else Game.total(user_id=h.uid, kind__in=["game", None, ""])
+    h.send_json(200, out)
+
+
+def h_type_ai(h):
+    """'Make with AI' for a type: the AI proposes the wording, searches and hashtags; the member checks them and saves (nothing is saved here)."""
+    d = h.body_json()
+    name = str(d.get("name") or "").strip()
+    if len(name) < 2:
+        raise ValueError("Type a name for the type first.")
+    if not rate_ok(f"typeai:{h.uid}", 8, 600):
+        raise ValueError("Slow down: you can make 8 types with AI every 10 minutes.")
+    from app.services import token_service as tokens
+    why = tokens.small_shortfall(h.uid, "type_fill")
+    if why:
+        raise ValueError(why)
+    from app.engine import type_ai
+    try:
+        res = type_ai.make(name, str(d.get("description") or ""))
+    except RuntimeError as e:
+        raise ValueError(f"The AI could not write it: {str(e)[:200]}")
+    tokens.charge_action(h.uid, "type_fill")           # a type that worked is paid for (0.1 token); a failed one is free
+    h.send_json(200, res)
 
 
 def h_type_create(h):
@@ -152,7 +189,7 @@ def h_type_create(h):
         raise ValueError("You already have a type with that name.")
     tid = (re.sub(r"[^a-z0-9]+", "-", f["name"].lower()).strip("-")[:20] or "type") + "-" + _s.token_hex(3)
     CategoryType(id=tid, user_id=h.uid, created_at=now(), **f).save(force_insert=True)
-    h.send_json(201, subject.get_type(tid))
+    h.send_json(201, {**subject.get_type(tid), "uses": 0})
 
 
 def h_type_patch(h, tid):
@@ -161,11 +198,11 @@ def h_type_patch(h, tid):
     d = CategoryType.objects(id=tid, user_id=h.uid).first()
     if not d:
         return h.send_json(404, {"error": "That type was not found (the built-in types cannot be changed)."})
-    f = _type_fields({**{"name": d.name, "ai_about": d.ai_about, "ai_art": d.ai_art, "twitch": d.twitch}, **h.body_json()})
+    f = _type_fields({**{"name": d.name, "description": d.description, "ai_about": d.ai_about, "ai_art": d.ai_art, "twitch": d.twitch, "searches": d.searches, "hashtags": d.hashtags}, **h.body_json()})
     if any(t["name"].lower() == f["name"].lower() and t["id"] != tid for t in subject.types_for(h.uid)):
         raise ValueError("You already have a type with that name.")
     CategoryType.objects(id=tid).update(**{f"set__{k}": v for k, v in f.items()})
-    h.send_json(200, subject.get_type(tid))
+    h.send_json(200, {**subject.get_type(tid), "uses": Game.total(user_id=h.uid, kind=tid)})
 
 
 def h_type_delete(h, tid):
@@ -179,6 +216,7 @@ def h_type_delete(h, tid):
 ROUTES = [
     (r"/api/category-types", "GET", h_types),
     (r"/api/category-types", "POST", h_type_create),
+    (r"/api/category-types/ai", "POST", h_type_ai),
     (r"/api/category-types/([a-z0-9-]{1,40})", "PATCH", h_type_patch),
     (r"/api/category-types/([a-z0-9-]{1,40})", "DELETE", h_type_delete),
     (r"/api/games/ai-fill", "POST", h_game_ai_start),

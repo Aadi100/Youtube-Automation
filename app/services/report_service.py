@@ -22,7 +22,7 @@ SERVICES = {
     ("source", "youtube"): ("Clip search: YouTube", "clips"), ("source", "twitch"): ("Clip search: Twitch", "clips"), ("source", "kick"): ("Clip search: Kick", "clips"),
     ("email", "send"): ("Emails sent to members", "emails"), ("server", ""): ("Server usage", "videos"), ("server", "studio"): ("Server usage", "videos"),
     ("trend", "short"): ("Trending search (Short)", "videos"), ("trend", "compilation"): ("Trending search (compilation)", "videos"),
-    ("scan", "finder"): ("Clip Finder scans", "scans"), ("edit", "editor"): ("Editor renders", "renders"), ("research", "run"): ("Research runs", "runs"),
+    ("scan", "finder"): ("Clip Finder scans", "scans"), ("edit", "editor"): ("Editor renders", "renders"),
     ("storage", "disk"): ("Extra storage", "GB-days"), ("social", "caption"): ("AI captions for other platforms", "captions"),
     ("story", "script"): ("Story scripts", "scripts"), ("story", "video"): ("Story scenes made by AI video", "scenes"), ("story", "motion"): ("Story scenes with camera movement", "scenes"),
     ("story", "captions"): ("Story captions", "parts"), ("story", "music"): ("Story background music", "parts"), ("story", "series"): ("Story extra parts written", "parts"), ("story", "redo_video"): ("Story AI video scenes made again", "scenes"), ("story", "render"): ("Story finished video", "parts"), ("story", "redo"): ("Story scenes made again", "scenes"), ("tts", "azure"): ("Narrator voice (Azure, with emotion)", "characters"),

@@ -127,6 +127,18 @@ def download_audio(url: str, win: Tuple[float, float], out_stem: Path) -> Path:
     return got[0]
 
 
+def cut_audio(src: Path, win: Tuple[float, float], out_stem: Path) -> Path:
+    """Only the sound of one part of a local video, as a small mono file (for the uploads of members)."""
+    out = Path(str(out_stem) + ".wav")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.unlink(missing_ok=True)
+    subprocess.run([FFMPEG_BIN, "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{win[0]:.1f}", "-i", str(src), "-t", f"{win[1] - win[0]:.1f}", "-vn", "-ac", "1", "-ar", "8000",
+                    "-c:a", "pcm_s16le", str(out)], capture_output=True, timeout=600)
+    if not out.is_file() or out.stat().st_size < 16000:
+        raise ValueError("That video has no sound to listen to.")
+    return out
+
+
 def sound_moments(media: Path, want: int, offset: float = 0.0, min_gap: int = 60) -> List[Dict]:
     """The loudest, most exciting moments of a recording: [{start, end, score, reasons}] (times include `offset`)."""
     db = L._audio_db(media)

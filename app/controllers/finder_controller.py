@@ -1,7 +1,7 @@
 """Controller (the C of MVC): the clip finder (scan a source, show the moments found, process the ones the member picks)."""
 from flask import Blueprint
 
-from app.http import register
+from app.http import rate_ok, register
 from app.services import diy_service
 from app.services import finder_service as fs
 from app.utils.envfile import read_env
@@ -41,7 +41,21 @@ def h_scan(h):
     if not _allowed(h):
         return
     d = h.body_json()
-    h.send_json(202, {"scan": fs.start_scan(h.uid, d.get("url"), d.get("start"), d.get("end"), _safety_on())})
+    src = d.get("source")
+    h.send_json(202, {"scan": fs.start_scan(h.uid, d.get("url"), d.get("start"), d.get("end"), _safety_on(), source_id=str(src) if src else None)})
+
+
+@_safe
+def h_probe(h):
+    """How long is this link or upload, and into how many parts will a scan split it. Reads the length only."""
+    if not _allowed(h):
+        return
+    d = h.body_json()
+    src = d.get("source")
+    url = None if src else str(d.get("url") or "")
+    if (src or fs.valid_url(url)) and not rate_ok(f"fprobe:{h.uid}", 15, 600):      # only a real link costs a check (a half-typed one is refused for free)
+        raise ValueError("Slow down: you can check 15 links every 10 minutes.")
+    h.send_json(200, fs.probe(h.uid, url, str(src) if src else None))
 
 
 def h_scans(h):
@@ -101,6 +115,7 @@ def h_pick(h, sid):
 
 ROUTES = [
     (r"/api/finder/scan", "POST", h_scan),
+    (r"/api/finder/probe", "POST", h_probe),
     (r"/api/finder/scans", "GET", h_scans),
     (r"/api/finder/scans/([0-9a-f]{24})", "GET", h_scan_get),
     (r"/api/finder/scans/([0-9a-f]{24})", "DELETE", h_delete),

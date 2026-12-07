@@ -1,10 +1,10 @@
 """Research for a faceless channel plan: the AI searches the web for what is trending in the niche and for specific, well-documented video ideas, each with the page it came from.
 
 Nothing the AI says is trusted:
-  * an idea is kept only when its source page is one the AI really opened (the same rule the Find ideas research uses; Gemini may cite a sibling page of a site it read),
+  * an idea is kept only when its source page is one the AI really opened (the studio's rule for every web search; Gemini may cite a sibling page of a site it read),
   * links must be plain http(s), notes are cut short, titles that repeat an earlier video are dropped,
   * ideas with no verifiable page are thrown away and counted, so the owner sees how many were not good enough.
-The searching AI is the one chosen for the research page (AI -> AI keys -> "AI for clipping research") or the next one that is ready.
+The searching AI is the one chosen under AI -> AI keys -> "AI for web research", or the next one that is ready.
 """
 import json
 import re

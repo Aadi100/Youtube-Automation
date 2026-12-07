@@ -1,7 +1,7 @@
 /* Emails (owner): every email the studio sent or failed to send, with a button to send it again, and the templates that decide how they look. */
 "use strict";
 function emailTabs(active) {
-  const t = [["log", "Sent and failed", "#/emails"], ["templates", "Templates", "#/emails/templates"], ["server", "Mail server", "#/setup/mail"]];
+  const t = [["log", "Sent and failed", "#/emails"], ["templates", "Templates", "#/emails/templates"]];
   return `<div class="aitabs" role="tablist">${t.map(([id, label, href]) => `<a class="${id === active ? "on" : ""}" href="${href}">${label}</a>`).join("")}</div>`;
 }
 
@@ -84,7 +84,7 @@ async function emailTemplatesPage() {
     <div class="field"><label>Which email</label><select id="tpl_s"><option value="default">All emails (the standard template)</option>${o.kinds.map(k => `<option value="${esc(k.id)}">Only: ${esc(k.name)}</option>`).join("")}</select>
       <div class="help">Change the wording for all emails, or give one kind of email its own wording. A field you leave empty uses the standard template.</div></div>
     <div class="field"><label for="tpl_idea">Make it with AI</label><input id="tpl_idea" maxlength="400" placeholder="Optional: what you want, e.g. friendly and excited, short, thank the member">
-      <div class="aifillrow"><button type="button" class="aifill" id="tpl_ai">✦ Make with AI</button><span class="muted aimsg" id="tpl_aimsg"></span></div>
+      <div class="aifillrow"><button type="button" class="aifill" id="tpl_ai">Make with AI</button><span class="muted aimsg" id="tpl_aimsg"></span></div>
       <div class="help">The AI writes the subject, heading, message, button and footer for the email chosen above. Check it in the preview, then press Save.</div></div>
     <div class="help" style="margin:8px 0 14px">Words you can use (they are filled in when the email is sent): ${o.placeholders.map(p => `<code>${esc(p)}</code>`).join(" ")}. Every member who gets an email pays a small token fee, set in Money → Prices.</div>
     <div id="tpl_f"></div>
@@ -110,13 +110,13 @@ async function emailTemplatesPage() {
   q("#tpl_s").onchange = paint;
   q("#tpl_ai").onclick = async () => {
     const b = q("#tpl_ai"), msg = q("#tpl_aimsg");
-    b.disabled = true; b.textContent = "✦ Writing…"; msg.textContent = "";
+    b.disabled = true; b.textContent = "Writing…"; msg.textContent = "";
     try {
       const r = await api("/api/email-templates/ai", {method: "POST", body: {scope: scope(), idea: q("#tpl_idea").value}});
       q("#tpl_f").querySelectorAll("[data-tf]").forEach(i => { if (r.fields[i.dataset.tf] !== undefined) i.value = r.fields[i.dataset.tf]; });
       preview(); msg.textContent = "Done. Check the preview, then press Save.";
     } catch (e) { msg.textContent = e.message; }
-    finally { b.disabled = false; b.textContent = "✦ Make with AI"; }
+    finally { b.disabled = false; b.textContent = "Make with AI"; }
   };
   q("#tpl_sv").onclick = guard(async () => { const r = await api("/api/email-templates", {method: "PUT", body: {scope: scope(), fields: fields()}}); Object.assign(o, r); toast("Template saved"); paint(); });
   q("#tpl_rs").onclick = guard(async () => { const r = await api("/api/email-templates?scope=" + encodeURIComponent(scope()), {method: "DELETE"}); Object.assign(o, r); toast("Back to the standard wording"); paint(); });

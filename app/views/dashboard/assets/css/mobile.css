@@ -30,7 +30,6 @@
   pre,code{white-space:pre-wrap;word-break:break-word}
   img,video,canvas{max-width:100%}
   .muted{overflow-wrap:anywhere}
-  .rlh{flex-wrap:wrap}.rlb{align-items:flex-start}
   .crt-h{flex-wrap:wrap}.crt-h>div{flex:1 1 180px;min-width:0}.crt-h>.seg{margin-left:0;flex:1 1 100%}.crt-h>.seg button{flex:1}
   .modal,.dlg,.sheet{max-width:100vw}
 }

@@ -300,3 +300,5 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .fxtabs{overflow-x:auto;scrollbar-width:none}.fxtabs button{flex:none}
 
 .g3{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+
+.typecards{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}.typecard.pk{cursor:default}.typecard.pk:hover{transform:none}.typenewtile{text-decoration:none;border-style:dashed}.tprev{margin:6px 0 0}.nopk{max-width:320px}.tprev dd{white-space:normal}

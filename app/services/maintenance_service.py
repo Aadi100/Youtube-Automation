@@ -48,12 +48,12 @@ def _check_alerts() -> None:
 
 
 def reap_stale_scans(hours: int = 3) -> int:
-    """A clip-finder scan, reaction scan or research that has said 'running' for hours lost its process (a restart, a crash): mark it as stopped,
+    """A clip-finder scan or reaction scan that has said 'running' for hours lost its process (a restart, a crash): mark it as stopped,
     so it does not block the next one forever ('A scan is already running')."""
-    from app.models import ResearchRun, Scan
+    from app.models import Scan
     cutoff = now() - timedelta(hours=hours)
     n = 0
-    for M in (Scan, ResearchRun):
+    for M in (Scan,):
         n += M.objects(status="running", created_at__lt=cutoff).update(set__status="error", set__message="Stopped: the server restarted or this took too long. Start it again.")
     return n
 

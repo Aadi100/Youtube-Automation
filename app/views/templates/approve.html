@@ -39,8 +39,8 @@ button:active{transform:translateY(1px)}
     document.querySelectorAll('button').forEach(function(b){b.disabled=true});
     var r=document.getElementById('r');r.textContent=msg;
     try{var x=await fetch(location.pathname.replace(/[/]$/,'')+suffix,{method:'POST',headers:{'X-Requested-With':'studio'}});
-        var d=await x.json();r.textContent=x.ok?'✅ '+d.message:'❌ '+(d.error||'failed');}
-    catch(e){r.textContent='❌ '+e}}}
+        var d=await x.json();r.textContent=x.ok?d.message:'Failed: '+(d.error||'failed');}
+    catch(e){r.textContent='Failed: '+e}}}
   act('go','','Publishing…');act('dec','/decline','Declining…');
   </script>
 {% endraw %}

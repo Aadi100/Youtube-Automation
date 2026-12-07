@@ -5,12 +5,12 @@
 from app.models.accounts import AccessRequest, AuthAttempt, EmailLog, Notification, Session, User, UserPrefs
 from app.models.base import Doc, clean, connect, now, oid, ping, raw, scope, scope_uid
 from app.models.billing import AiCache, AiCall, AiSaving, PaymentOrder, RefundRequest, TokenLedger, TokenLot, UsageEvent
-from app.models.content import BANK_DAYS, CategoryType, ChannelPlan, Claim, ChannelRegion, KieJob, PlanSpend, PlanTopic, Clip, ClipSnap, EditProject, EditRender, EditSource, Game, Job, SpikeAlert, StoryJob, ResearchLead, ResearchRun, Scan, Video
+from app.models.content import BANK_DAYS, CategoryType, ChannelPlan, Claim, ChannelRegion, KieJob, PlanSpend, PlanTopic, Clip, ClipSnap, EditProject, EditRender, EditSource, Game, Job, SpikeAlert, StoryJob, Scan, Video
 from app.models.system import Setting, System
 from app.models.youtube import OAuthState, YtAccount, YtQuota
 
 ALL = [User, Session, AuthAttempt, UserPrefs, Setting, System, Game, Clip, Video, Job, Claim, ChannelRegion,
-       TokenLedger, UsageEvent, AiCall, RefundRequest, PaymentOrder, TokenLot, YtAccount, YtQuota, OAuthState, EditSource, EditProject, EditRender, ClipSnap, SpikeAlert, StoryJob, Notification, EmailLog, AccessRequest, CategoryType, ChannelPlan, KieJob, PlanSpend, PlanTopic, Scan, AiCache, AiSaving, ResearchRun, ResearchLead]
+       TokenLedger, UsageEvent, AiCall, RefundRequest, PaymentOrder, TokenLot, YtAccount, YtQuota, OAuthState, EditSource, EditProject, EditRender, ClipSnap, SpikeAlert, StoryJob, Notification, EmailLog, AccessRequest, CategoryType, ChannelPlan, KieJob, PlanSpend, PlanTopic, Scan, AiCache, AiSaving]
 
 
 def create_indexes() -> None:

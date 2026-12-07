@@ -2,7 +2,7 @@
 the exact Twitch categories, the YouTube searches and the hashtags. Nothing it says is trusted: every field is cleaned in code, and the Twitch category names
 are checked against Twitch itself when the Twitch keys are saved.
 
-The AI that does the research is the one chosen for the research page (AI -> AI keys -> "AI for clipping research"), or the next one that is ready.
+The AI that does the research is the one chosen under AI -> AI keys -> "AI for web research", or the next one that is ready.
 """
 import json
 import re

@@ -110,7 +110,7 @@ b,strong,.pk b,.choice b,.kart+*{font-weight:650}
 .edm{background-image:none!important}
 .npanel{background:var(--panel)!important;border:1px solid var(--line)!important}
 .pkt{border-radius:8px!important}
-.pgx-bar i,.insbar i,.insscore i{background:var(--accent)!important;background-image:none!important}
+.pgx-bar i{background:var(--accent)!important;background-image:none!important}
 .pgx-bar i::after{display:none!important}
 .fnd{border-color:var(--line)!important}
 .betatag{border-radius:5px!important;font-weight:700!important}
@@ -132,3 +132,8 @@ b,strong,.pk b,.choice b,.kart+*{font-weight:650}
 .gcard{padding-top:18px!important}
 .gcard>header{margin-top:0!important}
 .gcard header b{font-size:17px}
+
+/* use the full width: tiles share the row, text lines run longer */
+.pkgrid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))!important}
+.pkgrid.typecards{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))!important}
+.lede,.secdesc,.pfhead p{max-width:110ch!important}

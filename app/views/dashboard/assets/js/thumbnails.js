@@ -163,7 +163,7 @@ async function openThumbStudio(id, onSaved) {
         <div class="tschips" id="ts_npics" style="margin:4px 0 8px"><span class="tschip" data-n="1">1 picture</span><span class="tschip" data-n="3">3 pictures to choose from</span></div>
         <div class="row"><button id="ts_art"></button><button id="ts_up">Use my own picture</button><input type="file" id="ts_upf" accept="image/jpeg,image/png" hidden></div></div>
     </div><div>
-      <label>Style</label><div class="tschips" id="ts_styles"><span class="tschip" data-st="auto">🎲 Surprise me</span>${opt.styles.map(x => `<span class="tschip" data-st="${x.id}">${esc(x.name)}</span>`).join("")}</div>
+      <label>Style</label><div class="tschips" id="ts_styles"><span class="tschip" data-st="auto">Surprise me</span>${opt.styles.map(x => `<span class="tschip" data-st="${x.id}">${esc(x.name)}</span>`).join("")}</div>
       <label>Headline</label><input id="ts_head" maxlength="60" value="${esc(S.headline)}">
       <div class="row" style="margin:8px 0"><button id="ts_sug">Suggest headlines${free ? "" : ` (${opt.prices.suggest} token)`}</button></div><div class="tschips" id="ts_ideas"></div>
       <label>Small text (the tag)</label><input id="ts_sub" maxlength="30" value="${esc(S.subtext)}">

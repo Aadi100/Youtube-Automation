@@ -40,7 +40,7 @@ Object.assign(ICON, {aiusage: '<rect x="6" y="6" width="12" height="12" rx="2"/>
 Object.assign(ICON, {kie: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M10 9.2v5.6l5-2.8z"/>', faceless: '<circle cx="12" cy="9" r="4.5"/><path d="M5 21c1-4 3.5-6 7-6s6 2 7 6"/><path d="M4 4l16 16"/>', studio: ICON.overview, members: ICON.users, money: ICON.usage, ai: ICON.aiusage, emails: ICON.mail, setup: ICON.settings});
 function buildShell() {
   const owner = ME.role === "owner";
-  const NAV = [["", [["overview", "Home"], ["create", "Create"], ["videos", "My videos"], ["games", "Categories"], ["schedule", "Schedule"], ["editor", "Editor"], ["research", "Find ideas"], ["social", "Other platforms"]]]]
+  const NAV = [["", [["overview", "Home"], ["create", "Create"], ["videos", "My videos"], ["games", "Categories"], ["schedule", "Schedule"], ["editor", "Editor"], ["social", "Other platforms"]]]]
     .concat(owner ? [["Studio (owner)", [["studio", "Overview"], ["members", "Members"], ["money", "Money"], ["ai", "AI"], ["emails", "Emails"], ["setup", "Setup"]]]] : []);
   const navLink = ([r, t]) => `<a href="#/${r}" data-r="${r}">${svg(r)}<span>${t}</span></a>`;
   const navHtml = NAV.map(([g, items, fold]) => fold
@@ -76,7 +76,6 @@ function buildShell() {
   try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 }
 const SUBS = {
-  research: "Claude searches the web for creators that allow clipping, clipping programmes and campaigns, what they want, and whether you can earn on your own channel. Every answer comes with proof.",
   notifications: "What happened with your videos, uploads and tokens.",
   editor: "Cut a stream replay, a YouTube video or your own file, choose the screen shape, add captions and text, and save it to your Videos.",
   overview: "",

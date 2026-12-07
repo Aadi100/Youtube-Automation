@@ -25,6 +25,9 @@ class CategoryType(Doc):
     ai_about = StringField()                      # how a prompt names a category of this type; {name} is the category
     ai_art = StringField()                        # the picture style sentence; {name} is the category
     twitch = BooleanField(default=False)          # does this type have Twitch categories to search?
+    description = StringField()                   # the person's own words about the type
+    searches = StringField()                      # starting YouTube searches for a new category of this type, one per line, each with {name}
+    hashtags = StringField()                      # starting hashtags, comma separated ({name} allowed)
     created_at = DateTimeField()
     meta = {"collection": "category_types", "indexes": ["user_id"]}
 
@@ -117,7 +120,8 @@ class Game(Doc):
     """One doc per category you cover (a video game or any other topic): where to find its clips and how to brand its videos."""
     id = StringField(primary_key=True)            # slug
     name = StringField()
-    kind = StringField(default="game")            # game | topic (older categories have none and count as games)
+    kind = StringField(default="game")            # a type id: game | topic | one the person added (older categories have none and count as games)
+    notes = StringField()                         # short notes from the owner that are added to the AI prompts about this category
     user_id = StringField()
     enabled = BooleanField(default=True)
     created_at = DateTimeField()
@@ -445,26 +449,4 @@ class Scan(Doc):
     created_at = DateTimeField()
     meta = {"collection": "scans", "indexes": [("user_id", "-created_at")]}
 
-
-# ---- clipping research ------------------------------------------------------
-class ResearchRun(Doc):
-    """One research question asked of Claude (with its web search): what it asked, what it found, what it cost."""
-    user_id = StringField()
-    scope = StringField()                         # world | game | creator | platform | marketplace
-    query = StringField()
-    status = StringField(default="running")       # running | done | error
-    created_at = DateTimeField()
-    meta = {"collection": "research_runs", "indexes": [("user_id", "-created_at")]}
-
-
-class ResearchLead(Doc):
-    """A creator or clipping programme found by a research run, with the proof: links and quotes. The member keeps a status and notes."""
-    user_id = StringField()
-    run_id = StringField()
-    key = StringField()                           # normalised creator / programme name + platform (no duplicates)
-    name = StringField()
-    allows = StringField()                        # yes | conditional | no | unknown
-    status = StringField(default="new")           # new | saved | contacted | approved | rejected
-    created_at = DateTimeField()
-    meta = {"collection": "research_leads", "indexes": [("user_id", "key"), ("user_id", "-created_at")]}
 

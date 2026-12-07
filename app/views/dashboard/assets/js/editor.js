@@ -41,6 +41,17 @@ Object.assign(EDI, {
   bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
   hold: '<path d="M8.5 11V5.5a1.5 1.5 0 0 1 3 0V10M11.5 9.5V4.5a1.5 1.5 0 0 1 3 0V10M14.5 10V6.5a1.5 1.5 0 0 1 3 0V13a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 13.5a1.6 1.6 0 0 1 2.7-1.6L8.5 14z"/>',
 });
+/* A long video is checked in parts of 20 minutes, one after another (the same rule as the server: finder_service.plan_parts). */
+const FND = {part: 1200, max: 10800, rest: 150};
+const fndLen = s => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h} h ${m} min` : s < 90 ? `${s} s` : `${m} min`; };
+const fndSecs = t => { const p = String(t || "").trim().split(":").map(Number); if (!String(t || "").trim() || p.some(x => !isFinite(x) || x < 0) || p.length > 3) return 0; return p.reduce((a, x) => a * 60 + x, 0); };
+const fndParts = (dur, a, b) => { a = Math.max(0, a || 0); const end = Math.min(dur, b || a + FND.max, a + FND.max), out = []; let s = a; while (s < end - 1) { let e = Math.min(end, s + FND.part); if (end - e < FND.rest) e = end; out.push([s, e]); s = e; } return out; };
+const fndText = (dur, a, b) => {
+  const n = fndParts(dur, a, b).length, span = (b || Math.min(dur, (a || 0) + FND.max)) - (a || 0);
+  const what = a || b ? `The part you chose is ${fndLen(span)} long.` : `This video is ${fndLen(dur)} long.`;
+  if (!n) return what;
+  return `${what} ${n === 1 ? "The studio checks it in one go." : `The studio checks it in ${n} parts of 20 minutes, one after another, and puts every good moment in one list.`}${!b && dur - (a || 0) > FND.max ? ` One scan reads ${FND.max / 3600} hours at most; after that you can scan the next part.` : ""}`;
+};
 const edIcon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${EDI[n]}</svg>`;
 
 async function editor() {
@@ -60,8 +71,8 @@ async function editor() {
   /* ---- the clip finder: scan a source, show every moment found, process only the ones the member picks */
   let fndTimer = null;
   const stopFnd = () => { if (fndTimer) clearInterval(fndTimer); fndTimer = null; };
-  const startScan = guard(async (url, start, end) => {
-    const r = await api("/api/finder/scan", {method: "POST", body: {url, start, end}});
+  const startScan = guard(async (url, start, end, source) => {
+    const r = await api("/api/finder/scan", {method: "POST", body: source ? {source} : {url, start, end}});
     showScan(r.scan);
   });
   const showScan = (sid, again) => {
@@ -80,9 +91,9 @@ async function editor() {
     };
     const render = d => {
       const run = d.status === "running";
-      $("#f_head").innerHTML = `<div class="fhead"><div><div class="eyebrow2">${d.live ? "● Live stream" : "Clip finder"} · ${esc(d.platform || "")}</div><h2 style="margin:2px 0 4px;font-size:21px">${esc(d.title || "Scanning…")}</h2>
+      $("#f_head").innerHTML = `<div class="fhead"><div><div class="eyebrow2">${d.live ? "● Live stream" : "Clip finder"} · ${esc(d.platform || "")}${run && d.parts > 1 && d.part ? ` · Part ${d.part} of ${d.parts}` : ""}</div><h2 style="margin:2px 0 4px;font-size:21px">${esc(d.title || "Scanning…")}</h2>
           <div class="muted">${esc(d.creator || "")}${d.window ? ` · scanned ${edFmt(d.window[0])} – ${edFmt(d.window[1])}${d.duration && !d.live ? ` of ${edFmt(d.duration)}` : ""}` : ""}</div></div>
-        <div class="row" style="gap:8px">${!run && d.more ? `<button id="f_more">Scan the next 45 minutes</button>` : ""}<button id="f_close">Close</button></div></div>
+        <div class="row" style="gap:8px">${!run && d.more ? `<button id="f_more">Scan the next ${d.max_hours || 3} hours</button>` : ""}<button id="f_close">Close</button></div></div>
         ${run ? `<div class="pgx-bar"><i style="width:${Math.max(4, d.pct)}%"></i></div>` : ""}<div class="${d.status === "error" ? "authmsg bad" : "muted"}" style="margin-top:8px">${esc(d.message)}${d.note ? ` <span class="help">${esc(d.note)}</span>` : ""}${d.hidden ? ` <span class="help">${d.hidden} clip${d.hidden > 1 ? "s were" : " was"} hidden by the safety check.</span>` : ""}</div>`;
       if ($("#f_more")) $("#f_more").onclick = guard(async () => { await api(`/api/finder/scans/${d.id}/more`, {method: "POST", body: {}}); showScan(d.id, true); });
       $("#f_close").onclick = () => { stopFnd(); box.hidden = true; drawList(); };
@@ -139,11 +150,34 @@ async function editor() {
   });
   const linkForm = (k, label, hint) => {
     body.innerHTML = `<div class="edsearch"><span class="edsi">${edIcon(k)}</span><input id="e_url" placeholder="${esc(label)}" autocomplete="off"><button class="edgo" id="e_urlgo" title="Open">→</button></div>
-      <div class="row" style="margin-top:12px"><label style="margin:0">Part to use (optional)</label><input id="e_s" placeholder="Start 0:00" style="max-width:130px"><input id="e_e" placeholder="End 20:00" style="max-width:130px"><span class="muted">up to 20 minutes</span></div>
+      <div class="row" style="margin-top:12px"><label style="margin:0">Part to use (optional)</label><input id="e_s" placeholder="Start 0:00" style="max-width:130px"><input id="e_e" placeholder="End 1:00:00" style="max-width:130px"><span class="muted">leave empty to check the whole video</span></div>
+      <div id="e_plan" class="muted" style="margin-top:10px;min-height:20px" aria-live="polite"></div>
       <div class="row" style="margin-top:14px"><button class="pri" id="e_find">Find the best clips</button><button id="e_open2">Open it to edit</button><span class="muted">a past stream, a video or a live stream</span></div>
       <p class="muted" style="margin:10px 0 0">${hint}</p>`;
     const go = () => fromLink($("#e_url").value.trim(), $("#e_s").value, $("#e_e").value);
     const findIt = () => { const u = $("#e_url").value.trim(); if (!u) return toast("Paste a link first", true); startScan(u, $("#e_s").value, $("#e_e").value); };
+    let probed = null, probing = "", pt = null;
+    const plan = () => {
+      const el = $("#e_plan"); if (!el) return;
+      if (!probed) return;
+      if (probed.live) { el.textContent = "A live stream: the studio reads back the part the platform still keeps and checks it in one go."; return; }
+      if (!probed.duration) { el.textContent = ""; return; }
+      el.textContent = fndText(probed.duration, fndSecs($("#e_s").value), fndSecs($("#e_e").value));
+    };
+    const check = async () => {
+      const u = $("#e_url").value.trim(), el = $("#e_plan"); if (!el) return;
+      if (!/^https?:\/\//i.test(u)) { probed = null; el.textContent = ""; return; }
+      if (probed && probed.url === u) return plan();
+      if (probing === u) return;
+      probing = u; el.textContent = "Checking how long it is…";
+      try { const r = await api("/api/finder/probe", {method: "POST", body: {url: u}}); if ($("#e_url") && $("#e_url").value.trim() === u) { probed = {...r, url: u}; plan(); } }
+      catch (e) { if ($("#e_plan") && $("#e_url").value.trim() === u) { probed = null; el.textContent = e.message; } }
+      finally { if (probing === u) probing = ""; }
+    };
+    $("#e_url").addEventListener("paste", () => setTimeout(check, 60));
+    $("#e_url").addEventListener("input", () => { clearTimeout(pt); pt = setTimeout(check, 900); });
+    $("#e_url").addEventListener("change", check);
+    $("#e_s").addEventListener("input", plan); $("#e_e").addEventListener("input", plan);
     $("#e_find").onclick = findIt; $("#e_open2").onclick = go;
     $("#e_urlgo").onclick = findIt; $("#e_url").onkeydown = e => { if (e.key === "Enter") go(); }; $("#e_url").focus();
   };
@@ -161,8 +195,10 @@ async function editor() {
     const scan = v => {
       const max = Math.min(v.seconds, 1200); let a = 0, b = max;
       res.innerHTML = `<div class="edscan"><img src="${esc(v.thumb)}" alt=""><div><b>${esc(v.title)}</b><div class="muted">Length ${edFmt(v.seconds)}</div></div></div>
-        <label>Pick the part to open (up to 20 minutes)</label><div class="edrange"><input type="range" id="e_ra" min="0" max="${v.seconds}" value="0"><input type="range" id="e_rb" min="0" max="${v.seconds}" value="${b}"></div>
-        <div class="row"><span class="chip acc" id="e_rt"></span><button class="pri" id="e_find2">Find the best clips in this part</button><button id="e_open">Open this part to edit</button><button id="e_cancel">Back</button></div>`;
+        <div class="muted" style="margin:10px 0">${esc(fndText(v.seconds))}</div>
+        <div class="row" style="margin-bottom:6px"><button class="pri" id="e_findall">Find the best clips in the whole stream</button></div>
+        <label>Or pick one part (up to 20 minutes to open it in the editor)</label><div class="edrange"><input type="range" id="e_ra" min="0" max="${v.seconds}" value="0"><input type="range" id="e_rb" min="0" max="${v.seconds}" value="${b}"></div>
+        <div class="row"><span class="chip acc" id="e_rt"></span><button id="e_find2">Find the best clips in this part</button><button id="e_open">Open this part to edit</button><button id="e_cancel">Back</button></div>`;
       const upd = (who) => {
         a = +$("#e_ra").value; b = +$("#e_rb").value;
         if (who === "a" && b - a > 1200) b = a + 1200; if (who === "b" && b - a > 1200) a = b - 1200;
@@ -171,7 +207,7 @@ async function editor() {
       };
       $("#e_ra").oninput = () => upd("a"); $("#e_rb").oninput = () => upd("b"); upd("b");
       $("#e_cancel").onclick = () => videos(v.login || cur.login);
-      $("#e_open").onclick = () => fromLink(v.url, a, b); $("#e_find2").onclick = () => startScan(v.url, a, b);
+      $("#e_open").onclick = () => fromLink(v.url, a, b); $("#e_find2").onclick = () => startScan(v.url, a, b); $("#e_findall").onclick = () => startScan(v.url);
     };
     const search = guard(async () => {
       const q = $("#e_q").value.trim(); if (q.length < 2) return;
@@ -182,13 +218,19 @@ async function editor() {
     });
     $("#e_qgo").onclick = search; $("#e_q").onkeydown = e => { if (e.key === "Enter") search(); }; $("#e_q").focus();
   };
+  const uploaded = src => {
+    body.innerHTML = `<div class="edscan"><div><b>${esc(src.title)}</b><div class="muted">Uploaded · ${esc(fndLen(src.duration))} long</div></div></div>
+      <div class="muted" style="margin:10px 0">${esc(fndText(src.duration))}</div>
+      <div class="row"><button class="pri" id="u_find">Find the best clips</button><button id="u_open">Open it to edit</button><button id="u_other">Upload another</button></div>`;
+    $("#u_find").onclick = () => startScan(null, null, null, src.id); $("#u_open").onclick = () => openSrc(src); $("#u_other").onclick = () => draw("upload");
+  };
   const upload = () => {
     body.innerHTML = `<div class="eddrop" id="e_drop"><div class="edsi" style="width:46px;height:46px">${edIcon("upload")}</div><b>Drop a video here, or choose one</b><span class="muted">.mp4 .mov .mkv .webm · up to 2 GB</span><button class="pri" id="e_pick">Choose a video</button><input type="file" id="e_file" accept="video/*,.mkv" hidden></div>`;
     const send = file => {
       body.innerHTML = `<div class="edbusy"><div style="flex:1"><div id="e_um">Uploading ${esc(file.name)}…</div><div class="pgx-bar" style="margin:10px 0 0"><i id="e_ub" style="width:0%"></i></div></div></div>`;
       const x = new XMLHttpRequest(); x.open("POST", `/api/editor/sources/upload?name=${encodeURIComponent(file.name)}`); x.setRequestHeader("X-Requested-With", "studio");
       x.upload.onprogress = e => { if (e.lengthComputable && $("#e_ub")) { $("#e_ub").style.width = Math.round(100 * e.loaded / e.total) + "%"; } };
-      x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200) { openSrc(d.source); drawList(); draw(cur.k); } else { draw(cur.k); toast(d.error || "Upload failed", true); } };
+      x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200) { drawList(); uploaded(d.source); } else { draw(cur.k); toast(d.error || "Upload failed", true); } };
       x.onerror = () => { draw(cur.k); toast("Upload failed. Check your connection.", true); };
       x.send(file);
     };
@@ -200,8 +242,8 @@ async function editor() {
   const draw = k => {
     cur.k = k; document.querySelectorAll("#edtiles .edtile").forEach(t => t.classList.toggle("on", t.dataset.k === k));
     if (k === "twitch") twitch();
-    else if (k === "kick") linkForm("kick", "Paste a Kick video link…", "Paste the link of a Kick stream replay, clip or a channel that is live now. Then choose the part you want.");
-    else if (k === "youtube") linkForm("youtube", "Paste a YouTube link…", "A normal video, a stream replay or a Short. For a long video choose the part you want (up to 20 minutes).");
+    else if (k === "kick") linkForm("kick", "Paste a Kick video link…", "Paste the link of a Kick stream replay, clip or a channel that is live now. A long replay is checked in parts of 20 minutes by itself.");
+    else if (k === "youtube") linkForm("youtube", "Paste a YouTube link…", "A normal video, a stream replay or a Short. A long video is checked in parts of 20 minutes by itself. To edit it by hand, choose a part of up to 20 minutes.");
     else upload();
   };
   let drawList = guard(async () => {

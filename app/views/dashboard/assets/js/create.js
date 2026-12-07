@@ -91,7 +91,7 @@ async function create() {
   const wantBody = () => { const t = $("#want_text").value.trim(); return want.kinds.length || t ? {kinds: want.kinds, text: t, strict: want.strict} : null; };
   const wantName = () => { const w = wantBody(); if (!w) return "Any moment"; return [...w.kinds.map(k => (wantKinds.find(x => x.id === k) || {}).name || k), ...(w.text ? [`“${w.text.slice(0, 28)}${w.text.length > 28 ? "…" : ""}”`] : [])].join(", "); };
   const drawWant = () => {
-    $("#pk_want").innerHTML = `<button type="button" class="pkchip ${want.kinds.length ? "" : "on"}" data-k=""><i>✨</i>Any moment</button>` + wantKinds.map(k => `<button type="button" class="pkchip ${want.kinds.includes(k.id) ? "on" : ""}" data-k="${k.id}" title="${esc(k.desc)}"><i>${WANT_ICON[k.id] || "•"}</i>${esc(k.name)}</button>`).join("");
+    $("#pk_want").innerHTML = `<button type="button" class="pkchip ${want.kinds.length ? "" : "on"}" data-k="">Any moment</button>` + wantKinds.map(k => `<button type="button" class="pkchip ${want.kinds.includes(k.id) ? "on" : ""}" data-k="${k.id}" title="${esc(k.desc)}"><i>${WANT_ICON[k.id] || "•"}</i>${esc(k.name)}</button>`).join("");
     const w = wantBody();
     $("#want_strict_box").hidden = !w;
     $("#want_desc").textContent = want.kinds.length ? want.kinds.map(k => { const x = wantKinds.find(y => y.id === k); return x ? `${x.name}: ${x.desc}.` : ""; }).join(" ") : "";
