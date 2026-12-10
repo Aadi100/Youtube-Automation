@@ -54,12 +54,35 @@ def h_asset(h, kind, name):
     h.wfile.write(body)
 
 
+def _base() -> str:
+    """The public address of the studio (PUBLIC_BASE_URL), used in the canonical link, the sitemap and the share cards."""
+    return (read_env().get("PUBLIC_BASE_URL") or "").rstrip("/")
+
+
+PUBLIC_PAGES = (LANDING, LANDING.parent / "privacy.html", LANDING.parent / "terms.html")
+_EMAIL = __import__("re").compile(r"^[^@\s<>\"']+@[^@\s<>\"']+\.[A-Za-z]{2,}$")
+
+
+def _contact() -> str:
+    """' · Contact' link for the page footers, from CONTACT_EMAIL; nothing when it is not set."""
+    mail = (read_env().get("CONTACT_EMAIL") or "").strip()
+    return f' &middot; <a href="mailto:{mail}">Contact</a>' if _EMAIL.match(mail) else ""
+
+
 def _page(h, path: Path) -> None:
     body = path.read_bytes()
     if path == DASH:
         body = body.replace(b"__V__", str(_ui_version()).encode())       # the css/js links carry the version
+    public = path in PUBLIC_PAGES
+    if public:
+        body = body.replace(b"__BASE__", _base().encode()).replace(b"__CONTACT__", _contact().encode())
     h.send_response(200)
-    h.send_header("Cache-Control", "no-store")
+    if public:                                                  # the public page may be cached; signed-in visitors get the dashboard from the same address
+        h.send_header("Cache-Control", "public, max-age=300")
+        h.send_header("Vary", "Cookie")
+    else:
+        h.send_header("Cache-Control", "no-store")
+        h.send_header("X-Robots-Tag", "noindex, nofollow")               # the dashboard is private
     h.send_header("Content-Type", "text/html; charset=utf-8")
     h.send_header("Content-Length", str(len(body)))
     h.end_headers()
@@ -73,6 +96,43 @@ def h_index(h):
     if signed_in or h.q.get("yt") or User.total() == 0:
         return _page(h, DASH)
     _page(h, LANDING)
+
+
+def _text(h, body: str, ctype: str) -> None:
+    data = body.encode()
+    h.send_response(200)
+    h.send_header("Content-Type", ctype)
+    h.send_header("Cache-Control", "public, max-age=3600")
+    h.send_header("Content-Length", str(len(data)))
+    h.end_headers()
+    h.wfile.write(data)
+
+
+def h_privacy(h):
+    _page(h, PUBLIC_PAGES[1])
+
+
+def h_terms(h):
+    _page(h, PUBLIC_PAGES[2])
+
+
+def h_robots(h):
+    """Search engines may read the public page only: the dashboard and the API are private."""
+    lines = ["User-agent: *", "Allow: /$", "Allow: /assets/", "Disallow: /app", "Disallow: /api/", "", f"Sitemap: {_base()}/sitemap.xml", ""]
+    _text(h, chr(10).join(lines), "text/plain; charset=utf-8")
+
+
+def h_sitemap(h):
+    day = __import__("datetime").datetime.fromtimestamp(LANDING.stat().st_mtime).strftime("%Y-%m-%d")
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+             f"  <url><loc>{_base()}/</loc><lastmod>{day}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>",
+             f"  <url><loc>{_base()}/privacy</loc><lastmod>{day}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>",
+             f"  <url><loc>{_base()}/terms</loc><lastmod>{day}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>", "</urlset>", ""]
+    _text(h, chr(10).join(lines), "application/xml; charset=utf-8")
+
+
+def h_favicon(h):
+    _text(h, "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#ff7a18'/><path d='M12 9v14l11-7z' fill='#1a0c02'/></svg>", "image/svg+xml")
 
 
 def h_app(h):
@@ -106,6 +166,11 @@ def h_stats(h):
 ROUTES = [
     (r"/", "GET", h_index),
     (r"/app", "GET", h_app),
+    (r"/privacy", "GET", h_privacy),
+    (r"/terms", "GET", h_terms),
+    (r"/robots.txt", "GET", h_robots),
+    (r"/sitemap.xml", "GET", h_sitemap),
+    (r"/favicon.ico", "GET", h_favicon),
     (r"/healthz", "GET", h_healthz),
     (r"/assets/(css|js|img)/([\w.-]+)", "GET", h_asset),
     (r"/api/ui-version", "GET", h_ui_version),

@@ -3,8 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clip Studio: turn clips into finished videos</title>
-<meta name="description" content="Clip Studio finds the best moments on Twitch and YouTube, edits them into videos with voice, captions and thumbnails, and uploads them to your own YouTube channel.">
+<title>Clip Studio: make YouTube Shorts and videos from Twitch and YouTube clips</title>
+<meta name="description" content="Clip Studio finds the best moments on Twitch and YouTube and edits them into Shorts, compilations and story videos with voice, captions and thumbnails.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="__BASE__/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff7a18'/%3E%3Cpath d='M12 9v14l11-7z' fill='%231a0c02'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="/assets/img/setup.jpg" fetchpriority="high">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clip Studio">
+<meta property="og:title" content="Clip Studio: make YouTube Shorts and videos from Twitch and YouTube clips">
+<meta property="og:description" content="Finds the best moments on Twitch and YouTube and edits them into finished videos with voice, captions and thumbnails. You approve before anything goes public.">
+<meta property="og:url" content="__BASE__/">
+<meta property="og:image" content="__BASE__/assets/img/setup.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="768">
+<meta property="og:image:alt" content="Clip Studio, a studio for making videos from Twitch and YouTube clips">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clip Studio: make YouTube Shorts and videos from Twitch and YouTube clips">
+<meta name="twitter:description" content="Finds the best moments on Twitch and YouTube and edits them into finished videos. You approve before anything goes public.">
+<meta name="twitter:image" content="__BASE__/assets/img/setup.jpg">
 <meta name="theme-color" content="#0c0806">
 <style>
 :root{
@@ -161,36 +178,33 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
 @media (prefers-reduced-motion:reduce){.fl{animation:none}}
 .herophoto{overflow:visible;background:none;border:0;box-shadow:none}.herophoto img{border-radius:26px;border:1px solid rgba(255,140,60,.22);box-shadow:0 40px 90px -40px rgba(255,106,0,.45)}.herophoto.tint::after{border-radius:26px}
 .ticks li{display:block;position:relative;padding-left:28px}.ticks li::before{position:absolute;left:0;top:4px;margin:0}.ticks li b{color:var(--text)}.stat b{font-size:22px}
-</style>
+.flinks{margin:6px 0}.flinks a{text-decoration:underline}.flinks a:hover{color:var(--accent2)}</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"Clip Studio","url":"__BASE__/"},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Clip Studio","applicationCategory":"MultimediaApplication","operatingSystem":"Web","url":"__BASE__/","description":"Finds the best moments on Twitch and YouTube and edits them into Shorts, compilations and story videos with voice, captions and thumbnails, then uploads them to your own YouTube channel.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free tokens for new members, then pay per video"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free to start?","acceptedAnswer":{"@type":"Answer","text":"You can create an account and try the studio with the free tokens a new member gets. When they run out you can buy a package."}},{"@type":"Question","name":"Do I need a YouTube channel?","acceptedAnswer":{"@type":"Answer","text":"No. You can make videos without one. To upload by itself the studio needs you to sign in with Google and allow it to post to your channel. "}},{"@type":"Question","name":"Will my videos be public straight away?","acceptedAnswer":{"@type":"Answer","text":"Not unless you choose that. By default a video goes up as Unlisted first, and you approve it from the dashboard or from the email before it becomes Public. If you switch on automatic upload, the videos you allow are published by themselves."}},{"@type":"Question","name":"What about copyright?","acceptedAnswer":{"@type":"Answer","text":"Every clip credits its creator and links the original. You are responsible for using only clips you are allowed to use. Creative Commons mode searches only videos whose creator allows reuse."}},{"@type":"Question","name":"Which categories and platforms work?","acceptedAnswer":{"@type":"Answer","text":"Any category you add: a video game, or any other topic. Clips come from Twitch and YouTube, and finished videos go to your YouTube channel. For TikTok, Instagram, Facebook and Twitch the studio writes the caption and you post."}},{"@type":"Question","name":"How do I pay?","acceptedAnswer":{"@type":"Answer","text":"Buy a token package from the Buy tokens page inside your account. When the payment is confirmed, the tokens are added."}},{"@type":"Question","name":"Do tokens expire?","acceptedAnswer":{"@type":"Answer","text":"Tokens you buy are valid for 60 days after the payment is confirmed, and you are reminded a week before. Free tokens never expire."}},{"@type":"Question","name":"What if a video comes out wrong?","acceptedAnswer":{"@type":"Answer","text":"A failed video costs nothing. If a finished video is not what you wanted, ask for a refund from the video and we answer."}}]}]</script>
 <noscript><style>.rv{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
 <header><div class="wrap">
   <a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div>CLIP <span>STUDIO</span></div></a>
-  <nav class="navl" aria-label="Page"><a href="#features">Features</a><a href="#how">How it works</a><a href="#stories">Stories</a><a href="#pay">Pricing</a><a href="#faq">FAQ</a></nav>
+  <nav class="navl" aria-label="Sections"><a href="#features">Features</a><a href="#how">How it works</a><a href="#stories">Stories</a><a href="#pay">Pricing</a><a href="#faq">FAQ</a></nav>
   <div class="navr"><a class="btn ghost" href="/app">Sign in</a><a class="btn pri" href="/app?signup=1">Get started</a></div>
 </div></header>
 
 <main>
 <section class="wrap hero">
   <div>
-    <h1>Turn clips into <em>finished videos.</em></h1>
+    <h1>Turn Twitch and YouTube clips into <em>finished videos.</em></h1>
     <p class="sub">Clip Studio finds the best moments on Twitch and YouTube, edits them into Shorts, compilations and story videos with a voice, captions and a thumbnail, and uploads them to your own YouTube channel.</p>
     <div class="cta"><a class="btn pri big" href="/app?signup=1">Start free</a><a class="btn ghost big" href="#how">See how it works</a></div>
-    <div class="works">Works with
-      <span class="chip tw" title="Twitch"><svg viewBox="0 0 24 24"><path d="M4 3h17v11l-5 5h-4l-3 3v-3H4zm2 2v12h4v2l2-2h4l3-3V5zm5 3h2v5h-2zm5 0h2v5h-2z"/></svg></span>
-      <span class="chip yt" title="YouTube"><svg viewBox="0 0 24 24"><path d="M10 8.5v7l6-3.5z"/><path fill-rule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8C22 15.2 22 12 22 12s0-3.2-.4-4.8zM10 8.5l6 3.5-6 3.5z"/></svg></span>
-      <span class="chip up" title="Your own channel"><svg viewBox="0 0 24 24"><path d="M12 4l5 5h-3.5v6h-3V9H7zM5 18h14v2H5z"/></svg></span>
-    </div>
+    <div class="works">Clips from Twitch and YouTube. Clip Studio is not affiliated with or endorsed by either.</div>
   </div>
-  <div class="ph herophoto tint"><img src="/assets/img/setup.jpg" width="1024" height="768" alt="A dark gaming room with a powerful computer and two monitors"><span class="fl f1"><i>✓</i>Safety check passed</span><span class="fl f2 o"><i>▶</i>Uploaded as Unlisted</span><span class="fl f3"><i>★</i>Best moment found: 0:34</span></div>
+  <div class="ph herophoto tint"><img src="/assets/img/setup.jpg" width="1024" height="768" fetchpriority="high" decoding="async" alt="A dark gaming room with a powerful computer and two monitors"><span class="fl f1"><i>✓</i>Safety check passed</span><span class="fl f2 o"><i>▶</i>Uploaded as Unlisted</span><span class="fl f3"><i>★</i>Best moment found: 0:34</span></div>
 </section>
 
 <section class="wrap stats rv">
   <div class="stat"><b>Twitch + YouTube</b><span>clips, long videos and live streams</span></div>
   <div class="stat"><b>Shorts · Long · Story</b><span>three kinds of video from one studio</span></div>
   <div class="stat"><b>Pay per use</b><span>failed videos cost nothing</span></div>
-  <div class="stat"><b>You approve</b><span>nothing goes public without you</span></div>
+  <div class="stat"><b>You choose</b><span>approve each video, or upload automatically</span></div>
 </section>
 
 <section class="state wrap rv"><p>A stream is hours long. The best part is <b>seconds</b>. Clip Studio finds it, <b>makes the video</b> and posts it for you.</p></section>
@@ -206,22 +220,22 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
     <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 5l6 6M5 11l6-6"/><circle cx="14" cy="16" r="3"/><path d="M16 14l4-5"/></svg></div><b>Editor</b><span>Cut a stream replay, a YouTube video or your own file. Or build a project on a timeline.</span></div>
     <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></div><b>Schedule</b><span>Choose the times and the studio makes videos for you, with no clicking.</span></div>
     <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></svg></div><b>Other platforms</b><span>A caption for TikTok, Instagram, Facebook and Twitch, written for each one.</span></div>
-    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>Protection and growth</b><span>A safety check on every clip, a reused-content warning, spike alerts and YouTube results.</span></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>Protection and growth</b><span>A safety check on each clip, a credit for the creator, spike alerts and YouTube results.</span></div>
   </div>
 </section>
 
 <section class="wrap row rv" id="how">
   <div class="txt"><div class="eyebrow">1 · Find</div><h2>Pick a category, or a creator.</h2>
     <p>Choose a category, a video game or any topic such as cooking, sport or music, and the studio searches Twitch and YouTube for fresh, popular clips. Or type the name of one creator and take clips only from them. Give it a long video and it picks the best moments by itself.</p>
-    <ul class="ticks"><li><b>Trending mode:</b> start from what is growing fastest for the category right now</li><li><b>Fill with AI:</b> type only the name and the AI researches what is current and fills in the searches and hashtags</li><li><b>Creative Commons mode:</b> only videos you are allowed to reuse</li><li>Long videos: moments are found from the captions, the sound and YouTube's most-replayed curve</li><li>Choose which countries and languages of creators you want</li><li>Every clip credits its creator and links the original, and a clip you use is yours alone</li></ul></div>
+    <ul class="ticks"><li><b>Trending mode:</b> start from what is growing fastest for the category right now</li><li><b>Fill with AI:</b> type only the name and the AI researches what is current and fills in the searches and hashtags</li><li><b>Creative Commons mode:</b> only videos you are allowed to reuse</li><li>Long videos: moments are found from the captions, the sound and YouTube's most-replayed curve</li><li>Choose which countries and languages of creators you want</li><li>Every clip credits its creator and links the original. The clip stays the creator's work</li></ul></div>
   <div class="panel"><h4>Create a video</h4><p class="hint">Clips from one creator (optional)</p>
     <div class="field on"><span class="seg">Twitch</span> Creator name or channel link</div>
     <div class="pills"><span class="on">Trending</span><span class="on">Creative Commons</span><span>Short</span><span>Compilation</span></div>
     <div class="found"><span class="dot"></span>Found: <b>Your favourite creator</b>. Clips will come only from them.</div>
     <div class="clips">
-      <div class="clip"><div class="th g1" data-d="0:34"></div><div class="m"><b>Clutch finish</b>1.2K views</div></div>
-      <div class="clip"><div class="th g2" data-d="0:21"></div><div class="m"><b>Unexpected end</b>860 views</div></div>
-      <div class="clip"><div class="th g3" data-d="0:48"></div><div class="m"><b>Boss down</b>640 views</div></div>
+      <div class="clip"><div class="th g1" data-d="0:34"></div><div class="m"><b>Clutch finish</b>Example</div></div>
+      <div class="clip"><div class="th g2" data-d="0:21"></div><div class="m"><b>Unexpected end</b>Example</div></div>
+      <div class="clip"><div class="th g3" data-d="0:48"></div><div class="m"><b>Boss down</b>Example</div></div>
     </div></div>
 </section>
 
@@ -236,7 +250,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
       </div><div class="bar2"><i></i></div></div></div></div>
   <div class="txt"><div class="eyebrow">2 · Make</div><h2>From clip to finished video.</h2>
     <p>The studio cuts the moment into a vertical Short or joins many into a long compilation, adds an AI voice and burned-in captions, and writes the title, description and tags.</p>
-    <ul class="ticks"><li>Choose AI commentary over music, keep the creator's sound quietly underneath, or keep it exactly as is</li><li>Pick your narrator from a list, or let each video have a different one</li><li>Write the title or commentary yourself to save tokens</li><li>A content-safety check always runs first and can't be skipped</li></ul></div>
+    <ul class="ticks"><li>Choose AI commentary over music, keep the creator's sound quietly underneath, or keep it exactly as is</li><li>Pick your narrator from a list, or let each video have a different one</li><li>Write the title or commentary yourself to save tokens</li><li>A content-safety check runs on each clip first</li></ul></div>
 </section>
 
 <section class="wrap rv"><div class="band r"><img src="/assets/img/voice.jpg" width="960" height="640" alt="A studio microphone with a pop filter in front of a warm background" loading="lazy">
@@ -258,7 +272,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
     <div class="styles"><span class="on">Classic</span><span>Burst</span><span>Cinema</span><span>Split</span><span>Polaroid</span><span>Sticker</span><span>Bottom</span><span>Minimal</span></div></div>
   <div class="txt"><div class="eyebrow">4 · Look</div><h2>Thumbnails that don't all look the same.</h2>
     <p>Eight styles, five bold fonts, your own colours and logo. Choose the level: a quick Better thumbnail, or a Best one drawn for this exact video. The studio spells the headline for you, so it is never garbled.</p>
-    <ul class="ticks"><li>Your streamer's sharpest face from the webcam, placed in a free corner</li><li>Draw one AI picture or three to choose from</li><li>Pick the exact moment, and edit the text in your browser</li></ul></div>
+    <ul class="ticks"><li>Your own face or logo, placed in a free corner (only use faces you have the right to use)</li><li>Draw one AI picture or three to choose from</li><li>Pick the exact moment, and edit the text in your browser</li></ul></div>
 </section>
 
 <section class="wrap row rv">
@@ -271,11 +285,11 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
   <div class="in2"><div class="eyebrow">6 · Share</div><h2>Upload to your channel, with captions for every other platform.</h2><p>Videos go to your own YouTube channel through your own Google sign-in. For TikTok, Instagram, Facebook and Twitch the studio writes a caption made for each platform, and you post the video yourself.</p></div></div></section>
 
 <section class="wrap row flip rv">
-  <div class="panel"><h4>You stay in charge</h4><p class="hint">Nothing reaches YouTube without your rules.</p>
+  <div class="panel"><h4>You stay in charge</h4><p class="hint">You choose the rules for what reaches YouTube.</p>
     <div class="cards4">
-      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>Safety check</b><span>Every clip is reviewed first. It can't be skipped.</span></div>
+      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>Safety check</b><span>A safety check runs on each clip before it is used.</span></div>
       <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><b>Unlisted first</b><span>Approve or decline from the dashboard or from the email.</span></div>
-      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg></div><b>Reused-content warning</b><span>A video that looks reused is held back for you to check.</span></div>
+      <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg></div><b>Creator credit</b><span>Every video names the creator and links the original.</span></div>
       <div class="mini"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg></div><b>Spike alerts</b><span>Get told when one of your clips starts taking off.</span></div>
     </div></div>
   <div class="txt"><div class="eyebrow">7 · Control</div><h2>You decide what goes public.</h2>
@@ -283,29 +297,24 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
 </section>
 
 <section class="wrap row flip rv" id="pay">
-  <div class="panel"><h4>Token packages</h4><p class="hint">Example only. The owner sets the real packages and prices.</p>
-    <div class="pk3">
-      <div class="pk"><small>Starter</small><b>100</b><span class="bn" style="color:var(--muted)">tokens</span><div class="pr">$3.00 <span>· Rs 840</span></div></div>
-      <div class="pk"><small>Basic</small><b>375</b><span class="bn">+25 bonus</span><div class="pr">$10.50 <span>· Rs 2,940</span></div></div>
-      <div class="pk best"><em>Best value</em><small>Pro</small><b>1,100</b><span class="bn">+100 bonus</span><div class="pr">$30.00 <span>· Rs 8,400</span></div></div>
-    </div>
+  <div class="panel"><h4>A receipt for one video</h4><p class="hint">The numbers are an illustration. Real amounts depend on the video.</p>
     <table class="rc" style="margin-top:20px"><tr><td>AI writing and checks</td><td>8 tokens</td></tr><tr><td>1 AI picture</td><td>1 token</td></tr><tr><td>Voice and captions</td><td>free</td></tr><tr><td>Upload</td><td>5 tokens</td></tr><tr class="t"><td>Total for this video</td><td>14 tokens</td></tr></table>
-    <div class="note">An example receipt. Tokens held for a run and not used are returned.</div></div>
+    <div class="note">Tokens held for a run and not used are returned.</div></div>
   <div class="txt"><div class="eyebrow">8 · Pay</div><h2>Start free. Pay only for what a video really uses.</h2>
     <p>New members get free tokens to try the studio. Tokens are charged from what was actually used: AI writing, pictures and the upload. A video that fails costs nothing, and every video and story comes with an itemised receipt.</p>
-    <ul class="ticks"><li><b>Buy more any time:</b> pick a package, pay the exact amount with the QR code in NayaPay (or any Raast app) and upload your receipt</li><li>The studio reads and checks the receipt, the owner confirms it, and your tokens (and any bonus) are added</li><li>Not happy with a video? Ask for a refund from the video itself</li><li>Do parts yourself (title, commentary, thumbnail), or switch on the AI saver, and spend fewer tokens</li><li>Tokens you buy are valid for 60 days. Free tokens never expire</li><li>Your usage page shows every token spent. More ways to pay are coming</li></ul></div>
+    <ul class="ticks"><li><b>Buy more any time:</b> pick a package on the Buy tokens page and pay; the tokens are added when the payment is confirmed</li><li>Not happy with a video? Ask for a refund from the video itself</li><li>Do parts yourself (title, commentary, thumbnail), or switch on the AI saver, and spend fewer tokens</li><li>Tokens you buy are valid for 60 days. Free tokens never expire</li><li>Your usage page shows every token spent</li></ul></div>
 </section>
 
 <section class="wrap"><div class="sechead rv" id="faq"><div class="eyebrow">Questions</div><h2>Good to know.</h2></div>
   <div class="faq rv">
     <details><summary>Is it free to start?</summary><p>You can create an account and try the studio with the free tokens a new member gets. When they run out you can buy a package.</p></details>
-    <details><summary>Do I need a YouTube channel?</summary><p>No. You can make videos without one. To upload by itself the studio needs you to sign in with Google and allow it to post to your channel. The owner may ask you to request approval before you can connect.</p></details>
-    <details><summary>Will my videos be public straight away?</summary><p>No. They go up as Unlisted first. You check them and approve, from the dashboard or from the email, and only then do they become Public.</p></details>
-    <details><summary>What about copyright?</summary><p>Every clip credits its creator and links the original. Use only clips you are allowed to use. Creative Commons mode searches only videos that allow reuse, and a video that looks like reused content is held back for you to check.</p></details>
+    <details><summary>Do I need a YouTube channel?</summary><p>No. You can make videos without one. To upload by itself the studio needs you to sign in with Google and allow it to post to your channel. </p></details>
+    <details><summary>Will my videos be public straight away?</summary><p>Not unless you choose that. By default a video goes up as Unlisted first, and you approve it from the dashboard or from the email before it becomes Public. If you switch on automatic upload, the videos you allow are published by themselves.</p></details>
+    <details><summary>What about copyright?</summary><p>Every clip credits its creator and links the original. You are responsible for using only clips you are allowed to use. Creative Commons mode searches only videos whose creator allows reuse.</p></details>
     <details><summary>Which categories and platforms work?</summary><p>Any category you add: a video game, or any other topic. Clips come from Twitch and YouTube, and finished videos go to your YouTube channel. For TikTok, Instagram, Facebook and Twitch the studio writes the caption and you post.</p></details>
-    <details><summary>How do I pay?</summary><p>Buy a token package by scanning the owner's NayaPay QR code and uploading your receipt. The owner confirms it and the tokens are added. More ways to pay are coming.</p></details>
+    <details><summary>How do I pay?</summary><p>Buy a token package from the Buy tokens page inside your account. When the payment is confirmed, the tokens are added.</p></details>
     <details><summary>Do tokens expire?</summary><p>Tokens you buy are valid for 60 days after the payment is confirmed, and you are reminded a week before. Free tokens never expire.</p></details>
-    <details><summary>What if a video comes out wrong?</summary><p>A failed video costs nothing. If a finished video is not what you wanted, ask for a refund from the video and the owner answers.</p></details>
+    <details><summary>What if a video comes out wrong?</summary><p>A failed video costs nothing. If a finished video is not what you wanted, ask for a refund from the video and we answer.</p></details>
   </div></section>
 
 <section class="wrap rv"><div class="final img"><img src="/assets/img/pad.jpg" width="960" height="700" alt="" loading="lazy"><h2>Make your <em style="font-style:normal;color:var(--accent2)">first video.</em></h2>
@@ -314,8 +323,9 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
 </main>
 
 <footer><div class="wrap"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div>CLIP <span>STUDIO</span></div></div>
-  <div>Creators are always credited. Use only clips you are allowed to use.</div>
-  <div class="credit">Photographs on this page are public domain (CC0). Prices shown are examples.</div></div></footer>
+  <div>Creators are credited. Use only clips you are allowed to use. Voices, pictures and stories are made with AI. Twitch and YouTube are trademarks of their owners.</div>
+  <div class="flinks"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>__CONTACT__</div>
+  <div class="credit">Photographs on this page are public domain (CC0).</div></div></footer>
 
 <script>
 (function () {
