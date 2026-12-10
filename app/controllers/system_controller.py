@@ -59,6 +59,7 @@ def _base() -> str:
     return (read_env().get("PUBLIC_BASE_URL") or "").rstrip("/")
 
 
+GUIDES = LANDING.parent / "guides"
 PUBLIC_PAGES = (LANDING, LANDING.parent / "privacy.html", LANDING.parent / "terms.html")
 _EMAIL = __import__("re").compile(r"^[^@\s<>\"']+@[^@\s<>\"']+\.[A-Za-z]{2,}$")
 
@@ -73,7 +74,7 @@ def _page(h, path: Path) -> None:
     body = path.read_bytes()
     if path == DASH:
         body = body.replace(b"__V__", str(_ui_version()).encode())       # the css/js links carry the version
-    public = path in PUBLIC_PAGES
+    public = path in PUBLIC_PAGES or path.parent == GUIDES
     if public:
         body = body.replace(b"__BASE__", _base().encode()).replace(b"__CONTACT__", _contact().encode())
     h.send_response(200)
@@ -116,6 +117,17 @@ def h_terms(h):
     _page(h, PUBLIC_PAGES[2])
 
 
+def h_guides(h):
+    _page(h, GUIDES / "index.html")
+
+
+def h_guide(h, slug):
+    f = GUIDES / f"{slug}.html"
+    if slug == "index" or not f.is_file():
+        return h.send_json(404, {"error": "Not found"})
+    _page(h, f)
+
+
 def h_robots(h):
     """Search engines may read the public page only: the dashboard and the API are private."""
     lines = ["User-agent: *", "Allow: /$", "Allow: /assets/", "Disallow: /app", "Disallow: /api/", "", f"Sitemap: {_base()}/sitemap.xml", ""]
@@ -127,7 +139,12 @@ def h_sitemap(h):
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
              f"  <url><loc>{_base()}/</loc><lastmod>{day}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>",
              f"  <url><loc>{_base()}/privacy</loc><lastmod>{day}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>",
-             f"  <url><loc>{_base()}/terms</loc><lastmod>{day}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>", "</urlset>", ""]
+             f"  <url><loc>{_base()}/terms</loc><lastmod>{day}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>",
+             f"  <url><loc>{_base()}/guides</loc><lastmod>{day}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>"]
+    for f in sorted(GUIDES.glob("*.html")):
+        if f.stem != "index":
+            lines.append(f"  <url><loc>{_base()}/guides/{f.stem}</loc><lastmod>{day}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>")
+    lines += ["</urlset>", ""]
     _text(h, chr(10).join(lines), "application/xml; charset=utf-8")
 
 
@@ -168,6 +185,8 @@ ROUTES = [
     (r"/app", "GET", h_app),
     (r"/privacy", "GET", h_privacy),
     (r"/terms", "GET", h_terms),
+    (r"/guides", "GET", h_guides),
+    (r"/guides/([\w-]+)", "GET", h_guide),
     (r"/robots.txt", "GET", h_robots),
     (r"/sitemap.xml", "GET", h_sitemap),
     (r"/favicon.ico", "GET", h_favicon),

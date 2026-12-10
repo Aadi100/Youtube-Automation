@@ -41,9 +41,9 @@ SECURITY_HEADERS = [
     ("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
                                 "media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"),
 ]
-PUBLIC = {("GET", "/"), ("GET", "/app"), ("GET", "/privacy"), ("GET", "/terms"), ("GET", "/robots.txt"), ("GET", "/sitemap.xml"), ("GET", "/favicon.ico"), ("GET", "/healthz"), ("GET", "/api/ui-version"), ("GET", "/api/auth/status"), ("POST", "/api/auth/login"),
+PUBLIC = {("GET", "/"), ("GET", "/app"), ("GET", "/privacy"), ("GET", "/terms"), ("GET", "/guides"), ("GET", "/robots.txt"), ("GET", "/sitemap.xml"), ("GET", "/favicon.ico"), ("GET", "/healthz"), ("GET", "/api/ui-version"), ("GET", "/api/auth/status"), ("POST", "/api/auth/login"),
           ("POST", "/api/auth/signup"), ("POST", "/api/auth/logout")}
-PUBLIC_RE = [r"/approve/[\w-]{20,64}(/decline)?", r"/api/youtube/callback", r"/assets/(css|js|img)/[\w.-]+"]          # protected by their own one-time token
+PUBLIC_RE = [r"/guides/[\w-]+", r"/approve/[\w-]{20,64}(/decline)?", r"/api/youtube/callback", r"/assets/(css|js|img)/[\w.-]+"]          # protected by their own one-time token
 INTERNAL_RE = [r"/run", r"/file", r"/api/schedule/claim/(shorts|compilation)", r"/api/videos/[0-9a-f]{24}/uploaded"]   # n8n on this machine
 OWNER_ONLY: set = set()                                      # endpoint functions only the owner may call (controllers add theirs)
 VIEWS: dict = {}                                             # Flask endpoint name -> endpoint function
